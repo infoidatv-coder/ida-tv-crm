@@ -392,22 +392,28 @@
                 <input
                   type="text"
                   id="tvSearchInput"
-                  oninput="renderTvTable()"
+                  oninput="onTvFilterChange()"
                   placeholder="Имя, адрес, Arve nr, телефон, OTT-ключ, плеер, ник, примечание..."
                   class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-sky-500"
                 >
               </div>
-              <select id="tvStatusSelect" onchange="renderTvTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+              <select id="tvStatusSelect" onchange="onTvFilterChange()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
                 <option value="all">Все статусы (N)</option>
                 <option value="Оплачено">🟢 Оплачено</option>
                 <option value="Не оплачено">🔴 Не оплачено</option>
                 <option value="В ожидании">🟡 В ожидании</option>
                 <option value="expiring">⏳ Истекает ≤ 14 дн.</option>
               </select>
-              <select id="tvCheckFilter" onchange="renderTvTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+              <select id="tvCheckFilter" onchange="onTvFilterChange()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
                 <option value="all">Метка (M): Все</option>
                 <option value="true">☑ Отмечено (TRUE)</option>
                 <option value="false">☐ Не отмечено (FALSE)</option>
+              </select>
+              <select id="tvPageSizeSelect" onchange="changeTvPageSize(this.value)" class="px-3 py-2 bg-sky-50 border border-sky-200 rounded-xl text-xs font-semibold text-sky-900">
+                <option value="10" selected>10 на стр.</option>
+                <option value="25">25 на стр.</option>
+                <option value="50">50 на стр.</option>
+                <option value="all">Все строки</option>
               </select>
             </div>
             <button type="button" onclick="openTvModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
@@ -417,11 +423,15 @@
           </div>
         </div>
 
-        <!-- Таблица ТВ-абонентов с верхним синхронизированным ползунком и кнопками Влево/Вправо -->
+        <!-- Таблица ТВ-абонентов с закреплённой шапкой, закреплёнными первыми 2 колонками и пагинацией по 10 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-sky-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-slate-600 font-semibold"><i class="fa-solid fa-list-ol text-sky-600 mr-1.5"></i>Навигация по страницам:</span>
+              <div id="tvPaginationTop" class="inline-flex items-center gap-1.5"></div>
+            </div>
             <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 hidden sm:inline mr-1">Горизонталь:</span>
               <button type="button" onclick="scrollTableHorizontal('tvTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">
                 ← Влево
               </button>
@@ -431,29 +441,33 @@
             </div>
           </div>
           <div id="tvTopScroll" class="top-scroll-wrapper"><div id="tvTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="tvTableScroll" class="overflow-x-auto">
-            <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1480px]">
+          <div id="tvTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+            <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1540px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-2.5">Лист / №</th>
-                  <th class="py-3 px-2.5">Имя Фамилия (A) / Ник (P)</th>
-                  <th class="py-3 px-2.5">Адрес (B)</th>
-                  <th class="py-3 px-2.5">Arve nr (C)</th>
-                  <th class="py-3 px-2.5">Телефон (D) / E-mail (E)</th>
-                  <th class="py-3 px-2.5">Устройство (G, H)</th>
-                  <th class="py-3 px-2.5">Плеер (J) / Ключ (I)</th>
-                  <th class="py-3 px-2.5">Подкл (F) / Продл (K)</th>
-                  <th class="py-3 px-2.5">Сумма (O) / Прим (L)</th>
-                  <th class="py-3 px-2.5 text-center">Метка (M)</th>
-                  <th class="py-3 px-2.5">Статус (N)</th>
-                  <th class="py-3 px-2.5">Кто (R) / Отпр (S)</th>
-                  <th class="py-3 px-2.5 text-right sticky right-0 bg-slate-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.1)]">Действия</th>
+                  <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">Лист / №</th>
+                  <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (A) / Ник (P)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (B)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Arve nr (C)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Телефон (D) / E-mail (E)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Устройство (G, H)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Плеер (J) / Ключ (I)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Подкл (F) / Продл (K)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (O) / Прим (L)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50 text-center">Метка (M)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (N)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Кто (R) / Отпр (S)</th>
+                  <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
                 </tr>
               </thead>
               <tbody id="tvTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
           <div id="tvEmptyState" class="hidden py-12 text-center text-xs text-slate-400">Записей по выбранным фильтрам не найдено.</div>
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="tvPaginationInfo" class="text-slate-500 font-medium"></div>
+            <div id="tvPaginationBottom" class="inline-flex items-center gap-1.5"></div>
+          </div>
         </div>
       </section>
 
@@ -483,21 +497,21 @@
             </div>
           </div>
           <div id="netTopScroll" class="top-scroll-wrapper"><div id="netTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="netTableScroll" class="overflow-x-auto">
-            <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1380px]">
+          <div id="netTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+            <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1440px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-2.5">Подкл (A)</th>
-                  <th class="py-3 px-2.5">Имя Фамилия (B) / Ник (O)</th>
-                  <th class="py-3 px-2.5">Адрес (C) / Тел (D)</th>
-                  <th class="py-3 px-2.5">S/N Роутера (F)</th>
-                  <th class="py-3 px-2.5">Номер SIM (G)</th>
-                  <th class="py-3 px-2.5">Инет (H) / ТВ (I)</th>
-                  <th class="py-3 px-2.5">Оплата (J) / По какое (K)</th>
-                  <th class="py-3 px-2.5">Продление / Месяц (R)</th>
-                  <th class="py-3 px-2.5">Сумма (N) / Прим (L)</th>
-                  <th class="py-3 px-2.5">Статус (M)</th>
-                  <th class="py-3 px-2.5 text-right sticky right-0 bg-slate-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.1)]">Действия</th>
+                  <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80">Подкл (A)</th>
+                  <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (B) / Ник (O)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (C) / Тел (D)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">S/N Роутера (F)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Номер SIM (G)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Инет (H) / ТВ (I)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Оплата (J) / По какое (K)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Продление / Месяц (R)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (N) / Прим (L)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (M)</th>
+                  <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
                 </tr>
               </thead>
               <tbody id="netTableBody" class="divide-y divide-slate-100"></tbody>
@@ -541,22 +555,22 @@
             </div>
           </div>
           <div id="invTopScroll" class="top-scroll-wrapper"><div id="invTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="invTableScroll" class="overflow-x-auto">
+          <div id="invTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
             <table id="invDataTable" class="w-full text-left border-collapse text-xs min-w-[1280px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3">№</th>
-                  <th class="py-3 px-3">Дата и время</th>
-                  <th class="py-3 px-3">Имя Фамилия</th>
-                  <th class="py-3 px-3">E-mail</th>
-                  <th class="py-3 px-3">Arve nr</th>
-                  <th class="py-3 px-3">Сумма (€)</th>
-                  <th class="py-3 px-3">Пояснение счета</th>
-                  <th class="py-3 px-3">Статус</th>
-                  <th class="py-3 px-3">Повторно</th>
-                  <th class="py-3 px-3">Дата оплаты</th>
-                  <th class="py-3 px-3">Год</th>
-                  <th class="py-3 px-3 text-right sticky right-0 bg-slate-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.1)]">Действия</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">№</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата и время</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Имя Фамилия</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">E-mail</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Arve nr</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма (€)</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Пояснение счета</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Повторно</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата оплаты</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Год</th>
+                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
                 </tr>
               </thead>
               <tbody id="invoicesTableBody" class="divide-y divide-slate-100"></tbody>
@@ -605,18 +619,18 @@
             </div>
           </div>
           <div id="eqTopScroll" class="top-scroll-wrapper"><div id="eqTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="eqTableScroll" class="overflow-x-auto">
+          <div id="eqTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
             <table id="eqDataTable" class="w-full text-left border-collapse text-xs min-w-[1050px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3">Модель</th>
-                  <th class="py-3 px-3">Цена (€)</th>
-                  <th class="py-3 px-3">Дата покупки</th>
-                  <th class="py-3 px-3">Гарантия до (+1 год)</th>
-                  <th class="py-3 px-3">Серийный номер (S/N)</th>
-                  <th class="py-3 px-3">Магазин / Примечание</th>
-                  <th class="py-3 px-3">Статус гарантии</th>
-                  <th class="py-3 px-3 text-right">Действия</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Модель</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Цена (€)</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата покупки</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Гарантия до (+1 год)</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Серийный номер (S/N)</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Магазин / Примечание</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус гарантии</th>
+                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
                 </tr>
               </thead>
               <tbody id="equipmentTableBody" class="divide-y divide-slate-100"></tbody>
@@ -682,7 +696,12 @@
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <h3 class="text-sm font-bold text-slate-900">Лист «Кол Клиентов» — Сводка по годам</h3>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Лист «Кол Клиентов» — Сводка по годам</h3>
+                <button type="button" onclick="recalculateYearlyStatsFromBase(true)" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold cursor-pointer" title="Пересчитать по факту загруженных листов">
+                  Пересчитать
+                </button>
+              </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                   <thead>
@@ -697,6 +716,7 @@
                   <tbody id="yearlyStatsBody" class="divide-y divide-slate-100 font-mono"></tbody>
                 </table>
               </div>
+              <p id="yearlyStatsHint" class="text-[11px] text-slate-400"></p>
             </div>
           </div>
         </div>
@@ -728,19 +748,19 @@
             </div>
           </div>
           <div id="logTopScroll" class="top-scroll-wrapper"><div id="logTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="logTableScroll" class="overflow-x-auto">
+          <div id="logTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
             <table id="logDataTable" class="w-full text-left border-collapse text-xs min-w-[1050px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3">Дата</th>
-                  <th class="py-3 px-3">Клиент</th>
-                  <th class="py-3 px-3">Телефон</th>
-                  <th class="py-3 px-3">Адрес</th>
-                  <th class="py-3 px-3">Сумма</th>
-                  <th class="py-3 px-3">Окончание</th>
-                  <th class="py-3 px-3">Комментарий</th>
-                  <th class="py-3 px-3">Оператор</th>
-                  <th class="py-3 px-3 text-right">Уд.</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Клиент</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Телефон</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Адрес</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Окончание</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Комментарий</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оператор</th>
+                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Уд.</th>
                 </tr>
               </thead>
               <tbody id="callLogTableBody" class="divide-y divide-slate-100"></tbody>
@@ -858,14 +878,14 @@
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                   <i class="fa-solid fa-code text-sky-400"></i>
-                  <span>Полный скрипт Auth_CRM_Bridge.gs (все листы)</span>
+                  <span>Полный скрипт Auth_CRM_Bridge.gs (все листы + расчёт Кол Клиентов)</span>
                 </h3>
                 <button type="button" onclick="copyGasScript()" class="px-3 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs rounded-lg cursor-pointer">
                   <i class="fa-regular fa-copy mr-1"></i>Копировать код
                 </button>
               </div>
               <p class="text-[11px] text-slate-400">
-                Обновите код в вашем отдельном проекте <span class="font-mono text-slate-200">script.google.com</span> и сделайте <strong>Новое развертывание</strong> — теперь скрипт выгружает ТВ-абонентов, Интернет, Счета, Оборудование, Долги, Банк, Кол Клиентов и Лог.
+                Обновите код в вашем отдельном проекте <span class="font-mono text-slate-200">script.google.com</span> и сделайте <strong>Новое развертывание</strong> — теперь скрипт надёжно находит все листы (Интернет, Счета, Оборудование, Кол Клиентов, Банк, Записи_Дол, Лог) и корректно считает сводку по годам.
               </p>
               <pre id="gasCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-[580px] dark-scroll">const BRIDGE_CONFIG = {
   SPREADSHEET_ID: '1n7dgf7iO82zHone-h1cJL7J87hpKuDQ85bFoMmp74X0',
@@ -903,15 +923,16 @@ function handleBridgeRequest(e) {
     }
     const ss = SpreadsheetApp.openById(BRIDGE_CONFIG.SPREADSHEET_ID);
     if (action === 'pullAll') {
+      const tvClients = readTvSheets(ss);
       return jsonOut({
         ok: true,
         status: 'ok',
-        tvClients: readTvSheets(ss),
+        tvClients: tvClients,
         netClients: readNetSheet(ss),
         invoices: readInvoicesSheet(ss),
         equipment: readEquipmentSheet(ss),
         debts: readDebtsSheet(ss),
-        yearlyStats: readYearlyStatsSheet(ss),
+        yearlyStats: readYearlyStatsSheet(ss, tvClients),
         bankArve: readBankSheet(ss),
         callLogs: readLogsSheet(ss)
       });
@@ -925,13 +946,24 @@ function handleBridgeRequest(e) {
   }
 }
 
+function normalizeSheetTitle(name) {
+  return String(name || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+}
+
 function findSheetByNames(ss, candidates) {
   const sheets = ss.getSheets();
   for (let c = 0; c < candidates.length; c++) {
-    const target = candidates[c].toLowerCase().trim();
+    const target = normalizeSheetTitle(candidates[c]);
     for (let i = 0; i < sheets.length; i++) {
-      const name = sheets[i].getName().toLowerCase().trim();
-      if (name === target || name.indexOf(target) !== -1) return sheets[i];
+      const name = normalizeSheetTitle(sheets[i].getName());
+      if (name === target) return sheets[i];
+    }
+  }
+  for (let c = 0; c < candidates.length; c++) {
+    const target = normalizeSheetTitle(candidates[c]);
+    for (let i = 0; i < sheets.length; i++) {
+      const name = normalizeSheetTitle(sheets[i].getName());
+      if (name.indexOf(target) !== -1) return sheets[i];
     }
   }
   return null;
@@ -956,11 +988,11 @@ function isRowChecked(val) {
 }
 
 function readTvSheets(ss) {
-  const skipKeywords = ['поиск', 'интернет', 'счета', 'оборудован', 'дол', 'кол клиент', 'банк', 'лог'];
+  const skipKeywords = ['поиск', 'интернет', 'счета', 'оборудован', 'дол', 'кол клиент', 'банк', 'лог', 'сводк'];
   const out = [];
   ss.getSheets().forEach(function(sh) {
     const name = sh.getName();
-    const low = name.toLowerCase();
+    const low = normalizeSheetTitle(name);
     if (skipKeywords.some(function(k) { return low.indexOf(k) !== -1; })) return;
     if (sh.getLastRow() < 2) return;
     const cols = Math.min(Math.max(sh.getLastColumn(), 19), 22);
@@ -997,12 +1029,12 @@ function readTvSheets(ss) {
 }
 
 function readNetSheet(ss) {
-  const sh = findSheetByNames(ss, ['Интернет']);
+  const sh = findSheetByNames(ss, ['Интернет', 'Internet', 'Инет']);
   if (!sh || sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 20)).getDisplayValues();
   const out = [];
   rows.forEach(function(r, i) {
-    if (!String(r[1] || r[0] || '').trim()) return;
+    if (!String(r[1] || r[0] || r[5] || r[6] || '').trim()) return;
     out.push({
       id: 'net_' + i,
       connectDate: r[0] || '',
@@ -1020,7 +1052,7 @@ function readNetSheet(ss) {
       status: normalizePayStatus(r[12], false),
       amount: r[13] || '',
       nick: r[14] || '',
-      renewText: r[15] || '',
+      renewText: r[15] || (r[10] ? ('Активен до ' + r[10]) : ''),
       rowNum: Number(r[16]) || (i + 1),
       months: r[17] || ''
     });
@@ -1029,7 +1061,7 @@ function readNetSheet(ss) {
 }
 
 function readInvoicesSheet(ss) {
-  const sh = findSheetByNames(ss, ['Отправленные счета', 'Счета']);
+  const sh = findSheetByNames(ss, ['Отправленные счета', 'Счета', 'Arve']);
   if (!sh || sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 12)).getDisplayValues();
   const out = [];
@@ -1037,6 +1069,7 @@ function readInvoicesSheet(ss) {
     if (!String(r[2] || r[4] || '').trim()) return;
     const rawSt = String(r[7] || '').toLowerCase();
     const st = (rawSt.indexOf('оплач') !== -1 && rawSt.indexOf('не') === -1) ? 'оплачено' : 'счёт не оплачен';
+    const yrMatch = String(r[1] || '').match(/\b(202[4-9])\b/);
     out.push({
       id: 'inv_' + i,
       num: Number(r[0]) || (i + 1),
@@ -1049,14 +1082,14 @@ function readInvoicesSheet(ss) {
       status: st,
       resent: r[8] || 'Нет',
       paidDate: r[9] || '',
-      year: Number(r[10]) || 2026
+      year: Number(r[10]) || (yrMatch ? Number(yrMatch[1]) : 2026)
     });
   });
   return out;
 }
 
 function readEquipmentSheet(ss) {
-  const sh = findSheetByNames(ss, ['Учет оборудования', 'Оборудование']);
+  const sh = findSheetByNames(ss, ['Учет оборудования', 'Учёт оборудования', 'Оборудование', 'Гарантия']);
   if (!sh || sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 8)).getDisplayValues();
   const out = [];
@@ -1076,7 +1109,7 @@ function readEquipmentSheet(ss) {
 }
 
 function readDebtsSheet(ss) {
-  const sh = findSheetByNames(ss, ['Записи_Дол', 'Долги']);
+  const sh = findSheetByNames(ss, ['Записи_Дол', 'Записи Дол', 'Долги', 'Долг']);
   const res = { toIlya: 0, toArtem: 0, shared: 0, history: [] };
   if (!sh || sh.getLastRow() < 2) return res;
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 8)).getDisplayValues();
@@ -1094,33 +1127,50 @@ function readDebtsSheet(ss) {
   return res;
 }
 
-function readYearlyStatsSheet(ss) {
-  const sh = findSheetByNames(ss, ['Кол Клиентов']);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 6)).getDisplayValues();
+function parseNumStrict(v) {
+  const n = Number(String(v || '').replace(/[^\d.-]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function readYearlyStatsSheet(ss, tvClients) {
+  const sh = findSheetByNames(ss, ['Кол Клиентов', 'Кол клиентов', 'Сводка']);
   const out = [];
-  rows.forEach(function(r) {
-    if (!String(r[0] || '').trim()) return;
-    out.push({
-      year: r[0] || '',
-      period: r[1] || '',
-      was: Number(r[2]) || 0,
-      came: Number(r[3]) || 0,
-      left: Number(r[4]) || 0,
-      leftTotal: Number(r[5]) || 0
+  if (sh && sh.getLastRow() >= 2) {
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 8)).getDisplayValues();
+    rows.forEach(function(r) {
+      const yr = String(r[0] || '').trim();
+      if (!yr || !/^\d{4}$/.test(yr)) return;
+      const was = parseNumStrict(r[2]);
+      const came = parseNumStrict(r[3]);
+      const left = parseNumStrict(r[4]);
+      const rawTotal = parseNumStrict(r[5]);
+      const computedTotal = rawTotal || (was + came - left);
+      out.push({
+        year: yr,
+        period: r[1] || ('Янв–Дек ' + yr.slice(-2)),
+        was: was,
+        came: came,
+        left: left,
+        leftTotal: computedTotal
+      });
     });
-  });
+  }
+  if (!out.length) {
+    const totalTv = (tvClients || []).length;
+    out.push({ year: '2026', period: 'Факт по листам', was: 0, came: totalTv, left: 0, leftTotal: totalTv });
+  }
   return out;
 }
 
 function readBankSheet(ss) {
   const sh = findSheetByNames(ss, ['Банк']);
   if (!sh || sh.getLastRow() < 1) return 'Arve nr: DHLY93890';
-  const vals = sh.getRange(1, 1, Math.min(sh.getLastRow(), 10), Math.min(sh.getLastColumn(), 4)).getDisplayValues();
+  const vals = sh.getRange(1, 1, Math.min(sh.getLastRow(), 15), Math.min(sh.getLastColumn(), 6)).getDisplayValues();
   for (let r = 0; r < vals.length; r++) {
     for (let c = 0; c < vals[r].length; c++) {
-      if (String(vals[r][c]).indexOf('Arve') !== -1 || String(vals[r][c]).indexOf('DHL') !== -1) {
-        return String(vals[r][c]).trim();
+      const cell = String(vals[r][c] || '').trim();
+      if (cell.indexOf('Arve') !== -1 || cell.indexOf('DHL') !== -1) {
+        return cell;
       }
     }
   }
@@ -1128,7 +1178,7 @@ function readBankSheet(ss) {
 }
 
 function readLogsSheet(ss) {
-  const sh = findSheetByNames(ss, ['Лог']);
+  const sh = findSheetByNames(ss, ['Лог', 'Логи', 'Звонки']);
   if (!sh || sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 8)).getDisplayValues();
   const out = [];
@@ -1533,6 +1583,8 @@ function jsonOut(obj) {
     let db = loadJsonSafe(KEYS.DB, getInitialDatabase());
     let securityAuditLog = loadJsonSafe(KEYS.SEC_LOG, []);
     let currentTvSheet = 'Все листы';
+    let tvCurrentPage = 1;
+    let tvPageSize = 10;
     let lockoutInterval = null;
     let autoLockInterval = null;
     let lastActivityTimestamp = Date.now();
@@ -1966,13 +2018,11 @@ function jsonOut(obj) {
       if (!q) return false;
       const joined = fieldsArray.map(v => String(v || '')).join(' ').toLowerCase();
       if (joined.includes(q)) return true;
-      // Дополнительно проверяем совпадение по цифрам (удобно для телефонов с пробелами/+372, Arve, S/N, SIM)
       const qDigits = q.replace(/\D/g, '');
       if (qDigits.length >= 4) {
         const joinedDigits = joined.replace(/\D/g, '');
         if (joinedDigits.includes(qDigits)) return true;
       }
-      // Проверяем поиск по нескольким словам сразу (например "Иван Нарва")
       const tokens = q.split(/\s+/).filter(Boolean);
       if (tokens.length > 1 && tokens.every(tok => joined.includes(tok))) return true;
       return false;
@@ -2078,7 +2128,7 @@ function jsonOut(obj) {
     }
 
     // -----------------------------------------------------------------------
-    // ТВ-АБОНЕНТЫ (С ДИНАМИЧЕСКИМ СПИСКОМ ЛИСТОВ И ИСПРАВЛЕННОЙ МЕТКОЙ M)
+    // ТВ-АБОНЕНТЫ (ПАГИНАЦИЯ ПО 10, ЗАКРЕПЛЁННЫЕ КОЛОНКИ И ШАПКА)
     // -----------------------------------------------------------------------
     function getDynamicTvSheets() {
       const defaults = ['Декабрь 26', 'Январь 27', 'Ноябрь 26', 'Октябрь 26', 'Сентябрь 2026', 'Август 2026', 'Июль 26', 'Июнь 26', 'Май 26', 'Апрель 26', 'Март 26', 'Февраль 26', 'Январь 26', 'Декабрь 25', 'Ноябрь 25'];
@@ -2104,13 +2154,62 @@ function jsonOut(obj) {
 
     function selectTvSheet(sheetName) {
       currentTvSheet = sheetName;
+      tvCurrentPage = 1;
       buildTvSheetSelector();
       renderTvTable();
     }
 
+    function onTvFilterChange() {
+      tvCurrentPage = 1;
+      renderTvTable();
+    }
+
+    function changeTvPageSize(val) {
+      tvPageSize = val === 'all' ? 'all' : (parseInt(val, 10) || 10);
+      tvCurrentPage = 1;
+      renderTvTable();
+    }
+
+    function goToTvPage(page) {
+      tvCurrentPage = Math.max(1, page);
+      renderTvTable();
+      const scrollBox = document.getElementById('tvTableScroll');
+      if (scrollBox) scrollBox.scrollTop = 0;
+    }
+
     function setTvStatusFilter(val) {
       document.getElementById('tvStatusSelect').value = val === 'unpaid_all' ? 'Не оплачено' : val;
+      tvCurrentPage = 1;
       renderTvTable();
+    }
+
+    function renderPaginationControls(totalItems, totalPages, currentPage) {
+      if (totalItems === 0 || tvPageSize === 'all' || totalPages <= 1) return '';
+      const pages = [];
+      const windowRadius = 2;
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || (p >= currentPage - windowRadius && p <= currentPage + windowRadius)) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== '...') {
+          pages.push('...');
+        }
+      }
+
+      const prevDisabled = currentPage <= 1;
+      const nextDisabled = currentPage >= totalPages;
+
+      return `
+        <button type="button" ${prevDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage - 1})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition ${prevDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">
+          ← Назад
+        </button>
+        ${pages.map(p => p === '...'
+          ? `<span class="px-1.5 text-slate-400">…</span>`
+          : `<button type="button" onclick="goToTvPage(${p})" class="min-w-[28px] px-2 py-1 rounded-lg border text-xs font-mono font-bold transition cursor-pointer ${p === currentPage ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300'}">${p}</button>`
+        ).join('')}
+        <button type="button" ${nextDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage + 1})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition ${nextDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">
+          Вперёд →
+        </button>
+      `;
     }
 
     function renderTvTable() {
@@ -2153,9 +2252,31 @@ function jsonOut(obj) {
       document.getElementById('kpiTvUnpaid').textContent = unpaid;
       document.getElementById('kpiTvSum').textContent = formatEuro(sum);
 
+      const perPage = tvPageSize === 'all' ? Math.max(filtered.length, 1) : tvPageSize;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (tvCurrentPage > totalPages) tvCurrentPage = totalPages;
+
+      const startIdx = tvPageSize === 'all' ? 0 : (tvCurrentPage - 1) * perPage;
+      const pageItems = tvPageSize === 'all' ? filtered : filtered.slice(startIdx, startIdx + perPage);
+
+      const pagHtml = renderPaginationControls(filtered.length, totalPages, tvCurrentPage);
+      document.getElementById('tvPaginationTop').innerHTML = pagHtml;
+      document.getElementById('tvPaginationBottom').innerHTML = pagHtml;
+
+      const infoEl = document.getElementById('tvPaginationInfo');
+      if (!filtered.length) {
+        infoEl.textContent = '0 записей';
+      } else if (tvPageSize === 'all') {
+        infoEl.textContent = `Показаны все записи: ${filtered.length}`;
+      } else {
+        const showFrom = startIdx + 1;
+        const showTo = Math.min(filtered.length, startIdx + pageItems.length);
+        infoEl.textContent = `Показано ${showFrom}–${showTo} из ${filtered.length} (стр. ${tvCurrentPage} из ${totalPages})`;
+      }
+
       const tbody = document.getElementById('tvTableBody');
       const empty = document.getElementById('tvEmptyState');
-      if (!filtered.length) {
+      if (!pageItems.length) {
         tbody.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
@@ -2163,7 +2284,8 @@ function jsonOut(obj) {
       }
       empty.classList.add('hidden');
 
-      tbody.innerHTML = filtered.map((c, idx) => {
+      tbody.innerHTML = pageItems.map((c, localIdx) => {
+        const globalIdx = startIdx + localIdx;
         const isChecked = normalizeBooleanClient(c.checked);
         const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked);
         const d = getDaysDiff(c.renewDate);
@@ -2178,12 +2300,14 @@ function jsonOut(obj) {
             ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">🔴 Не оплачено</span>`
             : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
 
-        return `<tr class="hover:bg-sky-50/40 transition group ${isChecked ? 'bg-emerald-50/20' : ''}">
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap">
-            <div class="font-mono text-[11px] text-slate-400">#${idx + 1}</div>
+        const rowBg = isChecked ? 'bg-emerald-50/40' : 'bg-white';
+
+        return `<tr class="hover:bg-sky-50/50 transition group ${rowBg}">
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap sticky left-0 z-10 ${rowBg} group-hover:bg-sky-50 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+            <div class="font-mono text-[11px] text-slate-400">#${globalIdx + 1}</div>
             <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px]">${esc(c.sheet)}</span>
           </td>
-          <td class="py-2.5 px-2.5 align-top">
+          <td class="py-2.5 px-2.5 align-top sticky left-[86px] z-10 ${rowBg} group-hover:bg-sky-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.1)] min-w-[175px]">
             <div class="font-semibold text-slate-900">${esc(c.fullName)}</div>
             ${c.nick ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono text-[10px] border border-slate-200">${esc(c.nick)}</span>` : ''}
           </td>
@@ -2225,7 +2349,7 @@ function jsonOut(obj) {
             <div>Кто: <strong class="uppercase font-mono bg-slate-100 px-1.5 py-0.5 rounded">${esc(c.operator || 'и')}</strong></div>
             <div class="text-slate-400 mt-0.5">Отпр: ${esc(c.alreadySent || '—')}</div>
           </td>
-          <td class="py-2.5 px-2.5 align-top text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-sky-50/95 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
+          <td class="py-2.5 px-2.5 align-top text-right whitespace-nowrap sticky right-0 z-10 ${rowBg} group-hover:bg-sky-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
             <div class="inline-flex items-center gap-1">
               <button type="button" onclick="renewTvClient('${esc(c.id)}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-semibold transition cursor-pointer">+1 год</button>
               <button type="button" onclick="openTvModal('${esc(c.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500 text-slate-600 hover:text-white transition cursor-pointer"><i class="fa-solid fa-pen"></i></button>
@@ -2373,9 +2497,9 @@ function jsonOut(obj) {
       tbody.innerHTML = filtered.map((c, idx) => {
         const st = normalizePaymentStatusClient(c.status, false);
         const isPaid = st === 'Оплачено';
-        return `<tr class="hover:bg-teal-50/40 transition group">
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px]"><div class="text-slate-400">#${idx + 1}</div><div>${esc(c.connectDate)}</div></td>
-          <td class="py-2.5 px-2.5 align-top"><div class="font-semibold text-slate-900">${esc(c.fullName)}</div>${c.nick ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${esc(c.nick)}</span>` : ''}</td>
+        return `<tr class="hover:bg-teal-50/40 transition group bg-white">
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px] sticky left-0 z-10 bg-white group-hover:bg-teal-50 border-r border-slate-200/80"><div class="text-slate-400">#${idx + 1}</div><div>${esc(c.connectDate)}</div></td>
+          <td class="py-2.5 px-2.5 align-top sticky left-[86px] z-10 bg-white group-hover:bg-teal-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.1)] min-w-[175px]"><div class="font-semibold text-slate-900">${esc(c.fullName)}</div>${c.nick ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${esc(c.nick)}</span>` : ''}</td>
           <td class="py-2.5 px-2.5 align-top"><div class="text-slate-700">${esc(c.address)}</div><button type="button" onclick="copyText('${esc(c.phone)}', 'Телефон')" class="font-mono text-teal-700 hover:underline mt-0.5 cursor-pointer">${esc(c.phone)}</button></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><button type="button" onclick="copyText('${esc(c.routerSn)}', 'S/N Роутера')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 font-mono text-[11px] text-slate-800 border border-slate-200 cursor-pointer">${esc(c.routerSn)}</button></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><button type="button" onclick="copyText('${esc(c.simNumber)}', 'Номер SIM')" class="px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 font-mono text-[11px] text-teal-800 border border-teal-200 cursor-pointer">${esc(c.simNumber)}</button></td>
@@ -2384,7 +2508,7 @@ function jsonOut(obj) {
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="text-[11px] font-medium text-slate-800">${esc(c.renewText)}</div><div class="text-[10px] text-slate-400 font-mono">${esc(c.months || '')}</div></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="font-mono font-bold text-slate-900">${esc(c.amount)}</div><div class="text-[11px] text-slate-500">${esc(c.note)}</div></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${esc(st)}</span></td>
-          <td class="py-2.5 px-2.5 align-top text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-teal-50/95 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
+          <td class="py-2.5 px-2.5 align-top text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-teal-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
             <div class="inline-flex items-center gap-1">
               <button type="button" onclick="renewNetClient('${esc(c.id)}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-semibold cursor-pointer">+1 мес.</button>
               <button type="button" onclick="openNetModal('${esc(c.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-teal-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-pen"></i></button>
@@ -2526,7 +2650,7 @@ function jsonOut(obj) {
 
       tbody.innerHTML = filtered.map((inv, idx) => {
         const isPaid = inv.status === 'оплачено';
-        return `<tr class="hover:bg-amber-50/40 transition group">
+        return `<tr class="hover:bg-amber-50/40 transition group bg-white">
           <td class="py-2.5 px-3 font-mono text-slate-400">${idx + 1}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(inv.dateTime)}</td>
           <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(inv.fullName)}</td>
@@ -2538,7 +2662,7 @@ function jsonOut(obj) {
           <td class="py-2.5 px-3 text-slate-500 text-[11px]">${esc(inv.resent || 'Нет')}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] text-emerald-700 font-semibold">${esc(inv.paidDate || '—')}</td>
           <td class="py-2.5 px-3 font-mono">${esc(inv.year)}</td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-amber-50/95 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
+          <td class="py-2.5 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-amber-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
             ${!isPaid ? `<button type="button" onclick="markInvoicePaid('${esc(inv.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold mr-1 cursor-pointer">Оплачено</button>` : ''}
             <button type="button" onclick="deleteInvoice('${esc(inv.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button>
           </td>
@@ -2632,7 +2756,7 @@ function jsonOut(obj) {
         if (d !== null && d < 0) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Истекла</span>`;
         else if (d !== null && d <= 30) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Истекает (${d} дн.)</span>`;
 
-        return `<tr class="hover:bg-purple-50/40 transition">
+        return `<tr class="hover:bg-purple-50/40 transition bg-white">
           <td class="py-2.5 px-3 font-bold text-slate-900">${esc(e.model)}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${esc(e.price)}</td>
           <td class="py-2.5 px-3 font-mono text-slate-600">${esc(e.buyDate)}</td>
@@ -2640,7 +2764,7 @@ function jsonOut(obj) {
           <td class="py-2.5 px-3"><button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="px-2 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-800 font-mono text-[11px] border border-purple-200 cursor-pointer">${esc(e.sn)}</button></td>
           <td class="py-2.5 px-3 text-slate-600">${esc(e.shop)}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <td class="py-2.5 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-purple-50">
             <button type="button" onclick="openEquipmentModal('${esc(e.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-purple-500 text-slate-600 hover:text-white mr-1 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
             <button type="button" onclick="deleteEquipment('${esc(e.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button>
           </td>
@@ -2745,17 +2869,86 @@ function jsonOut(obj) {
       `).join('');
     }
 
+    function recalculateYearlyStatsFromBase(showNotice = false) {
+      const tvList = db.tvClients || [];
+      const netList = db.netClients || [];
+      const totalRows = tvList.length + netList.length;
+      const hintEl = document.getElementById('yearlyStatsHint');
+
+      if (!totalRows) {
+        if (hintEl) hintEl.textContent = 'Нажмите «Обновить с таблицы» сверху, чтобы подтянуть лист «Кол Клиентов» и абонентов.';
+        return;
+      }
+
+      // Проверяем, есть ли у записей даты подключения (connectDate)
+      const byYearConnected = {};
+      [...tvList, ...netList].forEach(item => {
+        const d = parseRuDate(item.connectDate);
+        if (d) {
+          const yr = String(d.getFullYear());
+          byYearConnected[yr] = (byYearConnected[yr] || 0) + 1;
+        }
+      });
+
+      const currentStats = Array.isArray(db.yearlyStats) ? db.yearlyStats : [];
+      if (currentStats.length) {
+        db.yearlyStats = currentStats.map(s => {
+          const was = Number(s.was) || 0;
+          const came = byYearConnected[String(s.year)] !== undefined ? byYearConnected[String(s.year)] : (Number(s.came) || 0);
+          const left = Number(s.left) || 0;
+          const computedTotal = was + came - left;
+          return {
+            ...s,
+            was,
+            came,
+            left,
+            leftTotal: computedTotal > 0 ? computedTotal : (Number(s.leftTotal) || 0)
+          };
+        });
+      } else {
+        db.yearlyStats = [{
+          year: '2026',
+          period: 'По факту листов',
+          was: 0,
+          came: totalRows,
+          left: 0,
+          leftTotal: totalRows
+        }];
+      }
+
+      if (hintEl) {
+        hintEl.textContent = `В загруженных листах ТВ + Интернет: ${totalRows} записей (ТВ: ${tvList.length}, Интернет: ${netList.length}). Итого = Было + Пришло − Ушло.`;
+      }
+      saveDb();
+      renderYearlyStats();
+      if (showNotice) showToast('Сводка по годам пересчитана', 'success');
+    }
+
     function renderYearlyStats() {
       const list = Array.isArray(db.yearlyStats) ? db.yearlyStats : [];
-      document.getElementById('yearlyStatsBody').innerHTML = list.map(s => `
-        <tr>
-          <td class="py-2 px-2 font-sans font-semibold text-slate-800">${esc(s.year)}<div class="text-[10px] text-slate-400 font-normal">${esc(s.period)}</div></td>
-          <td class="py-2 px-2">${s.was}</td>
-          <td class="py-2 px-2 text-emerald-700">+${s.came}</td>
-          <td class="py-2 px-2 text-rose-700">-${s.left}</td>
-          <td class="py-2 px-2 font-bold text-slate-900">${s.leftTotal}</td>
-        </tr>
-      `).join('');
+      const tvTotal = (db.tvClients || []).length;
+      const netTotal = (db.netClients || []).length;
+      const hintEl = document.getElementById('yearlyStatsHint');
+      if (hintEl && (tvTotal + netTotal > 0)) {
+        hintEl.textContent = `В загруженных листах: ТВ (${tvTotal}) + Интернет (${netTotal}) = ${tvTotal + netTotal} строк. Итого = Было + Пришло − Ушло.`;
+      }
+
+      document.getElementById('yearlyStatsBody').innerHTML = list.map(s => {
+        const was = Number(s.was) || 0;
+        const came = Number(s.came) || 0;
+        const left = Number(s.left) || 0;
+        const calcTotal = was + came - left;
+        const shownTotal = (calcTotal !== 0 || (was === 0 && came === 0 && left === 0)) ? calcTotal : (Number(s.leftTotal) || 0);
+        return `
+          <tr>
+            <td class="py-2 px-2 font-sans font-semibold text-slate-800">${esc(s.year)}<div class="text-[10px] text-slate-400 font-normal">${esc(s.period)}</div></td>
+            <td class="py-2 px-2">${was}</td>
+            <td class="py-2 px-2 text-emerald-700">+${came}</td>
+            <td class="py-2 px-2 text-rose-700">-${left}</td>
+            <td class="py-2 px-2 font-bold text-slate-900">${shownTotal}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     document.getElementById('debtForm').addEventListener('submit', (e) => {
@@ -2822,7 +3015,7 @@ function jsonOut(obj) {
       }
       empty.classList.add('hidden');
       tbody.innerHTML = logs.map(l => `
-        <tr class="hover:bg-rose-50/40 transition">
+        <tr class="hover:bg-rose-50/40 transition bg-white">
           <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(l.date)}</td>
           <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(l.name)}</td>
           <td class="py-2.5 px-3 font-mono text-sky-700">${esc(l.phone || '—')}</td>
@@ -2934,6 +3127,7 @@ function jsonOut(obj) {
         if (data.bankArve) db.bankArve = data.bankArve;
         if (Array.isArray(data.callLogs)) db.callLogs = data.callLogs;
 
+        tvCurrentPage = 1;
         saveDb();
         buildTvSheetSelector();
         renderTvTable();
