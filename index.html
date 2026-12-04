@@ -20,6 +20,7 @@
     };
   </script>
   <style>
+    html { scroll-behavior: smooth; }
     ::-webkit-scrollbar { width: 8px; height: 10px; }
     ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
@@ -45,7 +46,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-500 selection:text-white">
 
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- 1. ЭКРАН АВТОРИЗАЦИИ                                                  -->
@@ -300,7 +301,7 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <main id="topAnchor" class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
 
       <!-- =================================================================== -->
       <!-- ВКЛАДКА 1: СКВОЗНОЙ ПОИСК ПО ВСЕМ ЛИСТАМ                            -->
@@ -373,12 +374,12 @@
             <div class="text-[11px] font-medium text-slate-500">Продление ≤ 14 дн.</div>
             <div id="kpiTvExpiring" class="text-xl font-bold text-amber-600 mt-1">0</div>
           </div>
-          <div onclick="setTvStatusFilter('unpaid_all')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-rose-400 shadow-sm transition">
-            <div class="text-[11px] font-medium text-slate-500">Не оплачено / Ожидание</div>
-            <div id="kpiTvUnpaid" class="text-xl font-bold text-rose-600 mt-1">0</div>
+          <div onclick="setTvStatusFilter('Не оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition">
+            <div class="text-[11px] font-medium text-slate-500">Не оплачено (пусто в O)</div>
+            <div id="kpiTvUnpaid" class="text-xl font-bold text-emerald-700 mt-1">0</div>
           </div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[11px] font-medium text-slate-500">Сумма подписок (€)</div>
+            <div class="text-[11px] font-medium text-slate-500">Сумма подписок (€) • Сверка с анкетами</div>
             <div id="kpiTvSum" class="text-xl font-bold text-sky-700 font-mono mt-1">0,00 €</div>
           </div>
         </div>
@@ -398,9 +399,9 @@
                 >
               </div>
               <select id="tvStatusSelect" onchange="onTvFilterChange()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
-                <option value="all">Все статусы (N)</option>
+                <option value="all">Все статусы (N / O)</option>
                 <option value="Оплачено">🟢 Оплачено</option>
-                <option value="Не оплачено">🔴 Не оплачено</option>
+                <option value="Не оплачено">🟢 Не оплачено (пусто в O)</option>
                 <option value="В ожидании">🟡 В ожидании</option>
                 <option value="expiring">⏳ Истекает ≤ 14 дн.</option>
               </select>
@@ -410,8 +411,8 @@
                 <option value="false">☐ Не отмечено (FALSE)</option>
               </select>
               <select id="tvPageSizeSelect" onchange="changeTvPageSize(this.value)" class="px-3 py-2 bg-sky-50 border border-sky-200 rounded-xl text-xs font-semibold text-sky-900">
-                <option value="10" selected>10 на стр.</option>
-                <option value="25">25 на стр.</option>
+                <option value="20" selected>20 на стр.</option>
+                <option value="10">10 на стр.</option>
                 <option value="50">50 на стр.</option>
                 <option value="all">Все строки</option>
               </select>
@@ -423,7 +424,7 @@
           </div>
         </div>
 
-        <!-- Таблица ТВ-абонентов с закреплённой шапкой, закреплёнными первыми 2 колонками и пагинацией по 10 -->
+        <!-- Таблица ТВ-абонентов с разделёнными столбцами O и L, пагинацией по 20 и закреплением -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
@@ -442,7 +443,7 @@
           </div>
           <div id="tvTopScroll" class="top-scroll-wrapper"><div id="tvTopScrollInner" class="top-scroll-inner"></div></div>
           <div id="tvTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1540px]">
+            <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1660px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">Лист / №</th>
@@ -453,9 +454,10 @@
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Устройство (G, H)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Плеер (J) / Ключ (I)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Подкл (F) / Продл (K)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (O) / Прим (L)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (O)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50 text-center">Метка (M)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (N)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (N / O)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Кто (R) / Отпр (S)</th>
                   <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
                 </tr>
@@ -498,7 +500,7 @@
           </div>
           <div id="netTopScroll" class="top-scroll-wrapper"><div id="netTopScrollInner" class="top-scroll-inner"></div></div>
           <div id="netTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1440px]">
+            <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1520px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80">Подкл (A)</th>
@@ -509,8 +511,9 @@
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Инет (H) / ТВ (I)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Оплата (J) / По какое (K)</th>
                   <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Продление / Месяц (R)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (N) / Прим (L)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (M)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (N)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
+                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (M / N)</th>
                   <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
                 </tr>
               </thead>
@@ -537,7 +540,7 @@
             <select id="invStatusFilter" onchange="renderInvoicesTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
               <option value="all">Все статусы счетов</option>
               <option value="оплачено">🟢 оплачено</option>
-              <option value="счёт не оплачен">🔴 счёт не оплачен</option>
+              <option value="счёт не оплачен">🟢 счёт не оплачен</option>
             </select>
             <input type="text" id="invSearchInput" oninput="renderInvoicesTable()" placeholder="Поиск по Arve nr, клиенту, e-mail..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-60">
           </div>
@@ -727,15 +730,28 @@
       <!-- =================================================================== -->
       <section id="view-logs" class="hidden space-y-4 animate-fade">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Лист «Лог» — Звонки, договорённости и отправки</h2>
-          <form id="callLogForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Лист «Лог» — Звонки, договорённости и отправки</h2>
+              <p class="text-xs text-slate-500">Редактируйте записи в строке или через форму, отмечайте оплату галочкой («Оплачено» появляется рядом)</p>
+            </div>
+            <button type="button" id="cancelLogEditBtn" onclick="cancelCallLogEdit()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              Отменить редактирование
+            </button>
+          </div>
+          <form id="callLogForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2 items-center">
+            <input type="hidden" id="clEditId">
             <input type="text" id="clName" required placeholder="Имя Фамилия" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
             <input type="text" id="clPhone" placeholder="Телефон" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
             <input type="text" id="clAddress" placeholder="Адрес" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
             <input type="text" id="clAmount" placeholder="Сумма (€)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
             <input type="text" id="clEndDate" placeholder="Дата оконч." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-            <input type="text" id="clComment" required placeholder="Комментарий / договорённость" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-            <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Записать</button>
+            <input type="text" id="clComment" required placeholder="Звонок / договорённость / отправка" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            <label class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-900 cursor-pointer select-none">
+              <input type="checkbox" id="clPaidCheck" class="w-4 h-4 rounded text-emerald-600 cursor-pointer">
+              <span>Оплачено</span>
+            </label>
+            <button type="submit" id="clSubmitBtn" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Записать</button>
           </form>
         </div>
 
@@ -749,7 +765,7 @@
           </div>
           <div id="logTopScroll" class="top-scroll-wrapper"><div id="logTopScrollInner" class="top-scroll-inner"></div></div>
           <div id="logTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="logDataTable" class="w-full text-left border-collapse text-xs min-w-[1050px]">
+            <table id="logDataTable" class="w-full text-left border-collapse text-xs min-w-[1160px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата</th>
@@ -758,9 +774,10 @@
                   <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Адрес</th>
                   <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма</th>
                   <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Окончание</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Комментарий</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Комментарий / договорённость</th>
+                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оплата</th>
                   <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оператор</th>
-                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Уд.</th>
+                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
                 </tr>
               </thead>
               <tbody id="callLogTableBody" class="divide-y divide-slate-100"></tbody>
@@ -969,7 +986,8 @@ function findSheetByNames(ss, candidates) {
   return null;
 }
 
-function normalizePayStatus(rawStatus, checkedVal) {
+function normalizePayStatus(rawStatus, checkedVal, amountVal) {
+  if (!String(amountVal || '').trim()) return 'Не оплачено';
   const s = String(rawStatus || '').trim().toLowerCase();
   if (!s) return checkedVal ? 'Оплачено' : 'В ожидании';
   if (s.indexOf('не оплач') !== -1 || s.indexOf('неоплач') !== -1 || s.indexOf('долг') !== -1 || s === 'false' || s === 'нет') {
@@ -1000,6 +1018,7 @@ function readTvSheets(ss) {
     rows.forEach(function(r, i) {
       if (!String(r[0] || '').trim()) return;
       const checked = isRowChecked(r[12]);
+      const amt = r[14] || '';
       out.push({
         id: 'tv_' + name + '_' + i,
         sheet: name,
@@ -1016,8 +1035,8 @@ function readTvSheets(ss) {
         renewDate: r[10] || '',
         note: r[11] || '',
         checked: checked,
-        paymentStatus: normalizePayStatus(r[13], checked),
-        amount: r[14] || '25,00 €',
+        paymentStatus: normalizePayStatus(r[13], checked, amt),
+        amount: amt,
         nick: r[15] || '',
         rowNum: Number(r[16]) || (i + 1),
         operator: r[17] || 'и',
@@ -1049,7 +1068,7 @@ function readNetSheet(ss) {
       payDate: r[9] || '',
       validUntil: r[10] || '',
       note: r[11] || '',
-      status: normalizePayStatus(r[12], false),
+      status: normalizePayStatus(r[12], false, r[13] || ''),
       amount: r[13] || '',
       nick: r[14] || '',
       renewText: r[15] || (r[10] ? ('Активен до ' + r[10]) : ''),
@@ -1180,10 +1199,11 @@ function readBankSheet(ss) {
 function readLogsSheet(ss) {
   const sh = findSheetByNames(ss, ['Лог', 'Логи', 'Звонки']);
   if (!sh || sh.getLastRow() < 2) return [];
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 8)).getDisplayValues();
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 9)).getDisplayValues();
   const out = [];
   rows.forEach(function(r, i) {
     if (!String(r[0] || r[1] || r[6] || '').trim()) return;
+    const rawPaid = String(r[8] || r[6] || '').toLowerCase();
     out.push({
       id: 'cl_' + i,
       date: r[0] || '',
@@ -1193,7 +1213,8 @@ function readLogsSheet(ss) {
       amount: r[4] || '',
       endDate: r[5] || '',
       comment: r[6] || '',
-      operator: r[7] || ''
+      operator: r[7] || '',
+      paid: rawPaid.indexOf('оплачено') !== -1 || isRowChecked(r[8])
     });
   });
   return out;
@@ -1269,6 +1290,28 @@ function jsonOut(obj) {
       </section>
 
     </main>
+
+    <!-- Плавающая кнопка быстрой прокрутки Вверх / Вниз в правом нижнем углу -->
+    <div id="floatingScrollControls" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2">
+      <button
+        type="button"
+        onclick="scrollPageToTop()"
+        title="Прокрутить вверх"
+        aria-label="Прокрутить вверх"
+        class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer"
+      >
+        <i class="fa-solid fa-arrow-up text-xs"></i>
+      </button>
+      <button
+        type="button"
+        onclick="scrollPageToBottom()"
+        title="Прокрутить вниз"
+        aria-label="Прокрутить вниз"
+        class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer"
+      >
+        <i class="fa-solid fa-arrow-down text-xs"></i>
+      </button>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -1336,18 +1379,18 @@ function jsonOut(obj) {
             <input type="text" id="tvRenewDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label>
-            <input type="text" id="tvNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            <label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label>
+            <input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = Не оплачено" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label>
-            <input type="text" id="tvAmount" value="25,00 €" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold">
+            <label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label>
+            <input type="text" id="tvNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label>
             <select id="tvPaymentStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
               <option value="Оплачено">🟢 Оплачено</option>
-              <option value="Не оплачено">🔴 Не оплачено</option>
+              <option value="Не оплачено">🟢 Не оплачено (пусто в O)</option>
               <option value="В ожидании">🟡 В ожидании</option>
             </select>
           </div>
@@ -1392,9 +1435,9 @@ function jsonOut(obj) {
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение *</label><input type="text" id="netConnectDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата оплаты *</label><input type="text" id="netPayDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Действует до *</label><input type="text" id="netValidUntil" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание</label><select id="netNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"><option value="Интернет+ТВ">Интернет+ТВ</option><option value="Интернет">Интернет</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🔴 Не оплачено</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) / Месяц</label><div class="flex gap-2"><input type="text" id="netAmount" value="32,00 €" class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"><input type="text" id="netMonths" value="19 мес." class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><select id="netNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"><option value="Интернет+ТВ">Интернет+ТВ</option><option value="Интернет">Интернет</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в N)</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (N) / Месяц</label><div class="flex gap-2"><input type="text" id="netAmount" value="32,00 €" class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"><input type="text" id="netMonths" value="19 мес." class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div></div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="closeModal('netModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
@@ -1531,13 +1574,13 @@ function jsonOut(obj) {
     const DEFAULT_PASS_PLAIN = 'idatv2026';
 
     const KEYS = {
-      USERS: 'idatv_crm_users_v5',
-      SESSION: 'idatv_crm_session_v5',
-      DB: 'idatv_crm_db_v5',
-      GAS_URL: 'idatv_crm_gas_url_v5',
-      SEC_LOG: 'idatv_crm_sec_log_v5',
-      LOCK_STATE: 'idatv_crm_lock_v5',
-      AUTOLOCK_MIN: 'idatv_crm_autolock_v5'
+      USERS: 'idatv_crm_users_v6',
+      SESSION: 'idatv_crm_session_v6',
+      DB: 'idatv_crm_db_v6',
+      GAS_URL: 'idatv_crm_gas_url_v6',
+      SEC_LOG: 'idatv_crm_sec_log_v6',
+      LOCK_STATE: 'idatv_crm_lock_v6',
+      AUTOLOCK_MIN: 'idatv_crm_autolock_v6'
     };
 
     function createDefaultUsers() {
@@ -1566,14 +1609,14 @@ function jsonOut(obj) {
 
     function loadJsonSafe(key, fallback) {
       try {
-        const raw = localStorage.getItem(key) || localStorage.getItem(key.replace('_v5', '_v4'));
+        const raw = localStorage.getItem(key) || localStorage.getItem(key.replace('_v6', '_v5')) || localStorage.getItem(key.replace('_v6', '_v4'));
         return raw ? JSON.parse(raw) : fallback;
       } catch (_) { return fallback; }
     }
 
     function loadSessionSafe() {
       try {
-        const raw = sessionStorage.getItem(KEYS.SESSION) || sessionStorage.getItem('idatv_crm_session_v4');
+        const raw = sessionStorage.getItem(KEYS.SESSION) || sessionStorage.getItem('idatv_crm_session_v5') || sessionStorage.getItem('idatv_crm_session_v4');
         return raw ? JSON.parse(raw) : null;
       } catch (_) { return null; }
     }
@@ -1584,13 +1627,37 @@ function jsonOut(obj) {
     let securityAuditLog = loadJsonSafe(KEYS.SEC_LOG, []);
     let currentTvSheet = 'Все листы';
     let tvCurrentPage = 1;
-    let tvPageSize = 10;
+    let tvPageSize = 20;
     let lockoutInterval = null;
     let autoLockInterval = null;
     let lastActivityTimestamp = Date.now();
     let isSubmittingLogin = false;
 
-    function normalizePaymentStatusClient(rawStatus, checkedVal) {
+    // -----------------------------------------------------------------------
+    // ЕДИНЫЕ ПРАВИЛА СУММ И СТАТУСОВ (СТРОГОЕ СОВПАДЕНИЕ С АНКЕТОЙ КЛИЕНТА)
+    // -----------------------------------------------------------------------
+    function isColumnOEmpty(amountVal) {
+      const cleaned = String(amountVal ?? '')
+        .replace(/€/g, '')
+        .replace(/eur/gi, '')
+        .replace(/\s+/g, '')
+        .trim();
+      if (!cleaned) return true;
+      const num = parseEuro(cleaned);
+      return !Number.isNaN(num) && num === 0;
+    }
+
+    function formatClientAmountCell(amountVal) {
+      if (isColumnOEmpty(amountVal)) return '';
+      const raw = String(amountVal).trim();
+      if (/[€]/.test(raw)) return raw;
+      return formatEuro(parseEuro(raw));
+    }
+
+    function normalizePaymentStatusClient(rawStatus, checkedVal, amountVal = undefined) {
+      if (amountVal !== undefined && isColumnOEmpty(amountVal)) {
+        return 'Не оплачено';
+      }
       const s = String(rawStatus || '').trim().toLowerCase();
       if (!s) return checkedVal ? 'Оплачено' : 'В ожидании';
       if (s.includes('не оплач') || s.includes('неоплач') || s.includes('долг') || s === 'false' || s === 'нет') {
@@ -1615,8 +1682,20 @@ function jsonOut(obj) {
     }
 
     // -----------------------------------------------------------------------
-    // СИНХРОНИЗАЦИЯ ВЕРХНЕГО И НИЖНЕГО ПОЛЗУНКОВ ПРОКРУТКИ ТАБЛИЦ
+    // ПЛАВАЮЩАЯ ПРОКРУТКА ВВЕРХ / ВНИЗ И СИНХРОНИЗАЦИЯ ПОЛЗУНКОВ ТАБЛИЦ
     // -----------------------------------------------------------------------
+    function scrollPageToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const activeScroll = document.querySelector('#view-tv:not(.hidden) #tvTableScroll, #view-internet:not(.hidden) #netTableScroll, #view-invoices:not(.hidden) #invTableScroll, #view-equipment:not(.hidden) #eqTableScroll, #view-logs:not(.hidden) #logTableScroll');
+      if (activeScroll) activeScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollPageToBottom() {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      const activeScroll = document.querySelector('#view-tv:not(.hidden) #tvTableScroll, #view-internet:not(.hidden) #netTableScroll, #view-invoices:not(.hidden) #invTableScroll, #view-equipment:not(.hidden) #eqTableScroll, #view-logs:not(.hidden) #logTableScroll');
+      if (activeScroll) activeScroll.scrollTo({ top: activeScroll.scrollHeight, behavior: 'smooth' });
+    }
+
     function setupDualScrollbars() {
       const pairs = [
         ['tvTopScroll', 'tvTopScrollInner', 'tvTableScroll', 'tvDataTable'],
@@ -1938,7 +2017,7 @@ function jsonOut(obj) {
     }
 
     function getSavedGasUrl() {
-      return String(localStorage.getItem(KEYS.GAS_URL) || localStorage.getItem('idatv_crm_gas_url_v4') || '').trim();
+      return String(localStorage.getItem(KEYS.GAS_URL) || localStorage.getItem('idatv_crm_gas_url_v5') || localStorage.getItem('idatv_crm_gas_url_v4') || '').trim();
     }
 
     function showApp() {
@@ -1989,7 +2068,7 @@ function jsonOut(obj) {
     }
 
     // -----------------------------------------------------------------------
-    // ПОЛНЫЙ СКВОЗНОЙ ПОИСК (ПО ВСЕМ ПОЛЯМ И КАТЕГОРИЯМ БЕЗ ОБРЕЗАНИЯ)
+    // ПОЛНЫЙ СКВОЗНОЙ ПОИСК
     // -----------------------------------------------------------------------
     function handleHeaderSearch(val) {
       document.getElementById('globalSearchInput').value = val;
@@ -2058,21 +2137,27 @@ function jsonOut(obj) {
         html += `<div class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-sky-50 border-b border-sky-100 text-xs font-bold text-sky-900">ТВ-Абоненты (найдено: ${tvMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${tvMatches.map(c => {
-            const st = normalizePaymentStatusClient(c.paymentStatus, c.checked);
+            const st = normalizePaymentStatusClient(c.paymentStatus, c.checked, c.amount);
+            const amtLabel = formatClientAmountCell(c.amount) || '—';
+            const badgeCls = st === 'Не оплачено'
+              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+              : st === 'Оплачено'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : 'bg-amber-50 text-amber-800 border border-amber-200';
             return `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-sky-50/40">
               <div>
                 <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] mr-1.5">${esc(c.sheet)}</span>
                 <strong>${esc(c.fullName)}</strong> ${c.nick ? `(${esc(c.nick)})` : ''} • ${esc(c.address)} •
                 <span class="font-mono text-sky-700">${esc(c.phone)}</span>
                 ${c.email ? ` • <span class="text-slate-500">${esc(c.email)}</span>` : ''}
-                ${c.note ? ` • <span class="text-slate-600 italic">${esc(c.note)}</span>` : ''}
+                ${c.note ? ` • Прим (L): <span class="text-slate-700 italic">${esc(c.note)}</span>` : ''}
               </div>
               <div class="flex items-center gap-2 font-mono">
                 <span>${esc(c.arveNr || '—')}</span>
                 <span>• Плеер: ${esc(c.ottProvider || '—')} (${esc(c.ottKey || '—')})</span>
                 <span>• До: <strong>${esc(c.renewDate)}</strong></span>
-                <span>• <strong>${esc(c.amount)}</strong></span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold ${st === 'Оплачено' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${esc(st)}</span>
+                <span>• Сумма (O): <strong>${esc(amtLabel)}</strong></span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold ${badgeCls}">${esc(st)}</span>
               </div>
             </div>`;
           }).join('')}</div>
@@ -2082,8 +2167,8 @@ function jsonOut(obj) {
         html += `<div class="bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-teal-50 border-b border-teal-100 text-xs font-bold text-teal-900">Интернет / SIM (найдено: ${netMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${netMatches.map(c => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-teal-50/40">
-            <div><strong>${esc(c.fullName)}</strong> • ${esc(c.address)} • <span class="font-mono">${esc(c.phone)}</span></div>
-            <div class="font-mono text-[11px]">Роутер: <strong>${esc(c.routerSn)}</strong> | SIM: <strong>${esc(c.simNumber)}</strong> (${esc(c.isp)}) | До: ${esc(c.validUntil)} | <strong>${esc(c.amount)}</strong></div>
+            <div><strong>${esc(c.fullName)}</strong> • ${esc(c.address)} • <span class="font-mono">${esc(c.phone)}</span> ${c.note ? `• Прим (L): ${esc(c.note)}` : ''}</div>
+            <div class="font-mono text-[11px]">Роутер: <strong>${esc(c.routerSn)}</strong> | SIM: <strong>${esc(c.simNumber)}</strong> (${esc(c.isp)}) | До: ${esc(c.validUntil)} | Сумма (N): <strong>${esc(formatClientAmountCell(c.amount) || '—')}</strong></div>
           </div>`).join('')}</div>
         </div>`;
       }
@@ -2092,7 +2177,7 @@ function jsonOut(obj) {
           <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-100 text-xs font-bold text-amber-900">Отправленные счета (найдено: ${invMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${invMatches.map(i => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-amber-50/40">
             <div><strong class="font-mono">${esc(i.arveNr)}</strong> • ${esc(i.fullName)} (${esc(i.email || '—')}) • ${esc(i.dateTime)} • ${esc(i.desc)}</div>
-            <div><strong class="font-mono mr-2">${esc(i.amount)}</strong><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${esc(i.status)}</span></div>
+            <div><strong class="font-mono mr-2">${esc(formatClientAmountCell(i.amount) || '—')}</strong><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${esc(i.status)}</span></div>
           </div>`).join('')}</div>
         </div>`;
       }
@@ -2101,7 +2186,7 @@ function jsonOut(obj) {
           <div class="px-4 py-2.5 bg-purple-50 border-b border-purple-100 text-xs font-bold text-purple-900">Учет оборудования (найдено: ${eqMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${eqMatches.map(e => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-purple-50/40">
             <div><strong>${esc(e.model)}</strong> • S/N: <span class="font-mono font-bold">${esc(e.sn)}</span> • ${esc(e.shop)}</div>
-            <div>Куплено: ${esc(e.buyDate)} • Гарантия до: <strong class="font-mono">${esc(e.warrantyUntil)}</strong> (${esc(e.price)})</div>
+            <div>Куплено: ${esc(e.buyDate)} • Гарантия до: <strong class="font-mono">${esc(e.warrantyUntil)}</strong> (${esc(formatClientAmountCell(e.price) || '—')})</div>
           </div>`).join('')}</div>
         </div>`;
       }
@@ -2118,7 +2203,7 @@ function jsonOut(obj) {
         html += `<div class="bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-rose-50 border-b border-rose-100 text-xs font-bold text-rose-900">Лог звонков (найдено: ${logMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${logMatches.map(l => `<div class="p-3 flex flex-wrap items-center justify-between gap-2">
-            <div><span class="font-mono text-slate-400 mr-2">${esc(l.date)}</span><strong>${esc(l.name)}</strong> (${esc(l.phone || '—')}): ${esc(l.comment)}</div>
+            <div><span class="font-mono text-slate-400 mr-2">${esc(l.date)}</span><strong>${esc(l.name)}</strong> (${esc(l.phone || '—')}): ${esc(l.comment)} ${l.paid ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Оплачено</span>' : ''}</div>
             <span class="font-mono font-bold">${esc(l.amount)}</span>
           </div>`).join('')}</div>
         </div>`;
@@ -2128,7 +2213,7 @@ function jsonOut(obj) {
     }
 
     // -----------------------------------------------------------------------
-    // ТВ-АБОНЕНТЫ (ПАГИНАЦИЯ ПО 10, ЗАКРЕПЛЁННЫЕ КОЛОНКИ И ШАПКА)
+    // ТВ-АБОНЕНТЫ (ПАГИНАЦИЯ ПО 20, РАЗДЕЛЁННЫЕ СТОЛБЦЫ O И L, СТАТУС)
     // -----------------------------------------------------------------------
     function getDynamicTvSheets() {
       const defaults = ['Декабрь 26', 'Январь 27', 'Ноябрь 26', 'Октябрь 26', 'Сентябрь 2026', 'Август 2026', 'Июль 26', 'Июнь 26', 'Май 26', 'Апрель 26', 'Март 26', 'Февраль 26', 'Январь 26', 'Декабрь 25', 'Ноябрь 25'];
@@ -2165,7 +2250,7 @@ function jsonOut(obj) {
     }
 
     function changeTvPageSize(val) {
-      tvPageSize = val === 'all' ? 'all' : (parseInt(val, 10) || 10);
+      tvPageSize = val === 'all' ? 'all' : (parseInt(val, 10) || 20);
       tvCurrentPage = 1;
       renderTvTable();
     }
@@ -2222,7 +2307,7 @@ function jsonOut(obj) {
         if (q && !matchesSearchQuery(Object.values(c), q)) return false;
 
         const isChecked = normalizeBooleanClient(c.checked);
-        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked);
+        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked, c.amount);
 
         if (statusF === 'expiring') {
           const d = getDaysDiff(c.renewDate);
@@ -2238,12 +2323,14 @@ function jsonOut(obj) {
       let paid = 0, exp = 0, unpaid = 0, sum = 0;
       filtered.forEach(c => {
         const isChecked = normalizeBooleanClient(c.checked);
-        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked);
+        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked, c.amount);
         if (normStatus === 'Оплачено') paid++;
-        else unpaid++;
+        else if (normStatus === 'Не оплачено') unpaid++;
         const d = getDaysDiff(c.renewDate);
         if (d !== null && d >= 0 && d <= 14) exp++;
-        sum += parseEuro(c.amount);
+        if (!isColumnOEmpty(c.amount)) {
+          sum += parseEuro(c.amount);
+        }
       });
 
       document.getElementById('kpiTvTotal').textContent = filtered.length;
@@ -2287,18 +2374,23 @@ function jsonOut(obj) {
       tbody.innerHTML = pageItems.map((c, localIdx) => {
         const globalIdx = startIdx + localIdx;
         const isChecked = normalizeBooleanClient(c.checked);
-        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked);
+        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked, c.amount);
+        const amountEmpty = isColumnOEmpty(c.amount);
+        const amountText = formatClientAmountCell(c.amount);
         const d = getDaysDiff(c.renewDate);
         let dBadge = '';
         if (d !== null) {
           if (d < 0) dBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">Просрочен (${Math.abs(d)} д.)</span>`;
           else if (d <= 14) dBadge = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Осталось ${d} д.</span>`;
         }
-        const payBadge = normStatus === 'Оплачено'
-          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
-          : normStatus === 'Не оплачено'
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">🔴 Не оплачено</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
+
+        const payBadge = amountEmpty
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
+          : normStatus === 'Оплачено'
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
+            : normStatus === 'Не оплачено'
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
 
         const rowBg = isChecked ? 'bg-emerald-50/40' : 'bg-white';
 
@@ -2334,9 +2426,11 @@ function jsonOut(obj) {
             <div class="font-bold text-slate-900">Продл: ${esc(c.renewDate)}</div>
             <div class="mt-0.5">${dBadge}</div>
           </td>
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap">
-            <div class="font-mono font-bold text-slate-900">${esc(c.amount)}</div>
-            <div class="text-[11px] text-slate-500 max-w-[160px] truncate" title="${esc(c.note || '')}">${esc(c.note || '')}</div>
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono font-bold ${amountEmpty ? 'text-emerald-700' : 'text-slate-900'}">
+            ${amountEmpty ? '<span class="text-slate-400 font-normal">—</span>' : esc(amountText)}
+          </td>
+          <td class="py-2.5 px-2.5 align-top text-slate-600 max-w-[190px]">
+            ${c.note ? `<span>${esc(c.note)}</span>` : '<span class="text-slate-300">—</span>'}
           </td>
           <td class="py-2.5 px-2.5 align-top text-center">
             <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer select-none">
@@ -2361,18 +2455,30 @@ function jsonOut(obj) {
       refreshAllScrollbarWidths();
     }
 
+    function syncTvStatusFromAmountInput() {
+      const amtVal = document.getElementById('tvAmount').value;
+      const statusSel = document.getElementById('tvPaymentStatus');
+      if (isColumnOEmpty(amtVal)) {
+        statusSel.value = 'Не оплачено';
+      } else if (statusSel.value === 'Не оплачено') {
+        statusSel.value = 'Оплачено';
+      }
+    }
+
     function toggleTvCheck(id, val) {
       const c = (db.tvClients || []).find(x => x.id === id);
       if (!c) return;
       c.checked = Boolean(val);
-      if (val && normalizePaymentStatusClient(c.paymentStatus, false) !== 'Оплачено') {
+      if (isColumnOEmpty(c.amount)) {
+        c.paymentStatus = 'Не оплачено';
+      } else if (val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) !== 'Оплачено') {
         c.paymentStatus = 'Оплачено';
-      } else if (!val && normalizePaymentStatusClient(c.paymentStatus, false) === 'Оплачено') {
+      } else if (!val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) === 'Оплачено') {
         c.paymentStatus = 'Не оплачено';
       }
       saveDb();
       renderTvTable();
-      showToast(`Метка (M): ${val ? 'TRUE (Оплачено)' : 'FALSE'}`, 'success');
+      showToast(`Метка (M): ${val ? 'TRUE' : 'FALSE'}`, 'success');
     }
 
     function renewTvClient(id) {
@@ -2383,6 +2489,9 @@ function jsonOut(obj) {
       const start = (base && base > now) ? base : now;
       start.setFullYear(start.getFullYear() + 1);
       c.renewDate = formatRuDate(start);
+      if (isColumnOEmpty(c.amount)) {
+        c.amount = '25,00 €';
+      }
       c.paymentStatus = 'Оплачено';
       c.checked = true;
       c.operator = currentUser ? currentUser.shortCode : 'и';
@@ -2421,8 +2530,8 @@ function jsonOut(obj) {
         document.getElementById('tvConnectDate').value = c.connectDate;
         document.getElementById('tvRenewDate').value = c.renewDate;
         document.getElementById('tvNote').value = c.note || '';
-        document.getElementById('tvAmount').value = c.amount || '25,00 €';
-        document.getElementById('tvPaymentStatus').value = normalizePaymentStatusClient(c.paymentStatus, isChecked);
+        document.getElementById('tvAmount').value = c.amount || '';
+        document.getElementById('tvPaymentStatus').value = normalizePaymentStatusClient(c.paymentStatus, isChecked, c.amount);
         document.getElementById('tvAlreadySent').value = c.alreadySent || '';
         document.getElementById('tvChecked').checked = isChecked;
       } else {
@@ -2435,6 +2544,7 @@ function jsonOut(obj) {
         document.getElementById('tvConnectDate').value = formatRuDate(now);
         document.getElementById('tvRenewDate').value = formatRuDate(next);
         document.getElementById('tvOttProvider').value = 'Yosso TV';
+        document.getElementById('tvAmount').value = '25,00 €';
         document.getElementById('tvPaymentStatus').value = 'Оплачено';
         document.getElementById('tvChecked').checked = true;
       }
@@ -2444,6 +2554,8 @@ function jsonOut(obj) {
     document.getElementById('tvForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('tvId').value;
+      const rawAmount = document.getElementById('tvAmount').value.trim();
+      const finalStatus = isColumnOEmpty(rawAmount) ? 'Не оплачено' : document.getElementById('tvPaymentStatus').value;
       const item = {
         id: id || 'tv_' + Date.now(),
         sheet: document.getElementById('tvSheet').value,
@@ -2460,8 +2572,8 @@ function jsonOut(obj) {
         connectDate: document.getElementById('tvConnectDate').value.trim(),
         renewDate: document.getElementById('tvRenewDate').value.trim(),
         note: document.getElementById('tvNote').value.trim(),
-        amount: document.getElementById('tvAmount').value.trim(),
-        paymentStatus: document.getElementById('tvPaymentStatus').value,
+        amount: rawAmount,
+        paymentStatus: finalStatus,
         alreadySent: document.getElementById('tvAlreadySent').value.trim(),
         checked: document.getElementById('tvChecked').checked,
         operator: currentUser ? currentUser.shortCode : 'и'
@@ -2495,8 +2607,15 @@ function jsonOut(obj) {
       }
       empty.classList.add('hidden');
       tbody.innerHTML = filtered.map((c, idx) => {
-        const st = normalizePaymentStatusClient(c.status, false);
-        const isPaid = st === 'Оплачено';
+        const amtEmpty = isColumnOEmpty(c.amount);
+        const st = normalizePaymentStatusClient(c.status, false, c.amount);
+        const isPaid = !amtEmpty && st === 'Оплачено';
+        const statusBadge = amtEmpty || st === 'Не оплачено'
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
+          : isPaid
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">🟡 ${esc(st)}</span>`;
+
         return `<tr class="hover:bg-teal-50/40 transition group bg-white">
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px] sticky left-0 z-10 bg-white group-hover:bg-teal-50 border-r border-slate-200/80"><div class="text-slate-400">#${idx + 1}</div><div>${esc(c.connectDate)}</div></td>
           <td class="py-2.5 px-2.5 align-top sticky left-[86px] z-10 bg-white group-hover:bg-teal-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.1)] min-w-[175px]"><div class="font-semibold text-slate-900">${esc(c.fullName)}</div>${c.nick ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${esc(c.nick)}</span>` : ''}</td>
@@ -2506,8 +2625,9 @@ function jsonOut(obj) {
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-semibold">${esc(c.isp)}</span><div class="text-[11px] text-slate-500 mt-0.5">ТВ: ${esc(c.tvProvider || '—')}</div></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px]"><div>Опл: ${esc(c.payDate)}</div><div class="font-bold text-slate-900">До: ${esc(c.validUntil)}</div></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="text-[11px] font-medium text-slate-800">${esc(c.renewText)}</div><div class="text-[10px] text-slate-400 font-mono">${esc(c.months || '')}</div></td>
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="font-mono font-bold text-slate-900">${esc(c.amount)}</div><div class="text-[11px] text-slate-500">${esc(c.note)}</div></td>
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${esc(st)}</span></td>
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono font-bold text-slate-900">${amtEmpty ? '<span class="text-slate-400 font-normal">—</span>' : esc(formatClientAmountCell(c.amount))}</td>
+          <td class="py-2.5 px-2.5 align-top text-slate-600">${c.note ? esc(c.note) : '<span class="text-slate-300">—</span>'}</td>
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap">${statusBadge}</td>
           <td class="py-2.5 px-2.5 align-top text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-teal-50 shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.08)]">
             <div class="inline-flex items-center gap-1">
               <button type="button" onclick="renewNetClient('${esc(c.id)}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-semibold cursor-pointer">+1 мес.</button>
@@ -2529,6 +2649,7 @@ function jsonOut(obj) {
       c.payDate = formatRuDate(new Date());
       c.validUntil = nextStr;
       c.renewText = `Активен до ${nextStr}`;
+      if (isColumnOEmpty(c.amount)) c.amount = '32,00 €';
       c.status = 'Оплачено';
       saveDb();
       renderNetTable();
@@ -2561,7 +2682,7 @@ function jsonOut(obj) {
         document.getElementById('netPayDate').value = c.payDate;
         document.getElementById('netValidUntil').value = c.validUntil;
         document.getElementById('netNote').value = c.note;
-        document.getElementById('netStatus').value = normalizePaymentStatusClient(c.status, false);
+        document.getElementById('netStatus').value = normalizePaymentStatusClient(c.status, false, c.amount);
         document.getElementById('netAmount').value = c.amount;
         document.getElementById('netMonths').value = c.months || '';
       } else {
@@ -2580,6 +2701,8 @@ function jsonOut(obj) {
       e.preventDefault();
       const id = document.getElementById('netId').value;
       const validUntil = document.getElementById('netValidUntil').value.trim();
+      const rawAmount = document.getElementById('netAmount').value.trim();
+      const finalStatus = isColumnOEmpty(rawAmount) ? 'Не оплачено' : document.getElementById('netStatus').value;
       const item = {
         id: id || 'net_' + Date.now(),
         fullName: document.getElementById('netFullName').value.trim(),
@@ -2595,8 +2718,8 @@ function jsonOut(obj) {
         payDate: document.getElementById('netPayDate').value.trim(),
         validUntil,
         note: document.getElementById('netNote').value,
-        status: document.getElementById('netStatus').value,
-        amount: document.getElementById('netAmount').value.trim(),
+        status: finalStatus,
+        amount: rawAmount,
         months: document.getElementById('netMonths').value.trim(),
         renewText: `Активен до ${validUntil}`
       };
@@ -2635,7 +2758,7 @@ function jsonOut(obj) {
       document.getElementById('invoiceSummaryCards').innerHTML = `
         <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Оплачено счетов</div><div class="text-2xl font-bold text-emerald-600 mt-1">${paidCount}</div></div>
         <div class="bg-white p-4 rounded-2xl border border-sky-200 shadow-sm"><div class="text-xs text-slate-500">Сумма оплаченных</div><div class="text-2xl font-bold text-sky-700 font-mono mt-1">${formatEuro(paidSum)}</div></div>
-        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-2xl font-bold text-rose-600 mt-1">${unpaidCount}</div></div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-2xl font-bold text-emerald-700 mt-1">${unpaidCount}</div></div>
       `;
 
       const tbody = document.getElementById('invoicesTableBody');
@@ -2650,15 +2773,18 @@ function jsonOut(obj) {
 
       tbody.innerHTML = filtered.map((inv, idx) => {
         const isPaid = inv.status === 'оплачено';
+        const badgeCls = isPaid
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
         return `<tr class="hover:bg-amber-50/40 transition group bg-white">
           <td class="py-2.5 px-3 font-mono text-slate-400">${idx + 1}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(inv.dateTime)}</td>
           <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(inv.fullName)}</td>
           <td class="py-2.5 px-3 text-slate-500">${esc(inv.email || '—')}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">${esc(inv.arveNr)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${esc(inv.amount)}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${esc(formatClientAmountCell(inv.amount) || '—')}</td>
           <td class="py-2.5 px-3 text-slate-600">${esc(inv.desc)}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${esc(inv.status)}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${esc(inv.status)}</span></td>
           <td class="py-2.5 px-3 text-slate-500 text-[11px]">${esc(inv.resent || 'Нет')}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] text-emerald-700 font-semibold">${esc(inv.paidDate || '—')}</td>
           <td class="py-2.5 px-3 font-mono">${esc(inv.year)}</td>
@@ -2758,7 +2884,7 @@ function jsonOut(obj) {
 
         return `<tr class="hover:bg-purple-50/40 transition bg-white">
           <td class="py-2.5 px-3 font-bold text-slate-900">${esc(e.model)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${esc(e.price)}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${esc(formatClientAmountCell(e.price) || '—')}</td>
           <td class="py-2.5 px-3 font-mono text-slate-600">${esc(e.buyDate)}</td>
           <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${esc(e.warrantyUntil)}</td>
           <td class="py-2.5 px-3"><button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="px-2 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-800 font-mono text-[11px] border border-purple-200 cursor-pointer">${esc(e.sn)}</button></td>
@@ -2880,7 +3006,6 @@ function jsonOut(obj) {
         return;
       }
 
-      // Проверяем, есть ли у записей даты подключения (connectDate)
       const byYearConnected = {};
       [...tvList, ...netList].forEach(item => {
         const d = parseRuDate(item.connectDate);
@@ -3001,7 +3126,7 @@ function jsonOut(obj) {
     function saveBankArve() { db.bankArve = document.getElementById('bankArveInput').value.trim(); saveDb(); showToast('Номер Arve сохранён', 'success'); }
 
     // -----------------------------------------------------------------------
-    // ЛОГ ЗВОНКОВ
+    // ЛОГ ЗВОНКОВ, ДОГОВОРЁННОСТЕЙ И ОТПРАВОК (РЕДАКТИРОВАНИЕ + ГАЛОЧКА «ОПЛАЧЕНО»)
     // -----------------------------------------------------------------------
     function renderCallLogsTable() {
       const logs = Array.isArray(db.callLogs) ? db.callLogs : [];
@@ -3014,25 +3139,98 @@ function jsonOut(obj) {
         return;
       }
       empty.classList.add('hidden');
-      tbody.innerHTML = logs.map(l => `
+      tbody.innerHTML = logs.map(l => {
+        const isPaid = Boolean(l.paid);
+        return `
         <tr class="hover:bg-rose-50/40 transition bg-white">
           <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(l.date)}</td>
           <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(l.name)}</td>
           <td class="py-2.5 px-3 font-mono text-sky-700">${esc(l.phone || '—')}</td>
           <td class="py-2.5 px-3 text-slate-600">${esc(l.address || '—')}</td>
-          <td class="py-2.5 px-3 font-mono font-bold">${esc(l.amount || '—')}</td>
+          <td class="py-2.5 px-3 font-mono font-bold">${esc(formatClientAmountCell(l.amount) || l.amount || '—')}</td>
           <td class="py-2.5 px-3 font-mono text-[11px]">${esc(l.endDate || '—')}</td>
           <td class="py-2.5 px-3 text-slate-800 font-medium">${esc(l.comment)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleCallLogPaid('${esc(l.id)}', this.checked)" class="w-4 h-4 rounded text-emerald-600 cursor-pointer">
+              ${isPaid
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">Оплачено</span>'
+                : '<span class="text-[11px] text-slate-400">Отметить</span>'
+              }
+            </label>
+          </td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-[11px]">${esc(l.operator)}</span></td>
-          <td class="py-2.5 px-3 text-right"><button type="button" onclick="deleteCallLog('${esc(l.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button></td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button type="button" onclick="editCallLog('${esc(l.id)}')" title="Редактировать" class="p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500 text-slate-600 hover:text-white mr-1 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="deleteCallLog('${esc(l.id)}')" title="Удалить" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
       refreshAllScrollbarWidths();
+    }
+
+    function toggleCallLogPaid(id, checked) {
+      const item = (db.callLogs || []).find(x => x.id === id);
+      if (!item) return;
+      item.paid = Boolean(checked);
+      saveDb();
+      renderCallLogsTable();
+      showToast(item.paid ? `Отмечено: Оплачено (${item.name})` : `Метка оплаты снята (${item.name})`, 'success');
+    }
+
+    function editCallLog(id) {
+      const item = (db.callLogs || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('clEditId').value = item.id;
+      document.getElementById('clName').value = item.name || '';
+      document.getElementById('clPhone').value = item.phone || '';
+      document.getElementById('clAddress').value = item.address || '';
+      document.getElementById('clAmount').value = item.amount || '';
+      document.getElementById('clEndDate').value = item.endDate || '';
+      document.getElementById('clComment').value = item.comment || '';
+      document.getElementById('clPaidCheck').checked = Boolean(item.paid);
+      document.getElementById('clSubmitBtn').textContent = 'Сохранить';
+      document.getElementById('cancelLogEditBtn').classList.remove('hidden');
+      document.getElementById('clName').focus();
+    }
+
+    function cancelCallLogEdit() {
+      document.getElementById('callLogForm').reset();
+      document.getElementById('clEditId').value = '';
+      document.getElementById('clPaidCheck').checked = false;
+      document.getElementById('clSubmitBtn').textContent = 'Записать';
+      document.getElementById('cancelLogEditBtn').classList.add('hidden');
     }
 
     document.getElementById('callLogForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const editId = document.getElementById('clEditId').value;
       const now = new Date();
+      const paidChecked = document.getElementById('clPaidCheck').checked;
+
+      if (editId) {
+        const idx = (db.callLogs || []).findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          db.callLogs[idx] = {
+            ...db.callLogs[idx],
+            name: document.getElementById('clName').value.trim(),
+            phone: document.getElementById('clPhone').value.trim(),
+            address: document.getElementById('clAddress').value.trim(),
+            amount: document.getElementById('clAmount').value.trim(),
+            endDate: document.getElementById('clEndDate').value.trim(),
+            comment: document.getElementById('clComment').value.trim(),
+            paid: paidChecked,
+            operator: currentUser ? currentUser.displayName : (db.callLogs[idx].operator || 'Оператор')
+          };
+        }
+        cancelCallLogEdit();
+        saveDb();
+        renderCallLogsTable();
+        showToast('Запись в логе обновлена', 'success');
+        return;
+      }
+
       db.callLogs.unshift({
         id: 'cl_' + Date.now(),
         date: `${formatRuDate(now)} ${now.toTimeString().slice(0, 5)}`,
@@ -3042,15 +3240,18 @@ function jsonOut(obj) {
         amount: document.getElementById('clAmount').value.trim(),
         endDate: document.getElementById('clEndDate').value.trim(),
         comment: document.getElementById('clComment').value.trim(),
+        paid: paidChecked,
         operator: currentUser ? currentUser.displayName : 'Оператор'
       });
       e.target.reset();
+      document.getElementById('clPaidCheck').checked = false;
       saveDb();
       renderCallLogsTable();
       showToast('Запись добавлена в лог', 'success');
     });
 
     function deleteCallLog(id) {
+      if (document.getElementById('clEditId').value === id) cancelCallLogEdit();
       db.callLogs = (db.callLogs || []).filter(x => x.id !== id);
       saveDb();
       renderCallLogsTable();
@@ -3116,7 +3317,7 @@ function jsonOut(obj) {
         if (Array.isArray(data.tvClients)) {
           db.tvClients = data.tvClients.map(c => {
             const checked = normalizeBooleanClient(c.checked);
-            return { ...c, checked, paymentStatus: normalizePaymentStatusClient(c.paymentStatus, checked) };
+            return { ...c, checked, paymentStatus: normalizePaymentStatusClient(c.paymentStatus, checked, c.amount) };
           });
         }
         if (Array.isArray(data.netClients)) db.netClients = data.netClients;
