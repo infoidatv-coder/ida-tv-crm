@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>IDA-TV CRM — Анкета пользователей</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -20,13 +20,28 @@
     };
   </script>
   <style>
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Предотвращаем автозум при фокусе в полях на iPhone и Android */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
     ::-webkit-scrollbar { width: 8px; height: 10px; }
     ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     .dark-scroll::-webkit-scrollbar-track { background: #0f172a; }
     .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .top-scroll-wrapper {
       overflow-x: auto;
       overflow-y: hidden;
@@ -46,16 +61,16 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-500 selection:text-white">
 
-  <div id="toastContainer" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-28 md:bottom-24 right-3 left-3 md:left-auto md:right-4 z-50 flex flex-col items-center md:items-end gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- 1. ЭКРАН АВТОРИЗАЦИИ                                                  -->
   <!-- ===================================================================== -->
-  <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col justify-center items-center p-4">
+  <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 flex flex-col justify-center items-center p-3 sm:p-4">
     <div class="w-full max-w-md bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden animate-fade">
-      <div class="p-6 pb-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
+      <div class="p-5 sm:p-6 pb-4 sm:pb-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shadow-sky-500/20">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shadow-sky-500/20 shrink-0">
             <i class="fa-solid fa-tv"></i>
           </div>
           <div>
@@ -68,7 +83,7 @@
         </span>
       </div>
 
-      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4" novalidate>
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-5 sm:p-6 space-y-4" novalidate>
         <div id="lockoutBanner" class="hidden p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs space-y-1">
           <div class="font-bold text-amber-300 flex items-center gap-1.5">
             <i class="fa-solid fa-lock"></i>
@@ -94,7 +109,7 @@
               inputmode="text"
               placeholder="ilya или artem"
               onkeydown="handleLoginFieldKeydown(event)"
-              class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
+              class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-base md:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
             >
           </div>
         </div>
@@ -115,14 +130,14 @@
               spellcheck="false"
               placeholder="Введите пароль"
               onkeydown="handleLoginFieldKeydown(event)"
-              class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
+              class="w-full pl-10 pr-12 py-3 bg-slate-950 border border-slate-700 rounded-xl text-base md:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
             >
             <button
               type="button"
               id="togglePasswordBtn"
               onclick="toggleLoginPasswordVisibility()"
               title="Показать или скрыть пароль"
-              class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white transition"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-white active:text-sky-400 transition"
             >
               <i class="fa-solid fa-eye"></i>
             </button>
@@ -132,7 +147,7 @@
         <button
           type="submit"
           id="loginSubmitBtn"
-          class="w-full py-2.5 px-4 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 font-semibold text-sm rounded-xl shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full py-3.5 md:py-2.5 px-4 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 active:scale-[0.99] text-slate-950 font-semibold text-base md:text-sm rounded-xl shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <i class="fa-solid fa-right-to-bracket"></i>
           <span>Войти</span>
@@ -149,27 +164,27 @@
         </div>
       </form>
 
-      <div class="px-6 pb-6 space-y-3">
+      <div class="px-5 sm:px-6 pb-5 sm:pb-6 space-y-3">
         <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs space-y-2.5">
           <div class="flex items-center justify-between text-slate-300 font-medium">
-            <span><i class="fa-solid fa-users text-sky-400 mr-1.5"></i>Быстрая подстановка логина:</span>
+            <span><i class="fa-solid fa-users text-sky-400 mr-1.5"></i>Быстрый выбор оператора:</span>
             <span class="text-[10px] font-mono text-slate-400">Mobile Safe</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <button type="button" onclick="quickFillOperator('ilya')" class="text-left p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer">
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <button type="button" onclick="quickFillOperator('ilya')" class="text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-800 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer">
               <div class="text-slate-400">Илья</div>
               <div class="text-sky-300 font-mono mt-0.5">Логин: <strong class="text-white">ilya</strong></div>
             </button>
-            <button type="button" onclick="quickFillOperator('artem')" class="text-left p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/40 transition cursor-pointer">
+            <button type="button" onclick="quickFillOperator('artem')" class="text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-800 border border-slate-800 hover:border-teal-500/40 transition cursor-pointer">
               <div class="text-slate-400">Артём</div>
               <div class="text-teal-300 font-mono mt-0.5">Логин: <strong class="text-white">artem</strong></div>
             </button>
           </div>
 
-          <div class="flex items-center justify-between pt-1 border-t border-slate-800/70 gap-2">
-            <span class="text-[10px] text-slate-500">Локальный пароль по умолч.: idatv2026</span>
-            <button type="button" onclick="resetAuthLockAndSettings()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-semibold border border-slate-700 transition cursor-pointer whitespace-nowrap">
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/70 gap-2">
+            <span class="text-[10px] text-slate-500">Локальный пароль: idatv2026</span>
+            <button type="button" onclick="resetAuthLockAndSettings()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-semibold border border-slate-700 transition cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-rotate-left mr-1"></i>Сбросить блокировку
             </button>
           </div>
@@ -181,13 +196,13 @@
   <!-- ===================================================================== -->
   <!-- 2. ОСНОВНОЙ РАБОЧИЙ ПОРТАЛ                                            -->
   <!-- ===================================================================== -->
-  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+  <div id="appContainer" class="hidden min-h-screen flex flex-col pb-20 md:pb-4">
 
     <!-- Верхняя панель управления -->
     <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-      <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-base shadow">
+      <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-base shadow shrink-0">
             <i class="fa-solid fa-tv"></i>
           </div>
           <div>
@@ -203,49 +218,49 @@
 
         <!-- Глобальный сквозной поиск -->
         <div class="order-3 lg:order-2 w-full lg:w-[460px] relative">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs pointer-events-none">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-xs pointer-events-none">
             <i class="fa-solid fa-magnifying-glass"></i>
           </span>
           <input
             type="text"
             id="headerQuickSearch"
             oninput="handleHeaderSearch(this.value)"
-            placeholder="Сквозной поиск: имя, адрес, Arve, тел, SIM, S/N, плеер, комментарий..."
-            class="w-full pl-9 pr-8 py-1.5 bg-slate-800/90 border border-slate-700 focus:border-sky-400 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none transition"
+            placeholder="Поиск: имя, адрес, Arve, тел, SIM, S/N, ключ..."
+            class="w-full pl-9 pr-9 py-2 md:py-1.5 bg-slate-800/90 border border-slate-700 focus:border-sky-400 rounded-xl text-base md:text-xs text-white placeholder-slate-400 focus:outline-none transition"
           >
           <button
             type="button"
             id="clearHeaderSearchBtn"
             onclick="clearGlobalSearch()"
-            class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-white"
+            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
           >
-            <i class="fa-solid fa-xmark text-xs"></i>
+            <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
 
-        <div class="order-2 lg:order-3 flex items-center gap-2">
+        <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onclick="syncPullFromGoogle()"
             title="Обновить все листы из Google Таблицы"
-            class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            class="px-2.5 sm:px-3 py-2 md:py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:bg-sky-500/40 text-sky-300 border border-sky-500/30 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
           >
             <i class="fa-solid fa-rotate"></i>
-            <span class="hidden md:inline">Обновить с таблицы</span>
+            <span class="hidden sm:inline">Обновить</span>
           </button>
           <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400" title="Автоблокировка">
             <i class="fa-solid fa-hourglass-half text-sky-400"></i>
             <span id="autoLockCountdown" class="font-mono text-slate-300">30:00</span>
           </div>
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+          <div class="flex items-center gap-1.5 px-2.5 py-2 md:py-1.5 rounded-xl bg-slate-800 border border-slate-700">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="text-xs text-slate-300"><strong id="currentOperatorName" class="text-white font-semibold">—</strong></span>
           </div>
           <button
             type="button"
             onclick="lockScreenNow('Ручная блокировка экрана')"
-            title="Заблокировать экран (Alt+L)"
-            class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+            title="Заблокировать экран"
+            class="px-2.5 sm:px-3 py-2 md:py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
           >
             <i class="fa-solid fa-lock"></i>
             <span class="hidden sm:inline">Блок</span>
@@ -254,7 +269,7 @@
             type="button"
             onclick="logout()"
             title="Выйти"
-            class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+            class="px-2.5 sm:px-3 py-2 md:py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
           >
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
             <span class="hidden sm:inline">Выйти</span>
@@ -262,62 +277,62 @@
         </div>
       </div>
 
-      <!-- Навигация -->
+      <!-- Навигация (на десктопе — полная полоса, на телефоне — компактная прокрутка всех вкладок) -->
       <div class="bg-slate-950/70 border-t border-slate-800/90">
-        <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto dark-scroll">
-          <button type="button" onclick="switchTab('search')" id="tabBtn-search" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+        <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar md:dark-scroll">
+          <button type="button" onclick="switchTab('search')" id="tabBtn-search" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-magnifying-glass text-sky-400"></i>
             <span>Поиск</span>
           </button>
-          <button type="button" onclick="switchTab('tv')" id="tabBtn-tv" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 cursor-pointer">
+          <button type="button" onclick="switchTab('tv')" id="tabBtn-tv" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 cursor-pointer">
             <i class="fa-solid fa-tv"></i>
-            <span>ТВ-Абоненты (Месяцы)</span>
+            <span>ТВ-Абоненты</span>
             <span id="badgeTvCount" class="px-1.5 py-0.2 rounded bg-slate-950/20 text-[10px] font-mono">0</span>
           </button>
-          <button type="button" onclick="switchTab('internet')" id="tabBtn-internet" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('internet')" id="tabBtn-internet" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-wifi text-teal-400"></i>
             <span>Интернет</span>
             <span id="badgeNetCount" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">0</span>
           </button>
-          <button type="button" onclick="switchTab('invoices')" id="tabBtn-invoices" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('invoices')" id="tabBtn-invoices" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i>
-            <span>Отправленные счета</span>
+            <span>Счета</span>
             <span id="badgeInvCount" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">0</span>
           </button>
-          <button type="button" onclick="switchTab('equipment')" id="tabBtn-equipment" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('equipment')" id="tabBtn-equipment" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-microchip text-purple-400"></i>
-            <span>Учет оборудования</span>
+            <span>Оборудование</span>
             <span id="badgeEqCount" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">0</span>
           </button>
-          <button type="button" onclick="switchTab('finance')" id="tabBtn-finance" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('finance')" id="tabBtn-finance" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-scale-balanced text-emerald-400"></i>
-            <span>Банк / Кол Клиентов / Долги</span>
+            <span>Банк / Долги</span>
           </button>
-          <button type="button" onclick="switchTab('logs')" id="tabBtn-logs" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('logs')" id="tabBtn-logs" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-phone-volume text-rose-400"></i>
             <span>Лог</span>
             <span id="badgeLogCount" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">0</span>
           </button>
-          <button type="button" onclick="switchTab('sync')" id="tabBtn-sync" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button type="button" onclick="switchTab('sync')" id="tabBtn-sync" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
             <i class="fa-solid fa-shield-halved text-sky-400"></i>
-            <span>Безопасность / Google Таблица</span>
+            <span>Google / Доступ</span>
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           </button>
         </div>
       </div>
     </header>
 
-    <main id="topAnchor" class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <main id="topAnchor" class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
 
       <!-- ВКЛАДКА 1: СКВОЗНОЙ ПОИСК ПО ВСЕМ ЛИСТАМ -->
       <section id="view-search" class="hidden space-y-4 animate-fade">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Сквозной поиск по всем листам и всем полям IDA-TV</h2>
-              <p class="text-xs text-slate-500">Выдаёт все совпадения сразу из ТВ-листов, Интернета (SIM/S/N), Счетов, Оборудования, Долгов и Лога звонков</p>
+              <h2 class="text-base font-bold text-slate-900">Сквозной поиск по всем листам IDA-TV</h2>
+              <p class="text-xs text-slate-500">Выдаёт совпадения сразу из ТВ, Интернета, Счетов, Оборудования, Долгов и Лога</p>
             </div>
-            <button type="button" onclick="clearGlobalSearch()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 self-start sm:self-auto cursor-pointer">
+            <button type="button" onclick="clearGlobalSearch()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 self-start sm:self-auto cursor-pointer">
               Очистить поиск
             </button>
           </div>
@@ -327,17 +342,17 @@
               type="text"
               id="globalSearchInput"
               oninput="syncSearchInputs(this.value)"
-              placeholder="Введите имя, фамилию, адрес, телефон (можно с пробелами или +372), Arve nr, OTT-ключ, плеер, S/N, SIM, примечание..."
-              class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl text-sm focus:outline-none"
+              placeholder="Имя, адрес, телефон, Arve nr, OTT-ключ, S/N, SIM..."
+              class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl text-base md:text-sm focus:outline-none"
             >
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center">
-            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100"><div class="text-[11px] text-sky-700 font-medium">ТВ-Абоненты</div><div id="gsCountTv" class="text-lg font-bold text-sky-900 font-mono">0</div></div>
-            <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100"><div class="text-[11px] text-teal-700 font-medium">Интернет / SIM</div><div id="gsCountNet" class="text-lg font-bold text-teal-900 font-mono">0</div></div>
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100"><div class="text-[11px] text-amber-700 font-medium">Счета (Arve)</div><div id="gsCountInv" class="text-lg font-bold text-amber-900 font-mono">0</div></div>
-            <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-100"><div class="text-[11px] text-purple-700 font-medium">Оборудование</div><div id="gsCountEq" class="text-lg font-bold text-purple-900 font-mono">0</div></div>
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100"><div class="text-[11px] text-emerald-700 font-medium">Взаиморасчёты</div><div id="gsCountDebt" class="text-lg font-bold text-emerald-900 font-mono">0</div></div>
-            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-[11px] text-rose-700 font-medium">Лог звонков</div><div id="gsCountLog" class="text-lg font-bold text-rose-900 font-mono">0</div></div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100"><div class="text-[11px] text-sky-700 font-medium">ТВ</div><div id="gsCountTv" class="text-base sm:text-lg font-bold text-sky-900 font-mono">0</div></div>
+            <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-100"><div class="text-[11px] text-teal-700 font-medium">Интернет</div><div id="gsCountNet" class="text-base sm:text-lg font-bold text-teal-900 font-mono">0</div></div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100"><div class="text-[11px] text-amber-700 font-medium">Счета</div><div id="gsCountInv" class="text-base sm:text-lg font-bold text-amber-900 font-mono">0</div></div>
+            <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-100"><div class="text-[11px] text-purple-700 font-medium">Техника</div><div id="gsCountEq" class="text-base sm:text-lg font-bold text-purple-900 font-mono">0</div></div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100"><div class="text-[11px] text-emerald-700 font-medium">Долги</div><div id="gsCountDebt" class="text-base sm:text-lg font-bold text-emerald-900 font-mono">0</div></div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-[11px] text-rose-700 font-medium">Лог</div><div id="gsCountLog" class="text-base sm:text-lg font-bold text-rose-900 font-mono">0</div></div>
           </div>
         </div>
         <div id="globalSearchResults" class="space-y-4"></div>
@@ -345,102 +360,110 @@
 
       <!-- ВКЛАДКА 2: ТВ-АБОНЕНТЫ -->
       <section id="view-tv" class="space-y-4 animate-fade">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div onclick="setTvStatusFilter('all')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-sky-400 shadow-sm transition">
-            <div class="text-[11px] font-medium text-slate-500">Абонентов в выборке</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          <div onclick="setTvStatusFilter('all')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-sky-400 active:bg-slate-50 shadow-sm transition">
+            <div class="text-[11px] font-medium text-slate-500">Абонентов</div>
             <div id="kpiTvTotal" class="text-xl font-bold text-slate-900 mt-1">0</div>
           </div>
-          <div onclick="setTvStatusFilter('Оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition">
+          <div onclick="setTvStatusFilter('Оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 active:bg-slate-50 shadow-sm transition">
             <div class="text-[11px] font-medium text-slate-500">Оплачено</div>
             <div id="kpiTvPaid" class="text-xl font-bold text-emerald-600 mt-1">0</div>
           </div>
-          <div onclick="setTvStatusFilter('expiring')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-amber-400 shadow-sm transition">
-            <div class="text-[11px] font-medium text-slate-500">Продление ≤ 14 дн.</div>
+          <div onclick="setTvStatusFilter('expiring')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-amber-400 active:bg-slate-50 shadow-sm transition">
+            <div class="text-[11px] font-medium text-slate-500">Продл. ≤ 14 дн.</div>
             <div id="kpiTvExpiring" class="text-xl font-bold text-amber-600 mt-1">0</div>
           </div>
-          <div onclick="setTvStatusFilter('Не оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm transition">
-            <div class="text-[11px] font-medium text-slate-500">Не оплачено (пусто в O)</div>
+          <div onclick="setTvStatusFilter('Не оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 active:bg-slate-50 shadow-sm transition">
+            <div class="text-[11px] font-medium text-slate-500">Не оплачено</div>
             <div id="kpiTvUnpaid" class="text-xl font-bold text-emerald-700 mt-1">0</div>
           </div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[11px] font-medium text-slate-500">Сумма подписок (€) • Сверка с анкетами</div>
+            <div class="text-[11px] font-medium text-slate-500">Сумма подписок (€)</div>
             <div id="kpiTvSum" class="text-xl font-bold text-sky-700 font-mono mt-1">0,00 €</div>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-slate-100" id="tvSheetPills"></div>
-          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            <div class="flex flex-col sm:flex-row gap-2 flex-1">
-              <div class="relative flex-1">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-search"></i></span>
-                <input type="text" id="tvSearchInput" oninput="onTvFilterChange()" placeholder="Имя, адрес, Arve nr, телефон, OTT-ключ, плеер, ник, примечание..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-sky-500">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-slate-100 no-scrollbar md:dark-scroll" id="tvSheetPills"></div>
+          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-2 flex-1">
+              <div class="relative sm:col-span-2 lg:flex-1">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-search"></i></span>
+                <input type="text" id="tvSearchInput" oninput="onTvFilterChange()" placeholder="Имя, адрес, Arve, тел, OTT-ключ, прим..." class="w-full pl-9 pr-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs focus:outline-none focus:border-sky-500">
               </div>
-              <select id="tvStatusSelect" onchange="onTvFilterChange()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+              <select id="tvStatusSelect" onchange="onTvFilterChange()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-medium text-slate-700">
                 <option value="all">Все статусы (N / O)</option>
                 <option value="Оплачено">🟢 Оплачено</option>
                 <option value="Не оплачено">🟢 Не оплачено (пусто в O)</option>
                 <option value="В ожидании">🟡 В ожидании</option>
                 <option value="expiring">⏳ Истекает ≤ 14 дн.</option>
               </select>
-              <select id="tvCheckFilter" onchange="onTvFilterChange()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700">
+              <select id="tvCheckFilter" onchange="onTvFilterChange()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-medium text-slate-700">
                 <option value="all">Метка (M): Все</option>
                 <option value="true">☑ Отмечено (TRUE)</option>
                 <option value="false">☐ Не отмечено (FALSE)</option>
               </select>
-              <select id="tvPageSizeSelect" onchange="changeTvPageSize(this.value)" class="px-3 py-2 bg-sky-50 border border-sky-200 rounded-xl text-xs font-semibold text-sky-900">
+              <select id="tvPageSizeSelect" onchange="changeTvPageSize(this.value)" class="px-3 py-2.5 md:py-2 bg-sky-50 border border-sky-200 rounded-xl text-base md:text-xs font-semibold text-sky-900">
                 <option value="20" selected>20 на стр.</option>
                 <option value="10">10 на стр.</option>
                 <option value="50">50 на стр.</option>
                 <option value="all">Все строки</option>
               </select>
             </div>
-            <button type="button" onclick="openTvModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="openTvModal()" class="px-4 py-3 md:py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm md:text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
               <i class="fa-solid fa-plus"></i><span>Добавить ТВ-абонента</span>
             </button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-slate-600 font-semibold"><i class="fa-solid fa-list-ol text-sky-600 mr-1.5"></i>Навигация по страницам:</span>
-              <div id="tvPaginationTop" class="inline-flex items-center gap-1.5"></div>
+              <span class="text-slate-600 font-semibold"><i class="fa-solid fa-list-ol text-sky-600 mr-1"></i>Страницы:</span>
+              <div id="tvPaginationTop" class="inline-flex flex-wrap items-center gap-1.5"></div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-slate-500 hidden sm:inline mr-1">Горизонталь:</span>
+            <div class="hidden md:flex items-center gap-1.5">
+              <span class="text-slate-500 mr-1">Горизонталь:</span>
               <button type="button" onclick="scrollTableHorizontal('tvTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
               <button type="button" onclick="scrollTableHorizontal('tvTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
             </div>
           </div>
-          <div id="tvTopScroll" class="top-scroll-wrapper"><div id="tvTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="tvTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1660px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">Лист / №</th>
-                  <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (A) / Ник (P)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (B)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Arve nr (C)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Телефон (D) / E-mail (E)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Устройство (G, H)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Плеер (J) / Ключ (I)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Подкл (F) / Продл (K)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (O)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50 text-center">Метка (M)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (N / O)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Кто (R) / Отпр (S)</th>
-                  <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
-                </tr>
-              </thead>
-              <tbody id="tvTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+
+          <!-- МОБИЛЬНЫЙ ВИД (КАРТОЧКИ ДЛЯ ТЕЛЕФОНОВ ЛЮБОЙ МАРКИ) -->
+          <div id="tvMobileCards" class="md:hidden divide-y divide-slate-200 bg-slate-50/50 p-2.5 space-y-2.5"></div>
+
+          <!-- ДЕСКТОПНЫЙ ВИД (ТАБЛИЦА) -->
+          <div class="hidden md:block">
+            <div id="tvTopScroll" class="top-scroll-wrapper"><div id="tvTopScrollInner" class="top-scroll-inner"></div></div>
+            <div id="tvTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+              <table id="tvDataTable" class="w-full text-left border-collapse text-xs min-w-[1660px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">Лист / №</th>
+                    <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (A) / Ник (P)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (B)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Arve nr (C)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Телефон (D) / E-mail (E)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Устройство (G, H)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Плеер (J) / Ключ (I)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Подкл (F) / Продл (K)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (O)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50 text-center">Метка (M)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (N / O)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Кто (R) / Отпр (S)</th>
+                    <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="tvTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
+
           <div id="tvEmptyState" class="hidden py-12 text-center text-xs text-slate-400">Записей по выбранным фильтрам не найдено.</div>
-          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="px-3.5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div id="tvPaginationInfo" class="text-slate-500 font-medium"></div>
-            <div id="tvPaginationBottom" class="inline-flex items-center gap-1.5"></div>
+            <div id="tvPaginationBottom" class="inline-flex flex-wrap items-center gap-1.5"></div>
           </div>
         </div>
       </section>
@@ -449,211 +472,232 @@
       <section id="view-internet" class="hidden space-y-4 animate-fade">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Лист «Интернет» — Роутеры, SIM-карты и провайдеры (A–R)</h2>
-            <p class="text-xs text-slate-500">Контроль S/N роутеров, номеров SIM, операторов Telia / Elisa / Tele2 и сроков продления</p>
+            <h2 class="text-base font-bold text-slate-900">Лист «Интернет» — Роутеры и SIM (A–R)</h2>
+            <p class="text-xs text-slate-500">Контроль S/N роутеров, SIM-карт, провайдеров Telia / Elisa / Tele2 и сроков продления</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="netSearchInput" oninput="renderNetTable()" placeholder="Поиск по S/N, SIM, имени, адресу..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-full sm:w-64">
-            <button type="button" onclick="openNetModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
-              <i class="fa-solid fa-plus mr-1"></i>Добавить Интернет-клиента
+            <input type="text" id="netSearchInput" oninput="renderNetTable()" placeholder="Поиск по S/N, SIM, имени, адресу..." class="px-3.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs w-full sm:w-64">
+            <button type="button" onclick="openNetModal()" class="px-4 py-3 md:py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm md:text-xs font-semibold whitespace-nowrap cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>Добавить Интернет
             </button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-teal-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="scrollTableHorizontal('netTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
-              <button type="button" onclick="scrollTableHorizontal('netTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ИНТЕРНЕТ -->
+          <div id="netMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50"></div>
+
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ИНТЕРНЕТ -->
+          <div class="hidden md:block">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-teal-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="scrollTableHorizontal('netTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
+                <button type="button" onclick="scrollTableHorizontal('netTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+              </div>
+            </div>
+            <div id="netTopScroll" class="top-scroll-wrapper"><div id="netTopScrollInner" class="top-scroll-inner"></div></div>
+            <div id="netTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+              <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1520px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80">Подкл (A)</th>
+                    <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (B) / Ник (O)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (C) / Тел (D)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">S/N Роутера (F)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Номер SIM (G)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Инет (H) / ТВ (I)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Оплата (J) / По какое (K)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Продление / Месяц (R)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (N)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
+                    <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (M / N)</th>
+                    <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="netTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
-          <div id="netTopScroll" class="top-scroll-wrapper"><div id="netTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="netTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="netDataTable" class="w-full text-left border-collapse text-xs min-w-[1520px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-2.5 sticky top-0 left-0 z-30 bg-slate-50 border-r border-slate-200/80">Подкл (A)</th>
-                  <th class="py-3 px-2.5 sticky top-0 left-[86px] z-30 bg-slate-50 border-r border-slate-200 shadow-[4px_0_8px_-3px_rgba(0,0,0,0.12)] min-w-[175px]">Имя Фамилия (B) / Ник (O)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Адрес (C) / Тел (D)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">S/N Роутера (F)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Номер SIM (G)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Инет (H) / ТВ (I)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Оплата (J) / По какое (K)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Продление / Месяц (R)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Сумма (N)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Прим (L)</th>
-                  <th class="py-3 px-2.5 sticky top-0 z-20 bg-slate-50">Статус (M / N)</th>
-                  <th class="py-3 px-2.5 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
-                </tr>
-              </thead>
-              <tbody id="netTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div id="netEmptyState" class="hidden py-10 text-center text-xs text-slate-400">В листе «Интернет» пока нет записей. Нажмите «Обновить с таблицы» сверху или добавьте клиента вручную.</div>
+
+          <div id="netEmptyState" class="hidden py-10 text-center text-xs text-slate-400">В листе «Интернет» пока нет записей. Нажмите «Обновить» сверху или добавьте клиента вручную.</div>
         </div>
       </section>
 
       <!-- ВКЛАДКА 4: ОТПРАВЛЕННЫЕ СЧЕТА -->
       <section id="view-invoices" class="hidden space-y-4 animate-fade">
-        <div id="invoiceSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <select id="invYearFilter" onchange="renderInvoicesTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+        <div id="invoiceSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+            <select id="invYearFilter" onchange="renderInvoicesTable()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold">
               <option value="all" selected>Все годы</option>
               <option value="2026">2026 год</option>
               <option value="2025">2025 год</option>
               <option value="2027">2027 год</option>
             </select>
-            <select id="invStatusFilter" onchange="renderInvoicesTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+            <select id="invStatusFilter" onchange="renderInvoicesTable()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold">
               <option value="all">Все статусы счетов</option>
               <option value="оплачено">🟢 оплачено</option>
               <option value="счёт не оплачен">🟢 счёт не оплачен</option>
             </select>
-            <input type="text" id="invSearchInput" oninput="renderInvoicesTable()" placeholder="Поиск по Arve nr, клиенту, e-mail..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-60">
+            <input type="text" id="invSearchInput" oninput="renderInvoicesTable()" placeholder="Поиск по Arve nr, клиенту..." class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs">
           </div>
-          <button type="button" onclick="openInvoiceModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
+          <button type="button" onclick="openInvoiceModal()" class="px-4 py-3 md:py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm md:text-xs font-semibold whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-plus mr-1"></i>Новый счёт (Arve)
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-amber-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="scrollTableHorizontal('invTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
-              <button type="button" onclick="scrollTableHorizontal('invTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ СЧЕТОВ -->
+          <div id="invMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50"></div>
+
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА СЧЕТОВ -->
+          <div class="hidden md:block">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-amber-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="scrollTableHorizontal('invTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
+                <button type="button" onclick="scrollTableHorizontal('invTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+              </div>
+            </div>
+            <div id="invTopScroll" class="top-scroll-wrapper"><div id="invTopScrollInner" class="top-scroll-inner"></div></div>
+            <div id="invTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+              <table id="invDataTable" class="w-full text-left border-collapse text-xs min-w-[1280px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">№</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата и время</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Имя Фамилия</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">E-mail</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Arve nr</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма (€)</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Пояснение счета</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Повторно</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата оплаты</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Год</th>
+                    <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
-          <div id="invTopScroll" class="top-scroll-wrapper"><div id="invTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="invTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="invDataTable" class="w-full text-left border-collapse text-xs min-w-[1280px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">№</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата и время</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Имя Фамилия</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">E-mail</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Arve nr</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма (€)</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Пояснение счета</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Повторно</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата оплаты</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Год</th>
-                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)]">Действия</th>
-                </tr>
-              </thead>
-              <tbody id="invoicesTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div id="invEmptyState" class="hidden py-10 text-center text-xs text-slate-400">Счета не найдены. Нажмите «Обновить с таблицы» сверху или добавьте новый счёт.</div>
+
+          <div id="invEmptyState" class="hidden py-10 text-center text-xs text-slate-400">Счета не найдены. Нажмите «Обновить» сверху или добавьте новый счёт.</div>
         </div>
       </section>
 
       <!-- ВКЛАДКА 5: УЧЕТ ОБОРУДОВАНИЯ -->
       <section id="view-equipment" class="hidden space-y-4 animate-fade">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Активная гарантия (шт.)</div><div id="eqKpiActive" class="text-2xl font-bold text-emerald-600 mt-1">0</div></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Стоимость на гарантии</div><div id="eqKpiCost" class="text-2xl font-bold text-slate-900 font-mono mt-1">0,00 €</div></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Истекает ≤ 30 дней</div><div id="eqKpiExpiring" class="text-2xl font-bold text-amber-600 mt-1">0</div></div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Гарантия истекла</div><div id="eqKpiExpired" class="text-2xl font-bold text-rose-600 mt-1">0</div></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">На гарантии (шт.)</div><div id="eqKpiActive" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">0</div></div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Сумма на гарантии</div><div id="eqKpiCost" class="text-xl sm:text-2xl font-bold text-slate-900 font-mono mt-1">0,00 €</div></div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Истекает ≤ 30 дн.</div><div id="eqKpiExpiring" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">0</div></div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Гарантия истекла</div><div id="eqKpiExpired" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1">0</div></div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <input type="text" id="eqSnSearchInput" oninput="renderEquipmentTable()" placeholder="Поиск по серийному номеру (S/N), модели или магазину..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-full sm:w-80">
-          <button type="button" onclick="openEquipmentModal()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <input type="text" id="eqSnSearchInput" oninput="renderEquipmentTable()" placeholder="Поиск по S/N, модели или магазину..." class="px-3.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs w-full sm:w-80">
+          <button type="button" onclick="openEquipmentModal()" class="px-4 py-3 md:py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm md:text-xs font-semibold whitespace-nowrap cursor-pointer">
             <i class="fa-solid fa-plus mr-1"></i>Добавить оборудование
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-purple-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="scrollTableHorizontal('eqTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
-              <button type="button" onclick="scrollTableHorizontal('eqTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ОБОРУДОВАНИЯ -->
+          <div id="eqMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50"></div>
+
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ОБОРУДОВАНИЯ -->
+          <div class="hidden md:block">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-purple-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="scrollTableHorizontal('eqTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
+                <button type="button" onclick="scrollTableHorizontal('eqTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+              </div>
+            </div>
+            <div id="eqTopScroll" class="top-scroll-wrapper"><div id="eqTopScrollInner" class="top-scroll-inner"></div></div>
+            <div id="eqTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+              <table id="eqDataTable" class="w-full text-left border-collapse text-xs min-w-[1050px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Модель</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Цена (€)</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата покупки</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Гарантия до (+1 год)</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Серийный номер (S/N)</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Магазин / Примечание</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус гарантии</th>
+                    <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="equipmentTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
-          <div id="eqTopScroll" class="top-scroll-wrapper"><div id="eqTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="eqTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="eqDataTable" class="w-full text-left border-collapse text-xs min-w-[1050px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Модель</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Цена (€)</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата покупки</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Гарантия до (+1 год)</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Серийный номер (S/N)</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Магазин / Примечание</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Статус гарантии</th>
-                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
-                </tr>
-              </thead>
-              <tbody id="equipmentTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div id="eqEmptyState" class="hidden py-10 text-center text-xs text-slate-400">Оборудование не найдено. Нажмите «Обновить с таблицы» сверху или добавьте позицию вручную.</div>
+
+          <div id="eqEmptyState" class="hidden py-10 text-center text-xs text-slate-400">Оборудование не найдено. Нажмите «Обновить» сверху или добавьте позицию вручную.</div>
         </div>
       </section>
 
       <!-- ВКЛАДКА 6: БАНК / КОЛ КЛИЕНТОВ / ЗАПИСИ_ДОЛ -->
       <section id="view-finance" class="hidden space-y-5 animate-fade">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-sky-200 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-sky-200 shadow-sm">
             <div class="text-xs font-semibold text-sky-700 uppercase">Должен Илье</div>
-            <div id="debtToIlyaVal" class="text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
+            <div id="debtToIlyaVal" class="text-2xl sm:text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
             <p class="text-[11px] text-slate-500 mt-1">Лист «Записи_Дол» — расчёты в пользу Ильи</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-teal-200 shadow-sm">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-teal-200 shadow-sm">
             <div class="text-xs font-semibold text-teal-700 uppercase">Должен Артёму</div>
-            <div id="debtToArtemVal" class="text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
+            <div id="debtToArtemVal" class="text-2xl sm:text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
             <p class="text-[11px] text-slate-500 mt-1">Лист «Записи_Дол» — расчёты в пользу Артёма</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-sm">
             <div class="text-xs font-semibold text-amber-700 uppercase">На двоих (Общие расходы)</div>
-            <div id="debtSharedVal" class="text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
+            <div id="debtSharedVal" class="text-2xl sm:text-3xl font-bold text-slate-900 font-mono mt-1">0,00 €</div>
             <p class="text-[11px] text-slate-500 mt-1">Общие закупки и сервисные расходы</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
+          <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-slate-900">Операции взаиморасчёта («Записи_Дол»)</h3>
-              <button type="button" id="zeroDebtsBtn" onclick="zeroOutDebts()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-semibold transition cursor-pointer">
+              <button type="button" id="zeroDebtsBtn" onclick="zeroOutDebts()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-semibold transition cursor-pointer">
                 Обнулить долги
               </button>
             </div>
             <form id="debtForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <select id="debtTypeInput" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+              <select id="debtTypeInput" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold">
                 <option value="toIlya">+ Должен Илье</option>
                 <option value="toArtem">+ Должен Артёму</option>
                 <option value="shared">+ На двоих</option>
                 <option value="payoffIlya">− Погашение Илье</option>
                 <option value="payoffArtem">− Погашение Артёму</option>
               </select>
-              <input type="number" step="0.01" id="debtAmountInput" required placeholder="Сумма (€)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-              <input type="text" id="debtDescInput" required placeholder="За что (приставки, SIM, счёт...)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-              <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer">Добавить</button>
+              <input type="number" step="0.01" inputmode="decimal" id="debtAmountInput" required placeholder="Сумма (€)" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
+              <input type="text" id="debtDescInput" required placeholder="За что (приставки, SIM...)" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs">
+              <button type="submit" class="px-4 py-3 md:py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm md:text-xs font-semibold rounded-xl cursor-pointer">Добавить</button>
             </form>
             <div id="debtHistoryList" class="space-y-2 max-h-72 overflow-y-auto"></div>
           </div>
 
           <div class="space-y-5">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <h3 class="text-sm font-bold text-slate-900">Лист «Банк» — Текущий номер Arve</h3>
               <div class="flex gap-2">
-                <input type="text" id="bankArveInput" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold">
-                <button type="button" onclick="copyBankArve()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-semibold cursor-pointer"><i class="fa-regular fa-copy"></i></button>
-                <button type="button" onclick="saveBankArve()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold cursor-pointer">Сохр.</button>
+                <input type="text" id="bankArveInput" class="flex-1 px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold">
+                <button type="button" onclick="copyBankArve()" class="px-3.5 py-2.5 md:py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-semibold cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+                <button type="button" onclick="saveBankArve()" class="px-3.5 py-2.5 md:py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold cursor-pointer">Сохр.</button>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-slate-900">Лист «Кол Клиентов» — Сводка по годам</h3>
-                <button type="button" onclick="recalculateYearlyStatsFromBase(true)" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold cursor-pointer" title="Пересчитать по факту загруженных листов">
+                <h3 class="text-sm font-bold text-slate-900">Лист «Кол Клиентов»</h3>
+                <button type="button" onclick="recalculateYearlyStatsFromBase(true)" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold cursor-pointer">
                   Пересчитать
                 </button>
               </div>
@@ -682,57 +726,64 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Лист «Лог» — Звонки, договорённости и отправки</h2>
-              <p class="text-xs text-slate-500">Редактируйте записи в строке или через форму, отмечайте оплату галочкой («Оплачено» появляется рядом)</p>
+              <h2 class="text-base font-bold text-slate-900">Лист «Лог» — Звонки и договорённости</h2>
+              <p class="text-xs text-slate-500">Отмечайте оплату галочкой («Оплачено» появляется рядом) или редактируйте запись</p>
             </div>
             <button type="button" id="cancelLogEditBtn" onclick="cancelCallLogEdit()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
               Отменить редактирование
             </button>
           </div>
-          <form id="callLogForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2 items-center">
+          <form id="callLogForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2.5 items-center">
             <input type="hidden" id="clEditId">
-            <input type="text" id="clName" required placeholder="Имя Фамилия" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-            <input type="text" id="clPhone" placeholder="Телефон" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-            <input type="text" id="clAddress" placeholder="Адрес" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-            <input type="text" id="clAmount" placeholder="Сумма (€)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-            <input type="text" id="clEndDate" placeholder="Дата оконч." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-            <input type="text" id="clComment" required placeholder="Звонок / договорённость / отправка" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-            <label class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-900 cursor-pointer select-none">
-              <input type="checkbox" id="clPaidCheck" class="w-4 h-4 rounded text-emerald-600 cursor-pointer">
+            <input type="text" id="clName" required placeholder="Имя Фамилия" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs">
+            <input type="text" id="clPhone" placeholder="Телефон" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
+            <input type="text" id="clAddress" placeholder="Адрес" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs">
+            <input type="text" id="clAmount" placeholder="Сумма (€)" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
+            <input type="text" id="clEndDate" placeholder="Дата оконч." class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
+            <input type="text" id="clComment" required placeholder="Комментарий / договорённость" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs sm:col-span-2 lg:col-span-1">
+            <label class="inline-flex items-center gap-2.5 px-3 py-2.5 md:py-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-sm md:text-xs font-semibold text-emerald-900 cursor-pointer select-none">
+              <input type="checkbox" id="clPaidCheck" class="w-5 h-5 md:w-4 md:h-4 rounded text-emerald-600 cursor-pointer">
               <span>Оплачено</span>
             </label>
-            <button type="submit" id="clSubmitBtn" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Записать</button>
+            <button type="submit" id="clSubmitBtn" class="px-4 py-3 md:py-2 bg-rose-600 hover:bg-rose-500 text-white text-sm md:text-xs font-semibold rounded-xl cursor-pointer">Записать</button>
           </form>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-rose-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="scrollTableHorizontal('logTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
-              <button type="button" onclick="scrollTableHorizontal('logTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ЛОГА -->
+          <div id="logMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50"></div>
+
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ЛОГА -->
+          <div class="hidden md:block">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-rose-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="scrollTableHorizontal('logTableScroll', -450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">← Влево</button>
+                <button type="button" onclick="scrollTableHorizontal('logTableScroll', 450)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 font-semibold transition cursor-pointer">Вправо →</button>
+              </div>
+            </div>
+            <div id="logTopScroll" class="top-scroll-wrapper"><div id="logTopScrollInner" class="top-scroll-inner"></div></div>
+            <div id="logTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
+              <table id="logDataTable" class="w-full text-left border-collapse text-xs min-w-[1160px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Клиент</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Телефон</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Адрес</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Окончание</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Комментарий / договорённость</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оплата</th>
+                    <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оператор</th>
+                    <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="callLogTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
-          <div id="logTopScroll" class="top-scroll-wrapper"><div id="logTopScrollInner" class="top-scroll-inner"></div></div>
-          <div id="logTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
-            <table id="logDataTable" class="w-full text-left border-collapse text-xs min-w-[1160px]">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Дата</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Клиент</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Телефон</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Адрес</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Сумма</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Окончание</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Комментарий / договорённость</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оплата</th>
-                  <th class="py-3 px-3 sticky top-0 z-20 bg-slate-50">Оператор</th>
-                  <th class="py-3 px-3 sticky top-0 right-0 z-30 bg-slate-50 text-right">Действия</th>
-                </tr>
-              </thead>
-              <tbody id="callLogTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+
           <div id="logEmptyState" class="hidden py-10 text-center text-xs text-slate-400">Записей в листе «Лог» пока нет.</div>
         </div>
       </section>
@@ -741,7 +792,7 @@
       <section id="view-sync" class="hidden space-y-6 animate-fade">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-6">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
                   <i class="fa-brands fa-google-drive"></i>
@@ -754,12 +805,12 @@
 
               <div class="space-y-2.5">
                 <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700">Web App URL отдельного скрипта (Auth_CRM_Bridge.gs)</label>
-                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer">Сохранить URL</button>
-                  <button type="button" onclick="testGasConnection()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Проверить связь</button>
-                  <button type="button" onclick="syncPullFromGoogle()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Загрузить всё из Google</button>
-                  <button type="button" onclick="syncPushToGoogle()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Выгрузить в Google</button>
+                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                  <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2.5 md:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer">Сохранить URL</button>
+                  <button type="button" onclick="testGasConnection()" class="px-3.5 py-2.5 md:py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Проверить связь</button>
+                  <button type="button" onclick="syncPullFromGoogle()" class="px-3.5 py-2.5 md:py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Загрузить из Google</button>
+                  <button type="button" onclick="syncPushToGoogle()" class="px-3.5 py-2.5 md:py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl cursor-pointer">Выгрузить в Google</button>
                 </div>
                 <p id="syncStatusText" class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                   Статус: Готово к подключению Web App URL.
@@ -767,28 +818,28 @@
               </div>
 
               <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-                <button type="button" onclick="exportAllJSON()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl cursor-pointer">
+                <button type="button" onclick="exportAllJSON()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl cursor-pointer">
                   <i class="fa-solid fa-download mr-1 text-sky-600"></i>Бэкап JSON
                 </button>
-                <label class="cursor-pointer px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl">
+                <label class="cursor-pointer px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl">
                   <i class="fa-solid fa-upload mr-1 text-amber-600"></i>Восстановить JSON
                   <input type="file" accept=".json" onchange="importAllJSON(event)" class="hidden">
                 </label>
-                <button type="button" onclick="resetAllDemoData()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl cursor-pointer">
-                  Сбросить демо-базу
+                <button type="button" onclick="resetAllDemoData()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl cursor-pointer">
+                  Очистить кэш
                 </button>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Пароли операторов (Илья и Артём)</h3>
-                  <p class="text-xs text-slate-500">Смена имени и пароля с сохранением хеша SHA-256</p>
+                  <p class="text-xs text-slate-500">Локальные настройки доступа для этого устройства</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <label for="autoLockMinutesSelect" class="text-[11px] font-medium text-slate-600">Автоблок:</label>
-                  <select id="autoLockMinutesSelect" onchange="updateAutoLockSetting(this.value)" class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800">
+                  <select id="autoLockMinutesSelect" onchange="updateAutoLockSetting(this.value)" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-base md:text-xs font-semibold text-slate-800">
                     <option value="15">15 мин.</option>
                     <option value="30" selected>30 мин.</option>
                     <option value="60">60 мин.</option>
@@ -800,54 +851,54 @@
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-sky-700">Оператор 1 (ilya)</span>
-                    <button type="button" onclick="generateStrongPassword('op1NewPassInput')" class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer">Сгенерировать</button>
+                    <button type="button" onclick="generateStrongPassword('op1NewPassInput')" class="text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer">Сгенерировать</button>
                   </div>
-                  <input type="text" id="op1NameInput" placeholder="Имя оператора" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs">
-                  <input type="text" id="op1NewPassInput" placeholder="Новый пароль (пусто — не менять)" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono">
+                  <input type="text" id="op1NameInput" placeholder="Имя оператора" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-base md:text-xs">
+                  <input type="text" id="op1NewPassInput" placeholder="Новый пароль" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-base md:text-xs font-mono">
                 </div>
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-teal-700">Оператор 2 (artem)</span>
-                    <button type="button" onclick="generateStrongPassword('op2NewPassInput')" class="text-[10px] font-semibold text-teal-600 hover:underline cursor-pointer">Сгенерировать</button>
+                    <button type="button" onclick="generateStrongPassword('op2NewPassInput')" class="text-[11px] font-semibold text-teal-600 hover:underline cursor-pointer">Сгенерировать</button>
                   </div>
-                  <input type="text" id="op2NameInput" placeholder="Имя оператора" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs">
-                  <input type="text" id="op2NewPassInput" placeholder="Новый пароль (пусто — не менять)" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono">
+                  <input type="text" id="op2NameInput" placeholder="Имя оператора" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-base md:text-xs">
+                  <input type="text" id="op2NewPassInput" placeholder="Новый пароль" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-base md:text-xs font-mono">
                 </div>
               </div>
 
               <div class="flex justify-end">
-                <button type="button" onclick="saveCredentials()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-xl cursor-pointer">
+                <button type="button" onclick="saveCredentials()" class="w-full sm:w-auto px-4 py-3 md:py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm md:text-xs font-semibold rounded-xl cursor-pointer">
                   Сохранить настройки доступа
                 </button>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Журнал аудита безопасности</h3>
-                  <p class="text-xs text-slate-500">Входы, ошибки пароля, блокировки и изменения настроек</p>
+                  <p class="text-xs text-slate-500">Входы, ошибки пароля и блокировки</p>
                 </div>
-                <button type="button" onclick="clearSecurityLog()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-600 cursor-pointer">Очистить журнал</button>
+                <button type="button" onclick="clearSecurityLog()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-600 cursor-pointer">Очистить</button>
               </div>
               <div id="securityAuditList" class="space-y-1.5 max-h-[220px] overflow-y-auto text-xs"></div>
             </div>
           </div>
 
-          <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl border border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-slate-900 text-slate-200 p-4 sm:p-5 rounded-2xl border border-slate-800 shadow-sm flex flex-col justify-between space-y-3">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                   <i class="fa-solid fa-code text-sky-400"></i>
                   <span>Скрипт Auth_CRM_Bridge.gs</span>
                 </h3>
-                <button type="button" onclick="copyGasScript()" class="px-3 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs rounded-lg cursor-pointer">
-                  <i class="fa-regular fa-copy mr-1"></i>Копировать код
+                <button type="button" onclick="copyGasScript()" class="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs rounded-lg cursor-pointer">
+                  <i class="fa-regular fa-copy mr-1"></i>Копировать
                 </button>
               </div>
               <p class="text-[11px] text-slate-400">
-                Используйте ваш актуальный скрипт <span class="font-mono text-slate-200">Auth_CRM_Bridge.gs</span> в <span class="font-mono text-slate-200">script.google.com</span> и при изменениях делайте <strong>Новое развертывание</strong>.
+                Используйте ваш скрипт <span class="font-mono text-slate-200">Auth_CRM_Bridge.gs</span> в <span class="font-mono text-slate-200">script.google.com</span> и при изменениях делайте <strong>Новое развертывание</strong>.
               </p>
               <pre id="gasCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-[580px] dark-scroll">// Обновлённый Auth_CRM_Bridge.gs хранится в вашем проекте Google Apps Script</pre>
             </div>
@@ -857,137 +908,162 @@
 
     </main>
 
-    <div id="floatingScrollControls" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2">
-      <button type="button" onclick="scrollPageToTop()" title="Прокрутить вверх" aria-label="Прокрутить вверх" class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer">
+    <!-- НИЖНЯЯ МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОЙ НАВИГАЦИИ ПОД БОЛЬШОЙ ПАЛЕЦ -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-1 py-1.5 grid grid-cols-5 gap-1 text-[10px] text-slate-300" style="padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));">
+      <button type="button" onclick="switchTab('tv')" id="mobNav-tv" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-sky-400 bg-slate-900 font-semibold">
+        <i class="fa-solid fa-tv text-sm mb-0.5"></i>
+        <span>ТВ</span>
+      </button>
+      <button type="button" onclick="switchTab('internet')" id="mobNav-internet" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-900">
+        <i class="fa-solid fa-wifi text-sm mb-0.5 text-teal-400"></i>
+        <span>Инет</span>
+      </button>
+      <button type="button" onclick="switchTab('search')" id="mobNav-search" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-900">
+        <i class="fa-solid fa-magnifying-glass text-sm mb-0.5 text-sky-300"></i>
+        <span>Поиск</span>
+      </button>
+      <button type="button" onclick="switchTab('invoices')" id="mobNav-invoices" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-900">
+        <i class="fa-solid fa-file-invoice-dollar text-sm mb-0.5 text-amber-400"></i>
+        <span>Счета</span>
+      </button>
+      <button type="button" onclick="switchTab('logs')" id="mobNav-logs" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl hover:bg-slate-900">
+        <i class="fa-solid fa-phone-volume text-sm mb-0.5 text-rose-400"></i>
+        <span>Лог</span>
+      </button>
+    </nav>
+
+    <!-- ПЛАВАЮЩИЕ КНОПКИ ВВЕРХ / ВНИЗ -->
+    <div id="floatingScrollControls" class="fixed bottom-20 md:bottom-4 right-3 md:right-4 z-40 flex flex-col gap-2">
+      <button type="button" onclick="scrollPageToTop()" title="Прокрутить вверх" aria-label="Прокрутить вверх" class="w-11 h-11 md:w-10 md:h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 active:bg-sky-500 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer">
         <i class="fa-solid fa-arrow-up text-xs"></i>
       </button>
-      <button type="button" onclick="scrollPageToBottom()" title="Прокрутить вниз" aria-label="Прокрутить вниз" class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer">
+      <button type="button" onclick="scrollPageToBottom()" title="Прокрутить вниз" aria-label="Прокрутить вниз" class="w-11 h-11 md:w-10 md:h-10 rounded-full bg-slate-900/95 hover:bg-sky-600 active:bg-sky-500 text-white border border-slate-700 hover:border-sky-400 shadow-lg flex items-center justify-center transition cursor-pointer">
         <i class="fa-solid fa-arrow-down text-xs"></i>
       </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- МОДАЛЬНЫЕ ОКНА                                                        -->
+  <!-- МОДАЛЬНЫЕ ОКНА (АДАПТИВНЫЕ ДЛЯ МОБИЛЬНЫХ И ПК)                        -->
   <!-- ===================================================================== -->
-  <div id="tvModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fade">
+  <div id="tvModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-auto animate-fade">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="tvModalTitle" class="text-sm font-bold">Анкета ТВ-абонента</h3>
-        <button type="button" onclick="closeModal('tvModal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeModal('tvModal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
-      <form id="tvForm" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="tvForm" class="p-4 sm:p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="tvId">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Лист / Месяц</label><select id="tvSheet" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия (A) *</label><input type="text" id="tvFullName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Адрес (B) *</label><input type="text" id="tvAddress" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Ник (P)</label><input type="text" id="tvNick" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Arve nr (C)</label><input type="text" id="tvArveNr" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Телефон (D) *</label><input type="text" id="tvPhone" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-medium text-slate-700 mb-1">E-mail (E)</label><input type="email" id="tvEmail" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Кол-во устройств (G)</label><input type="number" id="tvDevicesCount" min="1" value="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Устройство (H)</label><input type="text" id="tvDeviceType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Плеер / Провайдер (J)</label><input type="text" id="tvOttProvider" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">OTT-play key (I)</label><input type="text" id="tvOttKey" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение (F)</label><input type="text" id="tvConnectDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Продление (K)</label><input type="text" id="tvRenewDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = Не оплачено" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><input type="text" id="tvNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label><select id="tvPaymentStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в O)</option><option value="В ожидании">🟡 В ожидании</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Отправка (S)</label><input type="text" id="tvAlreadySent" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div class="flex items-center pt-5"><label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700"><input type="checkbox" id="tvChecked" class="w-4 h-4 rounded text-sky-600"><span>Метка (M = TRUE)</span></label></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Лист / Месяц</label><select id="tvSheet" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия (A) *</label><input type="text" id="tvFullName" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Адрес (B) *</label><input type="text" id="tvAddress" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Ник (P)</label><input type="text" id="tvNick" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Arve nr (C)</label><input type="text" id="tvArveNr" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono uppercase"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Телефон (D) *</label><input type="tel" id="tvPhone" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-medium text-slate-700 mb-1">E-mail (E)</label><input type="email" id="tvEmail" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Кол-во устройств (G)</label><input type="number" inputmode="numeric" id="tvDevicesCount" min="1" value="1" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Устройство (H)</label><input type="text" id="tvDeviceType" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Плеер / Провайдер (J)</label><input type="text" id="tvOttProvider" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">OTT-play key (I)</label><input type="text" id="tvOttKey" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение (F)</label><input type="text" id="tvConnectDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Продление (K)</label><input type="text" id="tvRenewDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = Не оплачено" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><input type="text" id="tvNote" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label><select id="tvPaymentStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в O)</option><option value="В ожидании">🟡 В ожидании</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Отправка (S)</label><input type="text" id="tvAlreadySent" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div class="flex items-center pt-2 sm:pt-5"><label class="inline-flex items-center gap-2.5 cursor-pointer text-sm md:text-xs font-semibold text-slate-700"><input type="checkbox" id="tvChecked" class="w-5 h-5 md:w-4 md:h-4 rounded text-sky-600"><span>Метка (M = TRUE)</span></label></div>
         </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('tvModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Сохранить</button>
+        <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
+          <button type="button" onclick="closeModal('tvModal')" class="px-4 py-3 md:py-2 rounded-xl bg-slate-100 text-sm md:text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
+          <button type="submit" class="px-5 py-3 md:py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm md:text-xs font-semibold cursor-pointer">Сохранить</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="netModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fade">
+  <div id="netModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-auto animate-fade">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Анкета Интернет + ТВ / SIM</h3>
-        <button type="button" onclick="closeModal('netModal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeModal('netModal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
-      <form id="netForm" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="netForm" class="p-4 sm:p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="netId">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия *</label><input type="text" id="netFullName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Адрес *</label><input type="text" id="netAddress" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Телефон *</label><input type="text" id="netPhone" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">E-mail</label><input type="email" id="netEmail" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">S/N Роутера *</label><input type="text" id="netRouterSn" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Номер SIM *</label><input type="text" id="netSimNumber" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Провайдер интернета</label><select id="netIsp" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"><option value="Telia">Telia</option><option value="Elisa">Elisa</option><option value="Tele2">Tele2</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Провайдер ТВ</label><input type="text" id="netTvProvider" value="YOSOO_TV" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Ник</label><input type="text" id="netNick" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение *</label><input type="text" id="netConnectDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата оплаты *</label><input type="text" id="netPayDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Действует до *</label><input type="text" id="netValidUntil" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><select id="netNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"><option value="Интернет+ТВ">Интернет+ТВ</option><option value="Интернет">Интернет</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в N)</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (N) / Месяц</label><div class="flex gap-2"><input type="text" id="netAmount" value="32,00 €" class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"><input type="text" id="netMonths" value="19 мес." class="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия *</label><input type="text" id="netFullName" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Адрес *</label><input type="text" id="netAddress" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Телефон *</label><input type="tel" id="netPhone" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">E-mail</label><input type="email" id="netEmail" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">S/N Роутера *</label><input type="text" id="netRouterSn" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Номер SIM *</label><input type="text" id="netSimNumber" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Провайдер интернета</label><select id="netIsp" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Telia">Telia</option><option value="Elisa">Elisa</option><option value="Tele2">Tele2</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Провайдер ТВ</label><input type="text" id="netTvProvider" value="YOSOO_TV" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Ник</label><input type="text" id="netNick" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение *</label><input type="text" id="netConnectDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата оплаты *</label><input type="text" id="netPayDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Действует до *</label><input type="text" id="netValidUntil" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><select id="netNote" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"><option value="Интернет+ТВ">Интернет+ТВ</option><option value="Интернет">Интернет</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в N)</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) / Месяц</label><div class="flex gap-2"><input type="text" id="netAmount" value="32,00 €" class="w-1/2 px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"><input type="text" id="netMonths" value="19 мес." class="w-1/2 px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div></div>
         </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('netModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold cursor-pointer">Сохранить</button>
+        <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
+          <button type="button" onclick="closeModal('netModal')" class="px-4 py-3 md:py-2 rounded-xl bg-slate-100 text-sm md:text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
+          <button type="submit" class="px-5 py-3 md:py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm md:text-xs font-semibold cursor-pointer">Сохранить</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="invoiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade">
+  <div id="invoiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Новый счёт (Arve nr)</h3>
-        <button type="button" onclick="closeModal('invoiceModal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeModal('invoiceModal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
-      <form id="invoiceForm" class="p-5 space-y-3">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия *</label><input type="text" id="invClientName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">E-mail</label><input type="email" id="invEmail" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Arve nr *</label><input type="text" id="invArveNr" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) *</label><input type="text" id="invAmount" required value="25,00 €" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Пояснение счета</label><input type="text" id="invDesc" value="Teenuse laiendamise arve" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус и год</label><div class="flex gap-2"><select id="invStatus" class="w-2/3 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"><option value="счёт не оплачен">счёт не оплачен</option><option value="оплачено">оплачено</option></select><input type="number" id="invYear" value="2026" class="w-1/3 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div></div>
+      <form id="invoiceForm" class="p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Имя Фамилия *</label><input type="text" id="invClientName" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">E-mail</label><input type="email" id="invEmail" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Arve nr *</label><input type="text" id="invArveNr" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) *</label><input type="text" id="invAmount" required value="25,00 €" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Пояснение счета</label><input type="text" id="invDesc" value="Teenuse laiendamise arve" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус и год</label><div class="flex gap-2"><select id="invStatus" class="w-2/3 px-2.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"><option value="счёт не оплачен">счёт не оплачен</option><option value="оплачено">оплачено</option></select><input type="number" id="invYear" value="2026" class="w-1/3 px-2.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div></div>
         </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('invoiceModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold cursor-pointer">Создать счёт</button>
+        <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
+          <button type="button" onclick="closeModal('invoiceModal')" class="px-4 py-3 md:py-2 rounded-xl bg-slate-100 text-sm md:text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
+          <button type="submit" class="px-5 py-3 md:py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm md:text-xs font-semibold cursor-pointer">Создать счёт</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="equipmentModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade">
+  <div id="equipmentModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold">Учет оборудования</h3>
-        <button type="button" onclick="closeModal('equipmentModal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeModal('equipmentModal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
-      <form id="equipmentForm" class="p-5 space-y-3">
+      <form id="equipmentForm" class="p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="eqId">
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Модель *</label><input type="text" id="eqModel" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Цена (€) *</label><input type="text" id="eqPrice" required value="55,00 €" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата покупки *</label><input type="text" id="eqBuyDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Гарантия до *</label><input type="text" id="eqWarrantyDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Серийный номер (S/N) *</label><input type="text" id="eqSn" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Магазин / Примечание</label><input type="text" id="eqShop" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Модель *</label><input type="text" id="eqModel" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Цена (€) *</label><input type="text" id="eqPrice" required value="55,00 €" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата покупки *</label><input type="text" id="eqBuyDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Гарантия до *</label><input type="text" id="eqWarrantyDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Серийный номер (S/N) *</label><input type="text" id="eqSn" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Магазин / Примечание</label><input type="text" id="eqShop" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
         </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('equipmentModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold cursor-pointer">Сохранить</button>
+        <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
+          <button type="button" onclick="closeModal('equipmentModal')" class="px-4 py-3 md:py-2 rounded-xl bg-slate-100 text-sm md:text-xs font-semibold text-slate-700 cursor-pointer">Отмена</button>
+          <button type="submit" class="px-5 py-3 md:py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm md:text-xs font-semibold cursor-pointer">Сохранить</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- СКРИПТ ПРИЛОЖЕНИЯ (С ИСПРАВЛЕННОЙ АВТОРИЗАЦИЕЙ ДЛЯ ПК И ТЕЛЕФОНОВ)  -->
+  <!-- СКРИПТ ПРИЛОЖЕНИЯ (МОБИЛЬНЫЕ КАРТОЧКИ + ДЕСКТОПНЫЕ ТАБЛИЦЫ)            -->
   <!-- ===================================================================== -->
   <script>
     function pureJsSha256Hex(asciiStr) {
@@ -1575,11 +1651,18 @@
       allTabs.forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tabBtn-${t}`);
-        if (btn) btn.className = 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer';
+        if (btn) btn.className = 'nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer';
+        const mobBtn = document.getElementById(`mobNav-${t}`);
+        if (mobBtn) mobBtn.classList.remove('bg-slate-900', 'text-sky-400', 'font-semibold');
       });
       document.getElementById(`view-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`tabBtn-${tab}`);
-      if (activeBtn) activeBtn.className = 'nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 cursor-pointer';
+      if (activeBtn) {
+        activeBtn.className = 'nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 cursor-pointer';
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      const activeMobBtn = document.getElementById(`mobNav-${tab}`);
+      if (activeMobBtn) activeMobBtn.classList.add('bg-slate-900', 'text-sky-400', 'font-semibold');
       setTimeout(refreshAllScrollbarWidths, 30);
     }
 
@@ -1657,15 +1740,13 @@
               : st === 'Оплачено'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                 : 'bg-amber-50 text-amber-800 border border-amber-200';
-            return `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-sky-50/40">
-              <div>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] mr-1.5">${esc(c.sheet)}</span>
-                <strong>${esc(c.fullName)}</strong> ${c.nick ? `(${esc(c.nick)})` : ''} • ${esc(c.address)} •
-                <span class="font-mono text-sky-700">${esc(c.phone)}</span>
-                ${c.email ? ` • <span class="text-slate-500">${esc(c.email)}</span>` : ''}
-                ${c.note ? ` • Прим (L): <span class="text-slate-700 italic">${esc(c.note)}</span>` : ''}
+            return `<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-sky-50/40">
+              <div class="space-y-1">
+                <div><span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] mr-1.5">${esc(c.sheet)}</span><strong>${esc(c.fullName)}</strong> ${c.nick ? `(${esc(c.nick)})` : ''}</div>
+                <div class="text-slate-600">${esc(c.address)} • <button type="button" onclick="copyText('${esc(c.phone)}', 'Телефон')" class="font-mono text-sky-700 font-semibold">${esc(c.phone)}</button></div>
+                ${c.note ? `<div class="text-slate-500 italic">Прим: ${esc(c.note)}</div>` : ''}
               </div>
-              <div class="flex items-center gap-2 font-mono">
+              <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                 <span>${esc(c.arveNr || '—')}</span>
                 <span>• Плеер: ${esc(c.ottProvider || '—')} (${esc(c.ottKey || '—')})</span>
                 <span>• До: <strong>${esc(c.renewDate)}</strong></span>
@@ -1679,17 +1760,17 @@
       if (netMatches.length) {
         html += `<div class="bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-teal-50 border-b border-teal-100 text-xs font-bold text-teal-900">Интернет / SIM (найдено: ${netMatches.length})</div>
-          <div class="divide-y divide-slate-100 text-xs">${netMatches.map(c => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-teal-50/40">
-            <div><strong>${esc(c.fullName)}</strong> • ${esc(c.address)} • <span class="font-mono">${esc(c.phone)}</span> ${c.note ? `• Прим (L): ${esc(c.note)}` : ''}</div>
-            <div class="font-mono text-[11px]">Роутер: <strong>${esc(c.routerSn)}</strong> | SIM: <strong>${esc(c.simNumber)}</strong> (${esc(c.isp)}) | До: ${esc(c.validUntil)} | Сумма (N): <strong>${esc(formatClientAmountCell(c.amount) || '—')}</strong></div>
+          <div class="divide-y divide-slate-100 text-xs">${netMatches.map(c => `<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-teal-50/40">
+            <div><strong>${esc(c.fullName)}</strong> • ${esc(c.address)} • <span class="font-mono">${esc(c.phone)}</span></div>
+            <div class="font-mono text-[11px]">Роутер: <strong>${esc(c.routerSn)}</strong> | SIM: <strong>${esc(c.simNumber)}</strong> (${esc(c.isp)}) | До: ${esc(c.validUntil)}</div>
           </div>`).join('')}</div>
         </div>`;
       }
       if (invMatches.length) {
         html += `<div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-100 text-xs font-bold text-amber-900">Отправленные счета (найдено: ${invMatches.length})</div>
-          <div class="divide-y divide-slate-100 text-xs">${invMatches.map(i => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-amber-50/40">
-            <div><strong class="font-mono">${esc(i.arveNr)}</strong> • ${esc(i.fullName)} (${esc(i.email || '—')}) • ${esc(i.dateTime)} • ${esc(i.desc)}</div>
+          <div class="divide-y divide-slate-100 text-xs">${invMatches.map(i => `<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-amber-50/40">
+            <div><strong class="font-mono">${esc(i.arveNr)}</strong> • ${esc(i.fullName)} • ${esc(i.dateTime)}</div>
             <div><strong class="font-mono mr-2">${esc(formatClientAmountCell(i.amount) || '—')}</strong><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${esc(i.status)}</span></div>
           </div>`).join('')}</div>
         </div>`;
@@ -1697,16 +1778,16 @@
       if (eqMatches.length) {
         html += `<div class="bg-white rounded-2xl border border-purple-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-purple-50 border-b border-purple-100 text-xs font-bold text-purple-900">Учет оборудования (найдено: ${eqMatches.length})</div>
-          <div class="divide-y divide-slate-100 text-xs">${eqMatches.map(e => `<div class="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-purple-50/40">
+          <div class="divide-y divide-slate-100 text-xs">${eqMatches.map(e => `<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-purple-50/40">
             <div><strong>${esc(e.model)}</strong> • S/N: <span class="font-mono font-bold">${esc(e.sn)}</span> • ${esc(e.shop)}</div>
-            <div>Куплено: ${esc(e.buyDate)} • Гарантия до: <strong class="font-mono">${esc(e.warrantyUntil)}</strong> (${esc(formatClientAmountCell(e.price) || '—')})</div>
+            <div>Гарантия до: <strong class="font-mono">${esc(e.warrantyUntil)}</strong> (${esc(formatClientAmountCell(e.price) || '—')})</div>
           </div>`).join('')}</div>
         </div>`;
       }
       if (debtMatches.length) {
         html += `<div class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 text-xs font-bold text-emerald-900">Взаиморасчёты / Долги (найдено: ${debtMatches.length})</div>
-          <div class="divide-y divide-slate-100 text-xs">${debtMatches.map(d => `<div class="p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="divide-y divide-slate-100 text-xs">${debtMatches.map(d => `<div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div><span class="font-mono text-slate-400 mr-2">${esc(d.date)}</span><strong>${esc(d.type)}</strong>: ${esc(d.desc)}</div>
             <span class="font-mono font-bold">${esc(d.amount)} (${esc(d.operator)})</span>
           </div>`).join('')}</div>
@@ -1715,7 +1796,7 @@
       if (logMatches.length) {
         html += `<div class="bg-white rounded-2xl border border-rose-200 shadow-sm overflow-hidden">
           <div class="px-4 py-2.5 bg-rose-50 border-b border-rose-100 text-xs font-bold text-rose-900">Лог звонков (найдено: ${logMatches.length})</div>
-          <div class="divide-y divide-slate-100 text-xs">${logMatches.map(l => `<div class="p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="divide-y divide-slate-100 text-xs">${logMatches.map(l => `<div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div><span class="font-mono text-slate-400 mr-2">${esc(l.date)}</span><strong>${esc(l.name)}</strong> (${esc(l.phone || '—')}): ${esc(l.comment)} ${l.paid ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Оплачено</span>' : ''}</div>
             <span class="font-mono font-bold">${esc(l.amount)}</span>
           </div>`).join('')}</div>
@@ -1741,7 +1822,7 @@
       container.innerHTML = sheets.map(sh => {
         const count = sh === 'Все листы' ? (db.tvClients || []).length : (db.tvClients || []).filter(c => c.sheet === sh).length;
         const active = sh === currentTvSheet;
-        return `<button type="button" onclick="selectTvSheet('${esc(sh)}')" class="whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${active ? 'bg-slate-900 text-white font-semibold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+        return `<button type="button" onclick="selectTvSheet('${esc(sh)}')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${active ? 'bg-slate-900 text-white font-semibold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
           ${esc(sh)} <span class="opacity-70 font-mono">(${count})</span>
         </button>`;
       }).join('');
@@ -1770,6 +1851,7 @@
       renderTvTable();
       const scrollBox = document.getElementById('tvTableScroll');
       if (scrollBox) scrollBox.scrollTop = 0;
+      if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setTvStatusFilter(val) {
@@ -1781,7 +1863,7 @@
     function renderPaginationControls(totalItems, totalPages, currentPage) {
       if (totalItems === 0 || tvPageSize === 'all' || totalPages <= 1) return '';
       const pages = [];
-      const windowRadius = 2;
+      const windowRadius = 1;
       for (let p = 1; p <= totalPages; p++) {
         if (p === 1 || p === totalPages || (p >= currentPage - windowRadius && p <= currentPage + windowRadius)) {
           pages.push(p);
@@ -1794,12 +1876,12 @@
       const nextDisabled = currentPage >= totalPages;
 
       return `
-        <button type="button" ${prevDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage - 1})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition ${prevDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">← Назад</button>
+        <button type="button" ${prevDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage - 1})" class="px-3 py-1.5 md:px-2.5 md:py-1 rounded-lg border text-xs font-semibold transition ${prevDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">←</button>
         ${pages.map(p => p === '...'
-          ? `<span class="px-1.5 text-slate-400">…</span>`
-          : `<button type="button" onclick="goToTvPage(${p})" class="min-w-[28px] px-2 py-1 rounded-lg border text-xs font-mono font-bold transition cursor-pointer ${p === currentPage ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300'}">${p}</button>`
+          ? `<span class="px-1 text-slate-400">…</span>`
+          : `<button type="button" onclick="goToTvPage(${p})" class="min-w-[32px] md:min-w-[28px] px-2.5 py-1.5 md:px-2 md:py-1 rounded-lg border text-xs font-mono font-bold transition cursor-pointer ${p === currentPage ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300'}">${p}</button>`
         ).join('')}
-        <button type="button" ${nextDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage + 1})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition ${nextDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">Вперёд →</button>
+        <button type="button" ${nextDisabled ? 'disabled' : ''} onclick="goToTvPage(${currentPage + 1})" class="px-3 py-1.5 md:px-2.5 md:py-1 rounded-lg border text-xs font-semibold transition ${nextDisabled ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-sky-50 text-slate-700 border-slate-300 cursor-pointer'}">→</button>
       `;
     }
 
@@ -1856,19 +1938,90 @@
 
       const infoEl = document.getElementById('tvPaginationInfo');
       if (!filtered.length) infoEl.textContent = '0 записей';
-      else if (tvPageSize === 'all') infoEl.textContent = `Показаны все записи: ${filtered.length}`;
-      else infoEl.textContent = `Показано ${startIdx + 1}–${Math.min(filtered.length, startIdx + pageItems.length)} из ${filtered.length} (стр. ${tvCurrentPage} из ${totalPages})`;
+      else if (tvPageSize === 'all') infoEl.textContent = `Показаны все: ${filtered.length}`;
+      else infoEl.textContent = `${startIdx + 1}–${Math.min(filtered.length, startIdx + pageItems.length)} из ${filtered.length} (стр. ${tvCurrentPage}/${totalPages})`;
 
       const tbody = document.getElementById('tvTableBody');
+      const mobBox = document.getElementById('tvMobileCards');
       const empty = document.getElementById('tvEmptyState');
+
       if (!pageItems.length) {
         tbody.innerHTML = '';
+        mobBox.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
         return;
       }
       empty.classList.add('hidden');
 
+      // РЕНДЕР МОБИЛЬНЫХ КАРТОЧЕК ДЛЯ ТЕЛЕФОНОВ
+      mobBox.innerHTML = pageItems.map((c, localIdx) => {
+        const globalIdx = startIdx + localIdx;
+        const isChecked = normalizeBooleanClient(c.checked);
+        const normStatus = normalizePaymentStatusClient(c.paymentStatus, isChecked, c.amount);
+        const amountEmpty = isColumnOEmpty(c.amount);
+        const amountText = formatClientAmountCell(c.amount);
+        const d = getDaysDiff(c.renewDate);
+        let dBadge = '';
+        if (d !== null) {
+          if (d < 0) dBadge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-semibold">Просрочен (${Math.abs(d)} д.)</span>`;
+          else if (d <= 14) dBadge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-semibold">Осталось ${d} д.</span>`;
+        }
+        const payBadge = amountEmpty || normStatus === 'Не оплачено'
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
+          : normStatus === 'Оплачено'
+            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
+
+        return `
+          <div class="rounded-2xl border ${isChecked ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[11px] text-slate-400">#${globalIdx + 1}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-semibold">${esc(c.sheet)}</span>
+                  ${c.nick ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] border border-slate-200">${esc(c.nick)}</span>` : ''}
+                </div>
+                <div class="font-bold text-base text-slate-900 mt-1">${esc(c.fullName)}</div>
+                <div class="text-xs text-slate-600 mt-0.5">${esc(c.address)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                ${payBadge}
+                <div class="font-mono font-bold text-sm text-slate-900 mt-1.5">${amountEmpty ? '<span class="text-slate-400 font-normal">Сумма: —</span>' : esc(amountText)}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="copyText('${esc(c.phone)}', 'Телефон')" class="px-3 py-1.5 rounded-xl bg-sky-50 active:bg-sky-100 text-sky-800 border border-sky-200 font-mono text-xs font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-phone text-[11px]"></i><span>${esc(c.phone)}</span>
+              </button>
+              ${c.arveNr ? `<button type="button" onclick="copyText('${esc(c.arveNr)}', 'Arve nr')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-200 font-mono text-xs font-semibold">${esc(c.arveNr)}</button>` : ''}
+              ${c.ottKey ? `<button type="button" onclick="copyText('${esc(c.ottKey)}', 'OTT-ключ')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 active:bg-indigo-100 text-indigo-800 border border-indigo-200 font-mono text-xs">Ключ: ${esc(c.ottKey)}</button>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <div><span class="text-slate-400 block text-[10px]">Плеер / Устр-во</span><strong class="text-slate-800">${esc(c.ottProvider || '—')}</strong> (${c.devicesCount || 1} шт.)</div>
+              <div><span class="text-slate-400 block text-[10px]">Продление (K)</span><strong class="font-mono text-slate-900">${esc(c.renewDate)}</strong> <div class="mt-0.5">${dBadge}</div></div>
+              ${c.note ? `<div class="col-span-2 text-slate-700 border-t border-slate-200/70 pt-1.5"><span class="text-slate-400 text-[10px] mr-1">Прим (L):</span>${esc(c.note)}</div>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 active:bg-slate-200 cursor-pointer select-none">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTvCheck('${esc(c.id)}', this.checked)" class="w-5 h-5 rounded text-emerald-600">
+                <span class="text-xs font-mono font-bold ${isChecked ? 'text-emerald-700' : 'text-slate-600'}">M: ${isChecked ? 'TRUE' : 'FALSE'}</span>
+              </label>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="renewTvClient('${esc(c.id)}')" class="px-3 py-2 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-semibold">+1 год</button>
+                <button type="button" onclick="openTvModal('${esc(c.id)}')" class="w-10 h-9 rounded-xl bg-slate-100 active:bg-sky-500 text-slate-700 active:text-white flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteTvClient('${esc(c.id)}')" class="w-10 h-9 rounded-xl bg-slate-100 active:bg-rose-500 text-slate-700 active:text-white flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // РЕНДЕР ДЕСКТОПНОЙ ТАБЛИЦЫ
       tbody.innerHTML = pageItems.map((c, localIdx) => {
         const globalIdx = startIdx + localIdx;
         const isChecked = normalizeBooleanClient(c.checked);
@@ -2041,14 +2194,64 @@
       const q = document.getElementById('netSearchInput').value.trim();
       const filtered = (db.netClients || []).filter(c => !q || matchesSearchQuery(Object.values(c), q));
       const tbody = document.getElementById('netTableBody');
+      const mobBox = document.getElementById('netMobileCards');
       const empty = document.getElementById('netEmptyState');
+
       if (!filtered.length) {
         tbody.innerHTML = '';
+        mobBox.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
         return;
       }
       empty.classList.add('hidden');
+
+      mobBox.innerHTML = filtered.map((c, idx) => {
+        const amtEmpty = isColumnOEmpty(c.amount);
+        const st = normalizePaymentStatusClient(c.status, false, c.amount);
+        const isPaid = !amtEmpty && st === 'Оплачено';
+        const statusBadge = amtEmpty || st === 'Не оплачено'
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
+          : isPaid
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">🟡 ${esc(st)}</span>`;
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[11px] text-slate-400">#${idx + 1}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-semibold">${esc(c.isp)}</span>
+                  <span class="text-[11px] text-slate-500">ТВ: ${esc(c.tvProvider || '—')}</span>
+                </div>
+                <div class="font-bold text-base text-slate-900 mt-1">${esc(c.fullName)}</div>
+                <div class="text-xs text-slate-600">${esc(c.address)}</div>
+              </div>
+              <div class="text-right">
+                ${statusBadge}
+                <div class="font-mono font-bold text-sm text-slate-900 mt-1.5">${amtEmpty ? '—' : esc(formatClientAmountCell(c.amount))}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyText('${esc(c.phone)}', 'Телефон')" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-mono text-xs font-semibold"><i class="fa-solid fa-phone mr-1"></i>${esc(c.phone)}</button>
+              <button type="button" onclick="copyText('${esc(c.routerSn)}', 'S/N Роутера')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 font-mono text-xs">S/N: ${esc(c.routerSn)}</button>
+              <button type="button" onclick="copyText('${esc(c.simNumber)}', 'Номер SIM')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-mono text-xs">SIM: ${esc(c.simNumber)}</button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <div>До: <strong class="font-mono text-slate-900">${esc(c.validUntil)}</strong> <span class="text-slate-400">(${esc(c.months || '')})</span></div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="renewNetClient('${esc(c.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+1 мес.</button>
+                <button type="button" onclick="openNetModal('${esc(c.id)}')" class="w-9 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteNetClient('${esc(c.id)}')" class="w-9 h-8 rounded-xl bg-white border border-slate-200 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       tbody.innerHTML = filtered.map((c, idx) => {
         const amtEmpty = isColumnOEmpty(c.amount);
         const st = normalizePaymentStatusClient(c.status, false, c.amount);
@@ -2190,20 +2393,52 @@
       });
 
       document.getElementById('invoiceSummaryCards').innerHTML = `
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Оплачено счетов</div><div class="text-2xl font-bold text-emerald-600 mt-1">${paidCount}</div></div>
-        <div class="bg-white p-4 rounded-2xl border border-sky-200 shadow-sm"><div class="text-xs text-slate-500">Сумма оплаченных</div><div class="text-2xl font-bold text-sky-700 font-mono mt-1">${formatEuro(paidSum)}</div></div>
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-2xl font-bold text-emerald-700 mt-1">${unpaidCount}</div></div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Оплачено счетов</div><div class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">${paidCount}</div></div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-sky-200 shadow-sm"><div class="text-xs text-slate-500">Сумма оплаченных</div><div class="text-xl sm:text-2xl font-bold text-sky-700 font-mono mt-1">${formatEuro(paidSum)}</div></div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">${unpaidCount}</div></div>
       `;
 
       const tbody = document.getElementById('invoicesTableBody');
+      const mobBox = document.getElementById('invMobileCards');
       const empty = document.getElementById('invEmptyState');
       if (!filtered.length) {
         tbody.innerHTML = '';
+        mobBox.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
         return;
       }
       empty.classList.add('hidden');
+
+      mobBox.innerHTML = filtered.map((inv, idx) => {
+        const isPaid = inv.status === 'оплачено';
+        const badgeCls = isPaid
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[11px] text-slate-400 mr-1.5">#${idx + 1}</span>
+                <button type="button" onclick="copyText('${esc(inv.arveNr)}', 'Arve nr')" class="font-mono font-bold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded">${esc(inv.arveNr)}</button>
+                <div class="font-bold text-sm text-slate-900 mt-1">${esc(inv.fullName)}</div>
+                <div class="text-[11px] text-slate-500">${esc(inv.dateTime)} • ${esc(inv.desc)}</div>
+              </div>
+              <div class="text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${esc(inv.status)}</span>
+                <div class="font-mono font-bold text-base text-slate-900 mt-1">${esc(formatClientAmountCell(inv.amount) || '—')}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-[11px] font-mono text-slate-500">${inv.paidDate ? `Опл: ${esc(inv.paidDate)}` : `Год: ${esc(inv.year)}`}</span>
+              <div class="flex items-center gap-1.5">
+                ${!isPaid ? `<button type="button" onclick="markInvoicePaid('${esc(inv.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Оплачено</button>` : ''}
+                <button type="button" onclick="deleteInvoice('${esc(inv.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
 
       tbody.innerHTML = filtered.map((inv, idx) => {
         const isPaid = inv.status === 'оплачено';
@@ -2295,14 +2530,44 @@
       document.getElementById('eqKpiExpired').textContent = expiredCnt;
 
       const tbody = document.getElementById('equipmentTableBody');
+      const mobBox = document.getElementById('eqMobileCards');
       const empty = document.getElementById('eqEmptyState');
       if (!filtered.length) {
         tbody.innerHTML = '';
+        mobBox.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
         return;
       }
       empty.classList.add('hidden');
+
+      mobBox.innerHTML = filtered.map(e => {
+        const d = getDaysDiff(e.warrantyUntil);
+        let badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Активна (${d} дн.)</span>`;
+        if (d !== null && d < 0) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Истекла</span>`;
+        else if (d !== null && d <= 30) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Истекает (${d} дн.)</span>`;
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-slate-900">${esc(e.model)}</div>
+                <div class="text-xs text-slate-500">${esc(e.shop || '—')} • Куплено: ${esc(e.buyDate)}</div>
+              </div>
+              <div class="text-right">
+                ${badge}
+                <div class="font-mono font-bold text-sm text-slate-900 mt-1">${esc(formatClientAmountCell(e.price) || '—')}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 font-mono text-xs">S/N: ${esc(e.sn)}</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openEquipmentModal('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteEquipment('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
 
       tbody.innerHTML = filtered.map(e => {
         const d = getDaysDiff(e.warrantyUntil);
@@ -2401,15 +2666,15 @@
         return;
       }
       historyBox.innerHTML = db.debts.history.map(h => `
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <span class="font-mono text-slate-400 mr-2">${esc(h.date)}</span>
+            <span class="font-mono text-slate-400 mr-1.5">${esc(h.date)}</span>
             <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold text-[10px] mr-1.5">${esc(h.type)}</span>
             <span class="text-slate-700">${esc(h.desc)}</span>
           </div>
-          <div class="flex items-center gap-2.5 shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono font-bold text-slate-900 whitespace-nowrap">${esc(h.amount)} <span class="text-[10px] font-normal text-slate-400">(${esc(h.operator)})</span></span>
-            <button type="button" onclick="deleteDebtEntry('${esc(h.id)}')" title="Удалить запись" class="p-1.5 rounded-lg bg-white hover:bg-rose-500 text-slate-400 hover:text-white border border-slate-200 transition cursor-pointer"><i class="fa-solid fa-trash text-[11px]"></i></button>
+            <button type="button" onclick="deleteDebtEntry('${esc(h.id)}')" title="Удалить запись" class="p-2 rounded-lg bg-white hover:bg-rose-500 text-slate-400 hover:text-white border border-slate-200 transition cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
           </div>
         </div>
       `).join('');
@@ -2422,7 +2687,7 @@
       const hintEl = document.getElementById('yearlyStatsHint');
 
       if (!totalRows) {
-        if (hintEl) hintEl.textContent = 'Нажмите «Обновить с таблицы» сверху, чтобы подтянуть лист «Кол Клиентов» и абонентов.';
+        if (hintEl) hintEl.textContent = 'Нажмите «Обновить» сверху, чтобы подтянуть лист «Кол Клиентов» и абонентов.';
         return;
       }
 
@@ -2448,7 +2713,7 @@
         db.yearlyStats = [{ year: '2026', period: 'По факту листов', was: 0, came: totalRows, left: 0, leftTotal: totalRows }];
       }
 
-      if (hintEl) hintEl.textContent = `В загруженных листах ТВ + Интернет: ${totalRows} записей (ТВ: ${tvList.length}, Интернет: ${netList.length}). Итого = Было + Пришло − Ушло.`;
+      if (hintEl) hintEl.textContent = `В загруженных листах ТВ + Интернет: ${totalRows} записей. Итого = Было + Пришло − Ушло.`;
       saveDb();
       renderYearlyStats();
       if (showNotice) showToast('Сводка по годам пересчитана', 'success');
@@ -2460,7 +2725,7 @@
       const netTotal = (db.netClients || []).length;
       const hintEl = document.getElementById('yearlyStatsHint');
       if (hintEl && (tvTotal + netTotal > 0)) {
-        hintEl.textContent = `В загруженных листах: ТВ (${tvTotal}) + Интернет (${netTotal}) = ${tvTotal + netTotal} строк. Итого = Было + Пришло − Ушло.`;
+        hintEl.textContent = `ТВ (${tvTotal}) + Интернет (${netTotal}) = ${tvTotal + netTotal} строк. Итого = Было + Пришло − Ушло.`;
       }
 
       document.getElementById('yearlyStatsBody').innerHTML = list.map(s => {
@@ -2533,14 +2798,51 @@
     function renderCallLogsTable() {
       const logs = Array.isArray(db.callLogs) ? db.callLogs : [];
       const tbody = document.getElementById('callLogTableBody');
+      const mobBox = document.getElementById('logMobileCards');
       const empty = document.getElementById('logEmptyState');
       if (!logs.length) {
         tbody.innerHTML = '';
+        mobBox.innerHTML = '';
         empty.classList.remove('hidden');
         refreshAllScrollbarWidths();
         return;
       }
       empty.classList.add('hidden');
+
+      mobBox.innerHTML = logs.map(l => {
+        const isPaid = Boolean(l.paid);
+        return `
+          <div class="rounded-2xl border ${isPaid ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-mono text-[11px] text-slate-400">${esc(l.date)} • <span class="text-slate-600 font-sans font-semibold">${esc(l.operator)}</span></div>
+                <div class="font-bold text-base text-slate-900 mt-0.5">${esc(l.name)}</div>
+                ${l.address ? `<div class="text-xs text-slate-500">${esc(l.address)}</div>` : ''}
+              </div>
+              <div class="text-right font-mono font-bold text-sm text-slate-900">
+                ${esc(formatClientAmountCell(l.amount) || l.amount || '—')}
+                ${l.endDate ? `<div class="text-[11px] font-normal text-slate-500">До: ${esc(l.endDate)}</div>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${esc(l.comment)}</div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 cursor-pointer select-none">
+                <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleCallLogPaid('${esc(l.id)}', this.checked)" class="w-5 h-5 rounded text-emerald-600">
+                ${isPaid
+                  ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">Оплачено</span>'
+                  : '<span class="text-xs text-slate-600 font-medium">Отметить оплату</span>'
+                }
+              </label>
+              <div class="flex items-center gap-1.5">
+                ${l.phone ? `<button type="button" onclick="copyText('${esc(l.phone)}', 'Телефон')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-mono text-xs">${esc(l.phone)}</button>` : ''}
+                <button type="button" onclick="editCallLog('${esc(l.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteCallLog('${esc(l.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       tbody.innerHTML = logs.map(l => {
         const isPaid = Boolean(l.paid);
         return `
@@ -2595,6 +2897,7 @@
       document.getElementById('clSubmitBtn').textContent = 'Сохранить';
       document.getElementById('cancelLogEditBtn').classList.remove('hidden');
       document.getElementById('clName').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function cancelCallLogEdit() {
@@ -2741,7 +3044,7 @@
         renderCallLogsTable();
         updateNavBadges();
 
-        showToast(`Загружено: ТВ (${db.tvClients.length}), Интернет (${db.netClients.length}), Счета (${db.invoices.length}), Оборуд. (${db.equipment.length}), Лог (${db.callLogs.length})`, 'success');
+        showToast(`Загружено: ТВ (${db.tvClients.length}), Интернет (${db.netClients.length}), Счета (${db.invoices.length})`, 'success');
       } catch (_) {
         showToast('Ошибка при загрузке данных из Google Таблицы', 'error');
       }
@@ -2804,26 +3107,28 @@
         return;
       }
       box.innerHTML = securityAuditLog.map(item => `
-        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-mono text-[11px] text-slate-400 mr-1.5">${esc(item.time)}</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800 mr-1.5">${esc(item.type)}</span>
-            <strong class="text-slate-800">${esc(item.actor)}:</strong>
-            <span class="text-slate-600">${esc(item.details)}</span>
-          </div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+          <div><span class="font-mono text-[10px] text-slate-400 mr-1.5">${esc(item.time)}</span><strong>${esc(item.actor)}</strong>: <span class="text-slate-600">${esc(item.details)}</span></div>
+          <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-mono font-bold">${esc(item.type)}</span>
         </div>
       `).join('');
     }
 
-    function clearSecurityLog() { securityAuditLog = []; renderSecurityAuditLog(); showToast('Журнал очищен', 'info'); }
+    function clearSecurityLog() {
+      securityAuditLog = [];
+      try { localStorage.setItem(KEYS.SEC_LOG, JSON.stringify(securityAuditLog)); } catch (_) {}
+      renderSecurityAuditLog();
+      showToast('Журнал очищен', 'info');
+    }
 
     function exportAllJSON() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `IDA-TV_Backup_${formatRuDate(new Date())}.json`;
       a.click();
-      showToast('Бэкап JSON скачан', 'success');
+      URL.revokeObjectURL(url);
     }
 
     function importAllJSON(event) {
@@ -2833,28 +3138,88 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.tvClients)) {
+          if (parsed && typeof parsed === 'object') {
             db = parsed;
             saveDb();
             showApp();
-            showToast('База восстановлена из JSON', 'success');
+            showToast('Бэкап восстановлен', 'success');
           }
-        } catch (_) { showToast('Ошибка чтения JSON', 'error'); }
+        } catch (_) { showToast('Ошибка чтения файла JSON', 'error'); }
       };
       reader.readAsText(file);
     }
 
-    function resetAllDemoData() { db = getInitialDatabase(); saveDb(); showApp(); showToast('База очищена', 'info'); }
+    function resetAllDemoData() {
+      db = getInitialDatabase();
+      saveDb();
+      showApp();
+      showToast('Локальный кэш очищен', 'info');
+    }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function copyText(text, label = 'Текст') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} скопирован: ${text}`, 'info')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} скопирован: ${text}`, 'info'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 border-emerald-500 text-emerald-300',
+        error: 'bg-slate-900 border-rose-500 text-rose-300',
+        info: 'bg-slate-900 border-sky-500 text-sky-300'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 animate-fade max-w-full ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${esc(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function parseEuro(str) {
+      if (typeof str === 'number') return str;
+      const cleaned = String(str || '0').replace(/[^\d.,-]/g, '').replace(',', '.');
+      return parseFloat(cleaned) || 0;
+    }
+
+    function formatEuro(num) { return Number(num || 0).toFixed(2).replace('.', ',') + ' €'; }
+
     function parseRuDate(str) {
       if (!str) return null;
       const p = String(str).trim().split('.');
       if (p.length !== 3) return null;
-      const d = new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
-      return isNaN(d.getTime()) ? null : d;
+      const d = parseInt(p[0], 10);
+      const m = parseInt(p[1], 10) - 1;
+      let y = parseInt(p[2], 10);
+      if (y < 100) y += 2000;
+      const dt = new Date(y, m, d);
+      return Number.isNaN(dt.getTime()) ? null : dt;
     }
-    function formatRuDate(d) { return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; }
+
+    function formatRuDate(d) {
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    }
+
     function getDaysDiff(dateStr) {
       const target = parseRuDate(dateStr);
       if (!target) return null;
@@ -2863,42 +3228,9 @@
       target.setHours(0, 0, 0, 0);
       return Math.round((target - now) / (1000 * 60 * 60 * 24));
     }
-    function parseEuro(str) {
-      if (typeof str === 'number') return str;
-      const n = parseFloat(String(str || '0').replace(/[^\d,.-]/g, '').replace(',', '.'));
-      return isNaN(n) ? 0 : n;
-    }
-    function formatEuro(num) { return Number(num || 0).toFixed(2).replace('.', ',') + ' €'; }
-    function copyText(text, label = 'Текст') {
-      if (!text) return;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast(`${label} скопирован`, 'success'); } catch (_) {}
-      document.body.removeChild(ta);
-    }
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const styles = {
-        success: 'bg-slate-900 border-emerald-500/50 text-white',
-        error: 'bg-rose-950 border-rose-500 text-rose-100',
-        info: 'bg-slate-900 border-sky-500/50 text-white'
-      };
-      el.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium animate-fade ${styles[type] || styles.info}`;
-      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-info text-sky-400'}"></i><span>${esc(msg)}</span>`;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-    function esc(s) {
-      if (s === null || s === undefined) return '';
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
 
-    window.addEventListener('DOMContentLoaded', initAuth);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAuth);
+    else initAuth();
   </script>
 </body>
 </html>
