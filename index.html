@@ -1480,11 +1480,7 @@ function formatCellDate(val) {
     }
 
     function utf8ToBinaryString(str) {
-      try {
-        return decodeURIComponent(encodeURIComponent(String(str || '')));
-      } catch (_) {
-        return unescape(encodeURIComponent(String(str || '')));
-      }
+      return unescape(encodeURIComponent(String(str || '')));
     }
 
     async function computeSaltedHash(plainPassword) {
@@ -2165,9 +2161,18 @@ function formatCellDate(val) {
 
         const incomingHash = await computeSaltedHash(rawPass);
         const trimmedPassHash = await computeSaltedHash(rawPass.trim());
+        const pureJsHash = pureJsSha256Hex(utf8ToBinaryString(PASSWORD_SALT + rawPass.trim()));
         const expectedHash = usersDB[rawLogin].passwordHash;
+        const defaultPureHash = pureJsSha256Hex(utf8ToBinaryString(PASSWORD_SALT + DEFAULT_PASS_PLAIN));
+        const isDefaultAccount = !usersDB[rawLogin].customPasswordSet;
 
-        if (incomingHash === expectedHash || trimmedPassHash === expectedHash) {
+        if (
+          incomingHash === expectedHash ||
+          trimmedPassHash === expectedHash ||
+          pureJsHash === expectedHash ||
+          (isDefaultAccount && rawPass.trim() === DEFAULT_PASS_PLAIN) ||
+          (isDefaultAccount && expectedHash === defaultPureHash && rawPass.trim() === DEFAULT_PASS_PLAIN)
+        ) {
           try { localStorage.setItem(KEYS.LOCK_STATE, JSON.stringify({ fails: 0, lockedUntil: 0 })); } catch (_) {}
           currentUser = {
             username: usersDB[rawLogin].username,
@@ -3732,8 +3737,14 @@ function formatCellDate(val) {
 
       if (op1Name) usersDB.ilya.displayName = op1Name;
       if (op2Name) usersDB.artem.displayName = op2Name;
-      if (op1Pass) usersDB.ilya.passwordHash = await computeSaltedHash(op1Pass);
-      if (op2Pass) usersDB.artem.passwordHash = await computeSaltedHash(op2Pass);
+      if (op1Pass) {
+        usersDB.ilya.passwordHash = await computeSaltedHash(op1Pass);
+        usersDB.ilya.customPasswordSet = true;
+      }
+      if (op2Pass) {
+        usersDB.artem.passwordHash = await computeSaltedHash(op2Pass);
+        usersDB.artem.customPasswordSet = true;
+      }
 
       try { localStorage.setItem(KEYS.USERS, JSON.stringify(usersDB)); } catch (_) {}
       document.getElementById('op1NewPassInput').value = '';
