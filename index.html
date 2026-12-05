@@ -277,7 +277,7 @@
         </div>
       </div>
 
-      <!-- Навигация (на десктопе — полная полоса, на телефоне — компактная прокрутка всех вкладок) -->
+      <!-- Навигация -->
       <div class="bg-slate-950/70 border-t border-slate-800/90">
         <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar md:dark-scroll">
           <button type="button" onclick="switchTab('search')" id="tabBtn-search" class="nav-tab whitespace-nowrap px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
@@ -373,9 +373,9 @@
             <div class="text-[11px] font-medium text-slate-500">Продл. ≤ 14 дн.</div>
             <div id="kpiTvExpiring" class="text-xl font-bold text-amber-600 mt-1">0</div>
           </div>
-          <div onclick="setTvStatusFilter('Не оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 active:bg-slate-50 shadow-sm transition">
+          <div onclick="setTvStatusFilter('Не оплачено')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-rose-400 active:bg-slate-50 shadow-sm transition">
             <div class="text-[11px] font-medium text-slate-500">Не оплачено</div>
-            <div id="kpiTvUnpaid" class="text-xl font-bold text-emerald-700 mt-1">0</div>
+            <div id="kpiTvUnpaid" class="text-xl font-bold text-rose-600 mt-1">0</div>
           </div>
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
             <div class="text-[11px] font-medium text-slate-500">Сумма подписок (€)</div>
@@ -394,7 +394,7 @@
               <select id="tvStatusSelect" onchange="onTvFilterChange()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-medium text-slate-700">
                 <option value="all">Все статусы (N / O)</option>
                 <option value="Оплачено">🟢 Оплачено</option>
-                <option value="Не оплачено">🟢 Не оплачено (пусто в O)</option>
+                <option value="Не оплачено">🔴/🟢 Не оплачено</option>
                 <option value="В ожидании">🟡 В ожидании</option>
                 <option value="expiring">⏳ Истекает ≤ 14 дн.</option>
               </select>
@@ -538,7 +538,7 @@
             <select id="invStatusFilter" onchange="renderInvoicesTable()" class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold">
               <option value="all">Все статусы счетов</option>
               <option value="оплачено">🟢 оплачено</option>
-              <option value="счёт не оплачен">🟢 счёт не оплачен</option>
+              <option value="счёт не оплачен">🔴 счёт не оплачен</option>
             </select>
             <input type="text" id="invSearchInput" oninput="renderInvoicesTable()" placeholder="Поиск по Arve nr, клиенту..." class="px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs">
           </div>
@@ -968,9 +968,9 @@
           <div><label class="block text-xs font-medium text-slate-700 mb-1">OTT-play key (I)</label><input type="text" id="tvOttKey" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение (F)</label><input type="text" id="tvConnectDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Продление (K)</label><input type="text" id="tvRenewDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = Не оплачено" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = нет суммы" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><input type="text" id="tvNote" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label><select id="tvPaymentStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в O)</option><option value="В ожидании">🟡 В ожидании</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label><select id="tvPaymentStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🔴/🟢 Не оплачено</option><option value="В ожидании">🟡 В ожидании</option></select></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Отправка (S)</label><input type="text" id="tvAlreadySent" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
           <div class="flex items-center pt-2 sm:pt-5"><label class="inline-flex items-center gap-2.5 cursor-pointer text-sm md:text-xs font-semibold text-slate-700"><input type="checkbox" id="tvChecked" class="w-5 h-5 md:w-4 md:h-4 rounded text-sky-600"><span>Метка (M = TRUE)</span></label></div>
         </div>
@@ -1004,7 +1004,7 @@
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Дата оплаты *</label><input type="text" id="netPayDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Действует до *</label><input type="text" id="netValidUntil" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><select id="netNote" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"><option value="Интернет+ТВ">Интернет+ТВ</option><option value="Интернет">Интернет</option></select></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🟢 Не оплачено (пусто в N)</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус</label><select id="netStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🔴/🟢 Не оплачено</option></select></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) / Месяц</label><div class="flex gap-2"><input type="text" id="netAmount" value="32,00 €" class="w-1/2 px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"><input type="text" id="netMonths" value="19 мес." class="w-1/2 px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div></div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2">
@@ -1218,19 +1218,36 @@
     }
 
     function normalizePaymentStatusClient(rawStatus, checkedVal, amountVal = undefined) {
-      if (amountVal !== undefined && isColumnOEmpty(amountVal)) {
-        return 'Не оплачено';
-      }
       const s = String(rawStatus || '').trim().toLowerCase();
-      if (!s) return checkedVal ? 'Оплачено' : 'В ожидании';
       if (s.includes('не оплач') || s.includes('неоплач') || s.includes('долг') || s === 'false' || s === 'нет') {
         return 'Не оплачено';
       }
+      if (!s && amountVal !== undefined && isColumnOEmpty(amountVal)) {
+        return 'Не оплачено';
+      }
+      if (!s) return checkedVal ? 'Оплачено' : 'В ожидании';
       if (s.includes('оплач') || s.includes('paid') || s === 'true' || s === 'да' || s === '+' || /^\d{1,2}\.\d{1,2}\.\d{2,4}/.test(s)) {
         return 'Оплачено';
       }
       if (s.includes('ожид')) return 'В ожидании';
       return String(rawStatus).trim();
+    }
+
+    // Возвращает разметку статуса:
+    // если статус "Не оплачено" и сумма O прописана -> красный кружок;
+    // если статус "Не оплачено" и суммы O нет -> зелёный кружок.
+    function renderPaymentStatusBadge(normStatus, amountEmpty, labelOverride = null) {
+      const text = labelOverride || normStatus;
+      if (normStatus === 'Не оплачено') {
+        if (!amountEmpty) {
+          return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1">🔴 ${esc(text)}</span>`;
+        }
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">🟢 ${esc(text)}</span>`;
+      }
+      if (normStatus === 'Оплачено') {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">🟢 ${esc(text)}</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1">🟡 ${esc(text)}</span>`;
     }
 
     function normalizeBooleanClient(val) {
@@ -1734,12 +1751,9 @@
           <div class="px-4 py-2.5 bg-sky-50 border-b border-sky-100 text-xs font-bold text-sky-900">ТВ-Абоненты (найдено: ${tvMatches.length})</div>
           <div class="divide-y divide-slate-100 text-xs">${tvMatches.map(c => {
             const st = normalizePaymentStatusClient(c.paymentStatus, c.checked, c.amount);
+            const amtEmpty = isColumnOEmpty(c.amount);
             const amtLabel = formatClientAmountCell(c.amount) || '—';
-            const badgeCls = st === 'Не оплачено'
-              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-              : st === 'Оплачено'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-amber-50 text-amber-800 border border-amber-200';
+            const badgeHtml = renderPaymentStatusBadge(st, amtEmpty);
             return `<div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-sky-50/40">
               <div class="space-y-1">
                 <div><span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] mr-1.5">${esc(c.sheet)}</span><strong>${esc(c.fullName)}</strong> ${c.nick ? `(${esc(c.nick)})` : ''}</div>
@@ -1751,7 +1765,7 @@
                 <span>• Плеер: ${esc(c.ottProvider || '—')} (${esc(c.ottKey || '—')})</span>
                 <span>• До: <strong>${esc(c.renewDate)}</strong></span>
                 <span>• Сумма (O): <strong>${esc(amtLabel)}</strong></span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold ${badgeCls}">${esc(st)}</span>
+                <span class="font-sans">${badgeHtml}</span>
               </div>
             </div>`;
           }).join('')}</div>
@@ -1967,11 +1981,7 @@
           if (d < 0) dBadge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-semibold">Просрочен (${Math.abs(d)} д.)</span>`;
           else if (d <= 14) dBadge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-semibold">Осталось ${d} д.</span>`;
         }
-        const payBadge = amountEmpty || normStatus === 'Не оплачено'
-          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
-          : normStatus === 'Оплачено'
-            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
-            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
+        const payBadge = renderPaymentStatusBadge(normStatus, amountEmpty);
 
         return `
           <div class="rounded-2xl border ${isChecked ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm space-y-2.5">
@@ -2035,12 +2045,7 @@
           else if (d <= 14) dBadge = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Осталось ${d} д.</span>`;
         }
 
-        const payBadge = amountEmpty || normStatus === 'Не оплачено'
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
-          : normStatus === 'Оплачено'
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">🟡 ${esc(normStatus)}</span>`;
-
+        const payBadge = renderPaymentStatusBadge(normStatus, amountEmpty);
         const rowBg = isChecked ? 'bg-emerald-50/40' : 'bg-white';
 
         return `<tr class="hover:bg-sky-50/50 transition group ${rowBg}">
@@ -2052,7 +2057,7 @@
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="font-medium text-slate-800">${esc(c.deviceType || '—')}</div><div class="text-[11px] text-slate-500">Кол-во: <strong>${c.devicesCount || 1}</strong></div></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap"><div class="text-slate-700 font-medium">${esc(c.ottProvider || '—')}</div>${c.ottKey ? `<button type="button" onclick="copyText('${esc(c.ottKey)}', 'OTT-play key')" class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-mono text-[10px] cursor-pointer"><span>${esc(c.ottKey)}</span><i class="fa-regular fa-copy"></i></button>` : ''}</td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px]"><div class="text-slate-500">Подкл: ${esc(c.connectDate)}</div><div class="font-bold text-slate-900">Продл: ${esc(c.renewDate)}</div><div class="mt-0.5">${dBadge}</div></td>
-          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono font-bold ${amountEmpty ? 'text-emerald-700' : 'text-slate-900'}">${amountEmpty ? '<span class="text-slate-400 font-normal">—</span>' : esc(amountText)}</td>
+          <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono font-bold text-slate-900">${amountEmpty ? '<span class="text-slate-400 font-normal">—</span>' : esc(amountText)}</td>
           <td class="py-2.5 px-2.5 align-top text-slate-600 max-w-[190px]">${c.note ? `<span>${esc(c.note)}</span>` : '<span class="text-slate-300">—</span>'}</td>
           <td class="py-2.5 px-2.5 align-top text-center"><label class="inline-flex flex-col items-center gap-0.5 cursor-pointer select-none"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTvCheck('${esc(c.id)}', this.checked)" class="w-4 h-4 rounded text-emerald-600 cursor-pointer"><span class="text-[9px] font-mono font-bold ${isChecked ? 'text-emerald-700' : 'text-slate-400'}">${isChecked ? 'TRUE' : 'FALSE'}</span></label></td>
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap">${payBadge}</td>
@@ -2066,17 +2071,20 @@
     function syncTvStatusFromAmountInput() {
       const amtVal = document.getElementById('tvAmount').value;
       const statusSel = document.getElementById('tvPaymentStatus');
-      if (isColumnOEmpty(amtVal)) statusSel.value = 'Не оплачено';
-      else if (statusSel.value === 'Не оплачено') statusSel.value = 'Оплачено';
+      if (!isColumnOEmpty(amtVal) && statusSel.value === 'Оплачено') {
+        // оставляем как выбрано
+      }
     }
 
     function toggleTvCheck(id, val) {
       const c = (db.tvClients || []).find(x => x.id === id);
       if (!c) return;
       c.checked = Boolean(val);
-      if (isColumnOEmpty(c.amount)) c.paymentStatus = 'Не оплачено';
-      else if (val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) !== 'Оплачено') c.paymentStatus = 'Оплачено';
-      else if (!val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) === 'Оплачено') c.paymentStatus = 'Не оплачено';
+      if (val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) !== 'Оплачено') {
+        c.paymentStatus = 'Оплачено';
+      } else if (!val && normalizePaymentStatusClient(c.paymentStatus, false, c.amount) === 'Оплачено') {
+        c.paymentStatus = 'Не оплачено';
+      }
       saveDb();
       renderTvTable();
       showToast(`Метка (M): ${val ? 'TRUE' : 'FALSE'}`, 'success');
@@ -2154,7 +2162,7 @@
       e.preventDefault();
       const id = document.getElementById('tvId').value;
       const rawAmount = document.getElementById('tvAmount').value.trim();
-      const finalStatus = isColumnOEmpty(rawAmount) ? 'Не оплачено' : document.getElementById('tvPaymentStatus').value;
+      const finalStatus = document.getElementById('tvPaymentStatus').value;
       const item = {
         id: id || 'tv_' + Date.now(),
         sheet: document.getElementById('tvSheet').value,
@@ -2209,12 +2217,7 @@
       mobBox.innerHTML = filtered.map((c, idx) => {
         const amtEmpty = isColumnOEmpty(c.amount);
         const st = normalizePaymentStatusClient(c.status, false, c.amount);
-        const isPaid = !amtEmpty && st === 'Оплачено';
-        const statusBadge = amtEmpty || st === 'Не оплачено'
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
-          : isPaid
-            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">🟡 ${esc(st)}</span>`;
+        const statusBadge = renderPaymentStatusBadge(st, amtEmpty);
 
         return `
           <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2.5">
@@ -2255,12 +2258,7 @@
       tbody.innerHTML = filtered.map((c, idx) => {
         const amtEmpty = isColumnOEmpty(c.amount);
         const st = normalizePaymentStatusClient(c.status, false, c.amount);
-        const isPaid = !amtEmpty && st === 'Оплачено';
-        const statusBadge = amtEmpty || st === 'Не оплачено'
-          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 Не оплачено</span>`
-          : isPaid
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 Оплачено</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">🟡 ${esc(st)}</span>`;
+        const statusBadge = renderPaymentStatusBadge(st, amtEmpty);
 
         return `<tr class="hover:bg-teal-50/40 transition group bg-white">
           <td class="py-2.5 px-2.5 align-top whitespace-nowrap font-mono text-[11px] sticky left-0 z-10 bg-white group-hover:bg-teal-50 border-r border-slate-200/80"><div class="text-slate-400">#${idx + 1}</div><div>${esc(c.connectDate)}</div></td>
@@ -2342,7 +2340,7 @@
       const id = document.getElementById('netId').value;
       const validUntil = document.getElementById('netValidUntil').value.trim();
       const rawAmount = document.getElementById('netAmount').value.trim();
-      const finalStatus = isColumnOEmpty(rawAmount) ? 'Не оплачено' : document.getElementById('netStatus').value;
+      const finalStatus = document.getElementById('netStatus').value;
       const item = {
         id: id || 'net_' + Date.now(),
         fullName: document.getElementById('netFullName').value.trim(),
@@ -2395,7 +2393,7 @@
       document.getElementById('invoiceSummaryCards').innerHTML = `
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Оплачено счетов</div><div class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">${paidCount}</div></div>
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-sky-200 shadow-sm"><div class="text-xs text-slate-500">Сумма оплаченных</div><div class="text-xl sm:text-2xl font-bold text-sky-700 font-mono mt-1">${formatEuro(paidSum)}</div></div>
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">${unpaidCount}</div></div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-rose-200 shadow-sm"><div class="text-xs text-slate-500">Не оплачено счетов</div><div class="text-xl sm:text-2xl font-bold text-rose-600 mt-1">${unpaidCount}</div></div>
       `;
 
       const tbody = document.getElementById('invoicesTableBody');
@@ -2412,9 +2410,13 @@
 
       mobBox.innerHTML = filtered.map((inv, idx) => {
         const isPaid = inv.status === 'оплачено';
+        const amtEmpty = isColumnOEmpty(inv.amount);
         const badgeCls = isPaid
           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+          : (!amtEmpty
+            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+        const dotIcon = isPaid ? '🟢' : (!amtEmpty ? '🔴' : '🟢');
         return `
           <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -2425,7 +2427,7 @@
                 <div class="text-[11px] text-slate-500">${esc(inv.dateTime)} • ${esc(inv.desc)}</div>
               </div>
               <div class="text-right">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${esc(inv.status)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${dotIcon} ${esc(inv.status)}</span>
                 <div class="font-mono font-bold text-base text-slate-900 mt-1">${esc(formatClientAmountCell(inv.amount) || '—')}</div>
               </div>
             </div>
@@ -2442,9 +2444,13 @@
 
       tbody.innerHTML = filtered.map((inv, idx) => {
         const isPaid = inv.status === 'оплачено';
+        const amtEmpty = isColumnOEmpty(inv.amount);
         const badgeCls = isPaid
           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+          : (!amtEmpty
+            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+        const dotIcon = isPaid ? '🟢' : (!amtEmpty ? '🔴' : '🟢');
         return `<tr class="hover:bg-amber-50/40 transition group bg-white">
           <td class="py-2.5 px-3 font-mono text-slate-400">${idx + 1}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(inv.dateTime)}</td>
@@ -2453,7 +2459,7 @@
           <td class="py-2.5 px-3 font-mono font-bold text-slate-800 whitespace-nowrap">${esc(inv.arveNr)}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${esc(formatClientAmountCell(inv.amount) || '—')}</td>
           <td class="py-2.5 px-3 text-slate-600">${esc(inv.desc)}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${esc(inv.status)}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${dotIcon} ${esc(inv.status)}</span></td>
           <td class="py-2.5 px-3 text-slate-500 text-[11px]">${esc(inv.resent || 'Нет')}</td>
           <td class="py-2.5 px-3 font-mono text-[11px] text-emerald-700 font-semibold">${esc(inv.paidDate || '—')}</td>
           <td class="py-2.5 px-3 font-mono">${esc(inv.year)}</td>
@@ -3158,79 +3164,73 @@
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function copyText(text, label = 'Текст') {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(`${label} скопирован: ${text}`, 'info')).catch(() => fallbackCopy(text, label));
-      } else {
-        fallbackCopy(text, label);
-      }
-    }
-
-    function fallbackCopy(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast(`${label} скопирован: ${text}`, 'info'); } catch (_) {}
-      document.body.removeChild(ta);
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-slate-900 border-emerald-500 text-emerald-300',
-        error: 'bg-slate-900 border-rose-500 text-rose-300',
-        info: 'bg-slate-900 border-sky-500 text-sky-300'
-      };
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 animate-fade max-w-full ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${esc(msg)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
-
-    function esc(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function parseEuro(str) {
-      if (typeof str === 'number') return str;
-      const cleaned = String(str || '0').replace(/[^\d.,-]/g, '').replace(',', '.');
-      return parseFloat(cleaned) || 0;
+      const cleaned = String(str ?? '').replace(/€/g, '').replace(/eur/gi, '').replace(/\s+/g, '').replace(',', '.').trim();
+      const n = parseFloat(cleaned);
+      return Number.isNaN(n) ? 0 : n;
     }
 
-    function formatEuro(num) { return Number(num || 0).toFixed(2).replace('.', ',') + ' €'; }
-
-    function parseRuDate(str) {
-      if (!str) return null;
-      const p = String(str).trim().split('.');
-      if (p.length !== 3) return null;
-      const d = parseInt(p[0], 10);
-      const m = parseInt(p[1], 10) - 1;
-      let y = parseInt(p[2], 10);
-      if (y < 100) y += 2000;
-      const dt = new Date(y, m, d);
-      return Number.isNaN(dt.getTime()) ? null : dt;
+    function formatEuro(num) {
+      return (Number(num) || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
     }
 
     function formatRuDate(d) {
+      if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '';
       return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    }
+
+    function parseRuDate(str) {
+      if (!str) return null;
+      const m = String(str).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      if (m) return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      const iso = new Date(str);
+      return Number.isNaN(iso.getTime()) ? null : iso;
     }
 
     function getDaysDiff(dateStr) {
       const target = parseRuDate(dateStr);
       if (!target) return null;
       const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      target.setHours(0, 0, 0, 0);
-      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+      const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const t1 = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+      return Math.round((t1 - t0) / 86400000);
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAuth);
-    else initAuth();
+    function copyText(text, label = 'Значение') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} скопирован: ${text}`, 'success')).catch(() => fallbackCopy(text, label));
+      } else { fallbackCopy(text, label); }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} скопирован: ${text}`, 'success'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-500 text-emerald-100',
+        error: 'bg-rose-900 border-rose-500 text-rose-100',
+        info: 'bg-slate-900 border-sky-500 text-slate-100'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 animate-fade ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${esc(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 2600);
+    }
+
+    initAuth();
   </script>
 </body>
 </html>
