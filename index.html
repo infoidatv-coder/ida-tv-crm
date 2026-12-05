@@ -2092,8 +2092,7 @@ function formatCellDate(val) {
     }
 
     function normalizeMobilePassword(raw) {
-      return String(raw || '').replace(/[
-]/g, '');
+      return String(raw || '').replace(/[\r\n]/g, '');
     }
 
     async function processOperatorLogin() {
