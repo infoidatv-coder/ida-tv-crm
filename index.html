@@ -1,389 +1,3447 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDA-TV CRM — Анкета пользователей</title>
   <style>
     :root {
-      --bg: #f3f5f9;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --success-hover: #15803d;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --wait-bg: #fee2e2;
-      --wait-text: #991b1b;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --slate-950: #090d16;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-50: #f0fdf4;
+      --red-600: #dc2626;
+      --red-700: #b91c1c;
+      --red-50: #fef2f2;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --amber-50: #fffbeb;
+      --purple-600: #7c3aed;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.11);
+      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .hidden { display: none !important; }
 
-    /* Экран входа */
-    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .login-box { background: var(--card); padding: 28px; border-radius: 16px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
-    .login-box h2 { margin: 0 0 18px; text-align: center; }
-
-    /* Шапка и поиск */
-    header { background: var(--card); padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-    .header-top { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { font-weight: 700; font-size: 18px; color: var(--primary); }
-    .controls { max-width: 1100px; margin: 12px auto 0; display: flex; gap: 8px; flex-wrap: wrap; }
-
-    input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 15px; background: #fff; color: var(--text);
+    * {
+      box-sizing: border-box;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .controls input { flex: 2 1 220px; }
-    .controls select { flex: 1 1 160px; }
 
-    button {
-      padding: 11px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
-      cursor: pointer; transition: 0.15s;
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: var(--slate-900);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.09) 0%, transparent 36%),
+        radial-gradient(circle at 88% 6%, rgba(124, 58, 237, 0.08) 0%, transparent 34%),
+        linear-gradient(180deg, #eef2f7 0%, #f8fafc 45%, #eef2f6 100%);
+      overflow-x: hidden;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: var(--success-hover); }
-    .btn-ghost { background: #e2e8f0; color: var(--text); }
 
-    /* Список карточек */
-    .container { max-width: 1100px; margin: 16px auto; padding: 0 12px 60px; }
-    .status-bar { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .hidden {
+      display: none !important;
+    }
 
-    .client-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-    .client-card {
-      background: var(--card); border-radius: 14px; padding: 14px 16px;
-      border: 1px solid var(--border); cursor: pointer; transition: transform 0.1s, box-shadow 0.1s;
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    .client-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); border-color: var(--primary); }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .client-name { font-weight: 700; font-size: 16px; }
-    .badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-wait { background: var(--wait-bg); color: var(--wait-text); }
-    .meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .meta b { color: var(--text); font-weight: 500; }
-    .sheet-tag { display: inline-block; margin-top: 8px; font-size: 11px; background: #eff6ff; color: var(--primary); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
 
-    /* Модальное окно */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 50;
-      display: flex; align-items: center; justify-content: center; padding: 12px;
+    /* ==================== ЭКРАН ВХОДА ==================== */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top left, #1e293b 0%, #0f172a 55%, #090d16 100%);
     }
-    .modal {
-      background: var(--card); border-radius: 16px; width: 100%; max-width: 520px;
-      max-height: 92vh; overflow-y: auto; padding: 20px;
+
+    .login-panel {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--slate-200);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { margin: 0; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .full { grid-column: 1 / -1; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .renew-row { display: flex; gap: 8px; align-items: center; }
-    .renew-row input { flex: 1; }
-    .renew-row button { white-space: nowrap; padding: 11px 12px; font-size: 13px; }
-    .renew-hint { font-size: 12px; color: var(--success); margin-top: 4px; min-height: 16px; font-weight: 500; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .modal-actions button { flex: 1; }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .login-logo {
+      background: var(--blue-600);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .login-subtitle {
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: var(--slate-500);
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-600);
+      margin-bottom: 5px;
+    }
+
+    .form-control, .form-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--bg-card);
+      color: var(--slate-900);
+      font-size: 13px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* ==================== КНОПКИ И БЕЙДЖИ ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--bg-card);
+      color: var(--slate-800);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+
+    .btn:hover {
+      background: var(--slate-100);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      border-color: var(--blue-700);
+    }
+
+    .btn-success {
+      background: var(--green-50);
+      border-color: #86efac;
+      color: var(--green-700);
+    }
+
+    .btn-success:hover {
+      background: #dcfce7;
+    }
+
+    .btn-danger {
+      background: var(--red-50);
+      border-color: #fca5a5;
+      color: var(--red-700);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-dark {
+      background: var(--slate-800);
+      border-color: var(--slate-600);
+      color: #f8fafc;
+    }
+
+    .btn-dark:hover {
+      background: var(--slate-700);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    /* ==================== ТЁМНАЯ ШАПКА И НАВИГАЦИЯ ==================== */
+    .top-header {
+      background: linear-gradient(105deg, #070b14 0%, #0f172a 55%, #172554 100%);
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand-pill {
+      background: var(--blue-600);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--slate-300);
+    }
+
+    .global-search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+    }
+
+    .global-search-input {
+      width: 100%;
+      padding: 6px 28px 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-700);
+      background: var(--slate-800);
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .global-search-input::placeholder {
+      color: var(--slate-400);
+    }
+
+    .global-search-input:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      background: #0b1222;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--slate-400);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 5px;
+    }
+
+    .clear-search-btn:hover {
+      color: #ffffff;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--slate-700);
+      font-size: 11px;
+      color: var(--slate-200);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .sync-dot.offline {
+      background: #f59e0b;
+    }
+
+    .clock-pill {
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--slate-800);
+      border: 1px solid var(--slate-700);
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .operator-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--slate-800);
+      border: 1px solid var(--slate-600);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .op-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-300);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .op-btn.active {
+      background: var(--blue-600);
+      color: #ffffff;
+    }
+
+    /* Полоса вкладок разделов */
+    .nav-tabs-bar {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--slate-800);
+    }
+
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-700);
+      background: var(--slate-800);
+      color: var(--slate-200);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+
+    .nav-tab-btn:hover {
+      background: var(--slate-700);
+      color: #ffffff;
+    }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .tab-count {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* ==================== ОСНОВНОЙ КОНТЕЙНЕР ==================== */
+    .main-container {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+    }
+
+    @media (max-width: 640px) {
+      .main-container {
+        padding: 10px 10px 24px;
+      }
+    }
+
+    /* KPI КАРТОЧКИ (5 В РЯД) */
+    .kpi-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kpi-grid-5 .kpi-card:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--slate-400);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.active-filter {
+      outline: 2px solid var(--blue-600);
+      background: #f8fbff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.active-filter {
+      outline: 2px solid var(--blue-600);
+      background: #f8fbff;
+    }
+
+    .kpi-card.accent-green { border-top-color: var(--green-600); }
+    .kpi-card.accent-blue { border-top-color: var(--blue-600); }
+    .kpi-card.accent-amber { border-top-color: var(--amber-600); }
+    .kpi-card.accent-red { border-top-color: var(--red-600); }
+    .kpi-card.accent-navy { border-top-color: var(--slate-800); }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-500);
+    }
+
+    .kpi-num {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .kpi-num.green { color: var(--green-600); }
+    .kpi-num.blue { color: var(--blue-600); }
+    .kpi-num.amber { color: var(--amber-600); }
+    .kpi-num.red { color: var(--red-600); }
+    .kpi-num.navy { color: var(--slate-900); }
+
+    /* ПАНЕЛЬ МЕСЯЦЕВ И ФИЛЬТРОВ */
+    .panel-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .month-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .month-pill {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--slate-200);
+      background: var(--bg-subtle);
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .month-pill:hover {
+      background: var(--slate-200);
+    }
+
+    .month-pill.active {
+      background: var(--slate-900);
+      border-color: var(--slate-900);
+      color: #ffffff;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-search {
+      flex: 1 1 220px;
+      min-width: 180px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      font-size: 12px;
+    }
+
+    .filter-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    /* ПОЛОСА ГОРИЗОНТАЛЬНОЙ ПРОКРУТКИ И ТАБЛИЦА */
+    .scroll-helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--slate-200);
+      border-bottom: none;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scroll-helper-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      box-shadow: var(--shadow-md);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .crm-table {
+      width: 100%;
+      min-width: 1080px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+    }
+
+    .crm-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: var(--slate-800);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-300);
+      border-right: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    .crm-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--slate-100);
+      border-right: 1px solid #f1f5f9;
+      vertical-align: top;
+      line-height: 1.4;
+      transition: background 0.12s;
+    }
+
+    .crm-table tbody tr:nth-child(even) td {
+      background: #fcfdff;
+    }
+
+    .crm-table tbody tr:hover td {
+      background: #eff6ff;
+    }
+
+    .cell-main {
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .cell-sub {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .cell-code {
+      font-size: 11px;
+      color: var(--blue-700);
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .status-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .st-paid {
+      background: var(--green-50);
+      color: var(--green-700);
+      border-color: #86efac;
+    }
+
+    .st-unpaid {
+      background: var(--red-50);
+      color: var(--red-700);
+      border-color: #fca5a5;
+    }
+
+    .st-waiting {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: #fcd34d;
+    }
+
+    .yellow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #eab308;
+      border: 1px solid #ca8a04;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cat-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .cat-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cat-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .cat-work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--slate-400);
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.14s ease;
+    }
+
+    .cat-work-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .cat-work-card.active-cat {
+      outline: 2px solid var(--blue-600);
+      background: #f8fbff;
+    }
+
+    .cat-work-card.cat-green { border-left-color: #16a34a; background: #f0fdf4; }
+    .cat-work-card.cat-yellow { border-left-color: #eab308; background: #fefce8; }
+    .cat-work-card.cat-red { border-left-color: #dc2626; background: #fef2f2; }
+    .cat-work-card.cat-blue { border-left-color: #2563eb; background: #eff6ff; }
+    .cat-work-card.cat-purple { border-left-color: #7c3aed; background: #f5f3ff; }
+
+    .cat-work-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .cat-work-cnt {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--slate-900);
+    }
+
+    .inline-comment-input {
+      width: 100%;
+      min-width: 140px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      font-size: 11px;
+      color: var(--slate-800);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .inline-comment-input:hover {
+      border-color: var(--slate-400);
+    }
+
+    .inline-comment-input:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .mobile-cards-list {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .mobile-cards-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .mobile-cards-list + .scroll-helper-bar,
+      .mobile-cards-list + .scroll-helper-bar + .table-wrap {
+        display: none;
+      }
+    }
+
+    .m-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .m-card:hover {
+      border-color: var(--slate-300);
+      box-shadow: var(--shadow-md);
+    }
+      .mobile-cards-list.force-cards + .scroll-helper-bar,
+      .mobile-cards-list.force-cards + .scroll-helper-bar + .table-wrap {
+        display: none;
+      }
+    }
+
+    .m-card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mini-op-btn {
+      border: 1px solid var(--slate-200);
+      background: var(--bg-subtle);
+      color: var(--slate-700);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 3px;
+    }
+
+    .mini-op-btn:hover {
+      background: var(--blue-50);
+      border-color: #93c5fd;
+      color: var(--blue-700);
+    }
+
+    /* ==================== СПЕЦИАЛЬНЫЕ РАЗДЕЛЫ (БАНК / ДОЛГИ / ЛОГ / ОБОРУДОВАНИЕ) ==================== */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .inline-form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .debt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+      background: var(--bg-subtle);
+      margin-bottom: 6px;
+    }
+
+    /* ==================== ПОСТРАНИЧНАЯ НАВИГАЦИЯ (ПО 20 ЗАПИСЕЙ) ==================== */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pagination-info {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .page-num-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .page-num-btn:hover {
+      background: var(--slate-100);
+    }
+
+    .page-num-btn.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    /* ==================== МОДАЛЬНОЕ ОКНО И УВЕДОМЛЕНИЯ ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 200;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
 
     @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .client-list { grid-template-columns: 1fr; }
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-pre {
+      background: var(--slate-900);
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 260px;
+      white-space: pre;
+    }
+
+    #toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 340px;
+    }
+
+    .toast-msg {
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast-msg.ok {
+      background: var(--green-700);
+    }
+
+    .toast-msg.err {
+      background: var(--red-700);
     }
   </style>
 </head>
 <body>
 
-  <!-- ЭКРАН ВХОДА -->
-  <div id="loginView" class="login-wrap">
-    <div class="login-box">
-      <h2>IDA-TV CRM</h2>
-      <div style="margin-bottom:12px;">
-        <label>Логин</label>
-        <input type="text" id="loginInput" placeholder="admin" autocomplete="username">
+  <!-- ==================== ЭКРАН ВХОДА ==================== -->
+  <section id="login-view">
+    <div class="login-panel">
+      <div class="login-brand">
+        <span class="login-logo">IDA-TV CRM</span>
+        <span class="mono" style="font-size:11px; color:#64748b;">АНКЕТА ПОЛЬЗОВАТЕЛЕЙ</span>
       </div>
-      <div style="margin-bottom:16px;">
-        <label>Пароль</label>
-        <input type="password" id="passInput" placeholder="•••••" autocomplete="current-password" onkeyup="if(event.key==='Enter') doLogin()">
-      </div>
-      <button class="btn-primary" id="loginBtn" style="width:100%" onclick="doLogin()">Войти</button>
-      <div id="loginErr" style="color:#dc2626; font-size:13px; margin-top:10px; text-align:center;"></div>
-    </div>
-  </div>
+      <h1 class="login-title">Вход в рабочую панель</h1>
+      <p class="login-subtitle">Доступ к абонентам, интернету, счетам, оборудованию, банку и логу. Операторы: <strong>Артём</strong> и <strong>Илья</strong>.</p>
 
-  <!-- РАБОЧИЙ ЭКРАН -->
-  <div id="appView" class="hidden">
-    <header>
-      <div class="header-top">
-        <div class="brand">IDA-TV • База клиентов</div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" onclick="openAddModal()">+ Клиент</button>
-          <button class="btn-ghost" onclick="logout()">Выйти</button>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-operator">Оператор</label>
+          <select id="login-operator" class="form-select">
+            <option value="Артём">Артём</option>
+            <option value="Илья">Илья</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-pin">PIN-код</label>
+          <input id="login-pin" type="password" value="2026" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-gas-url">Ссылка Google Apps Script (/exec, необязательно)</label>
+          <input id="login-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px 14px; font-size:13px;">
+          Войти в IDA-TV CRM
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== ОСНОВНОЙ ИНТЕРФЕЙС ==================== -->
+  <div id="crm-app" class="hidden">
+    <!-- Верхняя тёмная шапка -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="brand-chip">
+          <span class="brand-pill">IDA-TV CRM</span>
+          <span class="brand-sub">АНКЕТА ПОЛЬЗОВАТЕЛЕЙ</span>
+        </div>
+
+        <div class="global-search-wrap">
+          <input
+            id="global-search"
+            type="search"
+            class="global-search-input"
+            placeholder="Поиск по имени, адрес, тел., Arve nr, OTT key, плеер, примечание..."
+            oninput="onGlobalSearchChange()"
+          />
+          <button type="button" class="clear-search-btn" title="Очистить поиск" onclick="clearGlobalSearch()">✕</button>
         </div>
       </div>
-      <div class="controls">
-        <input type="text" id="searchInput" placeholder="Поиск: имя, телефон, адрес, OTT-key, Arve..." oninput="debouncedSearch()">
-        <select id="sheetSelect" onchange="runSearch()">
-          <option value="ALL">Все листы</option>
-        </select>
-        <button class="btn-primary" onclick="runSearch()">Найти</button>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-dark btn-sm" onclick="refreshFromSheet()">
+          <span id="header-sync-dot" class="sync-dot offline"></span>
+          <span id="header-sync-text">Обновить с таблицы</span>
+        </button>
+
+        <div id="live-clock" class="clock-pill mono">19:00</div>
+
+        <div class="operator-switch" title="Активный оператор">
+          <button type="button" id="op-btn-artem" class="op-btn active" onclick="switchActiveOperator('Артём')">Артём</button>
+          <button type="button" id="op-btn-ilya" class="op-btn" onclick="switchActiveOperator('Илья')">Илья</button>
+        </div>
+
+        <button type="button" class="btn btn-danger btn-sm" onclick="logoutSession()">Выйти</button>
       </div>
     </header>
 
-    <div class="container">
-      <div id="statusBar" class="status-bar">Загрузка...</div>
-      <div id="clientList" class="client-list"></div>
+    <!-- Навигационные вкладки (БЕЗ вкладки «Поиск») -->
+    <nav class="nav-tabs-bar" aria-label="Разделы таблицы">
+      <button type="button" class="nav-tab-btn active" data-section="subscribers" onclick="switchSection('subscribers')">
+        <span>ТВ — Абоненты (Месяцы)</span>
+        <span id="badge-subscribers" class="tab-count mono">0</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="internet" onclick="switchSection('internet')">
+        <span>Интернет</span>
+        <span id="badge-internet" class="tab-count mono">0</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="invoices" onclick="switchSection('invoices')">
+        <span>Отправленные счета</span>
+        <span id="badge-invoices" class="tab-count mono">0</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="equipment" onclick="switchSection('equipment')">
+        <span>Учет оборудования</span>
+        <span id="badge-equipment" class="tab-count mono">0</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="bank_debts" onclick="switchSection('bank_debts')">
+        <span>Банк / Кол Клиентов / Долги</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="log" onclick="switchSection('log')">
+        <span>Лог</span>
+        <span id="badge-log" class="tab-count mono">0</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" data-section="settings" onclick="switchSection('settings')">
+        <span>Безопасность / Google Таблица</span>
+      </button>
+    </nav>
+
+    <main class="main-container">
+      <!-- ==================== РАЗДЕЛ 1: ТВ — АБОНЕНТЫ (МЕСЯЦЫ) ==================== -->
+      <section id="sec-subscribers">
+        <!-- 5 цветных категорий работ сверху веб-таблицы -->
+        <div id="work-categories-bar" class="cat-cards-grid">
+          <button type="button" class="cat-work-card cat-green" data-cat="paid" onclick="toggleWorkCategory('paid')">
+            <div class="cat-work-head"><span>Оплачено</span></div>
+            <div id="cat-cnt-paid" class="cat-work-cnt mono">0</div>
+          </button>
+          <button type="button" class="cat-work-card cat-yellow" data-cat="waiting" onclick="toggleWorkCategory('waiting')">
+            <div class="cat-work-head"><span>В ожидание</span><span class="yellow-dot"></span></div>
+            <div id="cat-cnt-waiting" class="cat-work-cnt mono">0</div>
+          </button>
+          <button type="button" class="cat-work-card cat-red" data-cat="unpaid" onclick="toggleWorkCategory('unpaid')">
+            <div class="cat-work-head"><span>Не оплачено / Просрочено</span></div>
+            <div id="cat-cnt-unpaid" class="cat-work-cnt mono">0</div>
+          </button>
+          <button type="button" class="cat-work-card cat-blue" data-cat="renew" onclick="toggleWorkCategory('renew')">
+            <div class="cat-work-head"><span>Продление и счета</span></div>
+            <div id="cat-cnt-renew" class="cat-work-cnt mono">0</div>
+          </button>
+          <button type="button" class="cat-work-card cat-purple" data-cat="internet_eq" onclick="toggleWorkCategory('internet_eq')">
+            <div class="cat-work-head"><span>Интернет и оборудование</span></div>
+            <div id="cat-cnt-internet-eq" class="cat-work-cnt mono">0</div>
+          </button>
+        </div>
+
+        <!-- 5 KPI карточек -->
+        <div class="kpi-grid-5">
+          <button type="button" class="kpi-card accent-green" data-kpi="all" onclick="toggleKpiFilter('all')">
+            <div class="kpi-title">Абонентов в выборке</div>
+            <div id="kpi-total" class="kpi-num green mono">0</div>
+          </button>
+
+          <button type="button" class="kpi-card accent-blue" data-kpi="paid" onclick="toggleKpiFilter('paid')">
+            <div class="kpi-title">Оплачено</div>
+            <div id="kpi-paid" class="kpi-num blue mono">0</div>
+          </button>
+
+          <button type="button" class="kpi-card accent-amber" data-kpi="renew10" onclick="toggleKpiFilter('renew10')">
+            <div class="kpi-title">Продление (10 дн.)</div>
+            <div id="kpi-renew10" class="kpi-num amber mono">0</div>
+          </button>
+
+          <button type="button" class="kpi-card accent-red" data-kpi="unpaid_wait" onclick="toggleKpiFilter('unpaid_wait')">
+            <div class="kpi-title">Не оплачено / Ожидание</div>
+            <div id="kpi-unpaid-wait" class="kpi-num red mono">0</div>
+          </button>
+
+          <button type="button" class="kpi-card accent-navy" data-kpi="sum" onclick="toggleKpiFilter('sum')">
+            <div class="kpi-title">Сумма подписок (€)</div>
+            <div id="kpi-sum" class="kpi-num navy mono">0,00 €</div>
+          </button>
+        </div>
+
+        <!-- Месяцы и фильтры -->
+        <div class="panel-box">
+          <div id="month-pills-bar" class="month-pills-row"></div>
+
+          <div class="filter-row">
+            <input
+              id="sub-local-search"
+              type="search"
+              class="filter-search"
+              placeholder="Имя, адрес, тел., Arve nr, OTT-ключ, плеер, примечание..."
+              oninput="renderSubscribersSection()"
+            />
+
+            <select id="sub-status-filter" class="filter-select" onchange="renderSubscribersSection()">
+              <option value="ALL">Все статусы (N)</option>
+              <option value="Оплачено">Оплачено</option>
+              <option value="В ожидание">В ожидание</option>
+              <option value="Не оплачено">Не оплачено</option>
+            </select>
+
+            <select id="sub-op-filter" class="filter-select" onchange="renderSubscribersSection()">
+              <option value="ALL">Кто (R): Все</option>
+              <option value="Артём">Артём</option>
+              <option value="Илья">Илья</option>
+            </select>
+
+            <button type="button" class="btn btn-primary" onclick="openSubModal()">+ Добавить ТВ абонента</button>
+          </div>
+        </div>
+
+        <div id="sub-mobile-cards" class="mobile-cards-list"></div>
+
+        <!-- Горизонтальная прокрутка + таблица абонентов -->
+        <div class="scroll-helper-bar">
+          <span class="scroll-helper-label">Прокрутка таблицы по горизонтали:</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" onclick="scrollTableBy('sub-table-wrap', -360)">← Влево</button>
+            <button type="button" class="btn btn-sm" onclick="scrollTableBy('sub-table-wrap', 360)">Вправо →</button>
+          </div>
+        </div>
+
+        <div id="sub-table-wrap" class="table-wrap">
+          <table class="crm-table">
+            <thead>
+              <tr>
+                <th style="width:42px; text-align:center;">#</th>
+                <th>АБОНЕНТ (A) / АДРЕС (B)</th>
+                <th>ARVE NR (C)</th>
+                <th>ТЕЛЕФОН (D) / E-MAIL (E)</th>
+                <th>УСТРОЙСТВО (H) / КОЛ (G)</th>
+                <th>ПЛЕЕР (J) / КЛЮЧ OTT (I)</th>
+                <th>ПОДКЛ (F) / ПРОДЛ (K)</th>
+                <th>СУММА (O) / КОММЕНТАРИЙ</th>
+                <th>СТАТУС (по O)</th>
+                <th>КТО (R) / ОТПР (T)</th>
+                <th>ДЕЙСТВИЕ</th>
+              </tr>
+            </thead>
+            <tbody id="sub-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="sub-pagination" class="pagination-bar"></div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 2: ИНТЕРНЕТ ==================== -->
+      <section id="sec-internet" class="hidden">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Лист «Интернет» — Роутеры, SIM-карты и провайдеры (A–R)</h2>
+              <div class="cell-sub">Контроль S/N роутеров, номеров SIM, операторов Telia / Elisa / Tele2 и сроков продления</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="net-search" type="search" class="filter-search" style="max-width:260px;" placeholder="Поиск по S/N, SIM, провайдеру..." oninput="renderInternetSection()" />
+              <select id="net-provider-filter" class="filter-select" onchange="renderInternetSection()">
+                <option value="ALL">Все провайдеры</option>
+                <option value="Telia">Telia</option>
+                <option value="Elisa">Elisa</option>
+                <option value="Tele2">Tele2</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="openInternetModal()">+ Добавить Интернет-клиента</button>
+            </div>
+          </div>
+
+          <div class="scroll-helper-bar">
+            <span class="scroll-helper-label">Прокрутка таблицы по горизонтали:</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm" onclick="scrollTableBy('net-table-wrap', -360)">← Влево</button>
+              <button type="button" class="btn btn-sm" onclick="scrollTableBy('net-table-wrap', 360)">Вправо →</button>
+            </div>
+          </div>
+
+          <div id="net-table-wrap" class="table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>ПОДКЛ (A)</th>
+                  <th>ИМЯ ФАМИЛИЯ (B) / НИК (O)</th>
+                  <th>АДРЕС (C) / ТЕЛ (D)</th>
+                  <th>S/N РОУТЕРА (F)</th>
+                  <th>НОМЕР SIM (G)</th>
+                  <th>ИНЕТ (H) / ТВ (I)</th>
+                  <th>ОПЛАТА (J) / ПО КАКОЕ (K)</th>
+                  <th>ПРОДЛЕНИЕ (P) / МЕСЯЦ (R)</th>
+                  <th>СУММА (N) / КОММЕНТАРИЙ</th>
+                  <th>СТАТУС (M)</th>
+                  <th>ДЕЙСТВИЕ</th>
+                </tr>
+              </thead>
+              <tbody id="net-tbody"></tbody>
+          </table>
+        </div>
+        <div id="net-pagination" class="pagination-bar"></div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 3: ОТПРАВЛЕННЫЕ СЧЕТА ==================== -->
+      <section id="sec-invoices" class="hidden">
+        <div class="kpi-grid-3">
+          <div class="kpi-card accent-green" style="cursor:default;">
+            <div class="kpi-title">Оплачено счетов</div>
+            <div id="inv-kpi-paid-cnt" class="kpi-num green mono">0</div>
+          </div>
+          <div class="kpi-card accent-blue" style="cursor:default;">
+            <div class="kpi-title">Сумма оплаченных</div>
+            <div id="inv-kpi-paid-sum" class="kpi-num blue mono">0,00 €</div>
+          </div>
+          <div class="kpi-card accent-red" style="cursor:default;">
+            <div class="kpi-title">Не оплачено счетов</div>
+            <div id="inv-kpi-unpaid-cnt" class="kpi-num red mono">0</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Отправленные счета (Arve nr)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="inv-search" type="search" class="filter-search" style="max-width:250px;" placeholder="Поиск по Arve nr, клиенту, e-mail..." oninput="renderInvoicesSection()" />
+              <select id="inv-status-filter" class="filter-select" onchange="renderInvoicesSection()">
+                <option value="ALL">Все статусы счетов</option>
+                <option value="Оплачено">Оплачено</option>
+                <option value="Не оплачено">Не оплачено</option>
+                <option value="В ожидание">В ожидание</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="openInvoiceModal()">+ Новый счёт (Arve)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>ДАТА И ВРЕМЯ</th>
+                  <th>ИМЯ ФАМИЛИЯ</th>
+                  <th>E-MAIL</th>
+                  <th>ARVE NR</th>
+                  <th>СУММА</th>
+                  <th>ПОЯСНЕНИЕ / КОММЕНТАРИЙ</th>
+                  <th>СТАТУС</th>
+                  <th>ПОВТОРНО</th>
+                  <th>КОЛ</th>
+                  <th>ДАТА ОПЛАТЫ</th>
+                  <th>ГОД</th>
+                  <th>ДЕЙСТВИЯ</th>
+                </tr>
+              </thead>
+              <tbody id="inv-tbody"></tbody>
+            </table>
+          </div>
+          <div id="inv-pagination" class="pagination-bar"></div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 4: УЧЕТ ОБОРУДОВАНИЯ ==================== -->
+      <section id="sec-equipment" class="hidden">
+        <div class="kpi-grid-4">
+          <div class="kpi-card accent-green" style="cursor:default;">
+            <div class="kpi-title">Активная гарантия</div>
+            <div id="eq-kpi-active" class="kpi-num green mono">0</div>
+          </div>
+          <div class="kpi-card accent-blue" style="cursor:default;">
+            <div class="kpi-title">Стоимость на гарантии</div>
+            <div id="eq-kpi-sum" class="kpi-num blue mono">0,00 €</div>
+          </div>
+          <div class="kpi-card accent-amber" style="cursor:default;">
+            <div class="kpi-title">Истекает ≤ 30 дн.</div>
+            <div id="eq-kpi-soon" class="kpi-num amber mono">0</div>
+          </div>
+          <div class="kpi-card accent-red" style="cursor:default;">
+            <div class="kpi-title">Гарантия истекла</div>
+            <div id="eq-kpi-expired" class="kpi-num red mono">0</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Учет оборудования и гарантии (1 год)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="eq-search" type="search" class="filter-search" style="max-width:260px;" placeholder="Поиск по серийному номеру (S/N), модели..." oninput="renderEquipmentSection()" />
+              <button type="button" class="btn btn-primary" onclick="openEquipmentModal()">+ Добавить оборудование</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>МОДЕЛЬ</th>
+                  <th>ЦЕНА (€)</th>
+                  <th>ДАТА ПОКУПКИ</th>
+                  <th>ГАРАНТИЯ ДО (1 ГОД)</th>
+                  <th>СЕРИЙНЫЙ НОМЕР (S/N)</th>
+                  <th>КОММЕНТАРИЙ / МАГАЗИН</th>
+                  <th>СТАТУС ГАРАНТИИ</th>
+                  <th>ДЕЙСТВИЯ</th>
+                </tr>
+              </thead>
+              <tbody id="eq-tbody"></tbody>
+            </table>
+          </div>
+          <div id="eq-pagination" class="pagination-bar"></div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 5: БАНК / КОЛ КЛИЕНТОВ / ДОЛГИ ==================== -->
+      <section id="sec-bank_debts" class="hidden">
+        <div class="kpi-grid-3">
+          <div class="kpi-card accent-blue" style="cursor:default;">
+            <div class="kpi-title">ДОЛЖЕН ИЛЬЕ</div>
+            <div id="debt-ilya-total" class="kpi-num blue mono">0,00 €</div>
+            <div class="cell-sub">Лист «Записи_Дол» — расчёты в пользу Ильи</div>
+          </div>
+
+          <div class="kpi-card accent-green" style="cursor:default;">
+            <div class="kpi-title">ДОЛЖЕН АРТЁМУ</div>
+            <div id="debt-artem-total" class="kpi-num green mono">0,00 €</div>
+            <div class="cell-sub">Лист «Записи_Дол» — расчёты в пользу Артёма</div>
+          </div>
+
+          <div class="kpi-card accent-amber" style="cursor:default;">
+            <div class="kpi-title">НА ДВОИХ (ОБЩИЕ РАСХОДЫ)</div>
+            <div id="debt-shared-total" class="kpi-num amber mono">0,00 €</div>
+            <div class="cell-sub">Общие закупки и сервисные расходы</div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Операции взаиморасчёта («Записи_Дол»)</h2>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearDebtsList()">Обнулить долги</button>
+            </div>
+
+            <form id="debt-form" class="inline-form-row" onsubmit="addDebtEntry(event)">
+              <select id="debt-type" class="form-select" style="width:auto; min-width:165px;">
+                <option value="Должен Илье">+ Должен Илье</option>
+                <option value="Должен Артёму">+ Должен Артёму</option>
+                <option value="На двоих">+ На двоих</option>
+              </select>
+              <input id="debt-amount" type="number" step="0.01" min="0" placeholder="Сумма €" class="form-control" style="width:110px;" required />
+              <input id="debt-reason" type="text" placeholder="Комментарий / за что..." class="form-control" style="flex:1; min-width:160px;" required />
+              <button type="submit" class="btn btn-primary">Добавить</button>
+            </form>
+
+            <div id="debt-entries-list"></div>
+          </div>
+
+          <div>
+            <div class="section-card">
+              <div class="section-head">
+                <h2 class="section-title">Лист «Банк» — Текущий номер Arve</h2>
+              </div>
+              <div class="inline-form-row" style="margin-bottom:6px;">
+                <input id="bank-arve-input" type="text" value="nr: DLH19890" class="form-control mono" style="flex:1;" placeholder="Например: nr: DLH19890" />
+                <button type="button" class="btn btn-success" onclick="checkBankArve()">Свер.</button>
+              </div>
+              <div id="bank-check-result" class="cell-sub">Введите номер счёта (Arve nr) и нажмите «Свер.» для проверки по базе.</div>
+              <div style="margin-top:8px;">
+                <input id="bank-comment-input" type="text" class="form-control" placeholder="Комментарий по сверке банка..." onchange="savePageComment('bank', this.value)" />
+              </div>
+            </div>
+
+            <div class="section-card">
+              <div class="section-head">
+                <h2 class="section-title">Лист «Кол Клиентов» — Сводка по годам</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="crm-table" style="min-width:460px;">
+                  <thead>
+                    <tr>
+                      <th>ГОД</th>
+                      <th>БЫЛО</th>
+                      <th>ПРИШЛО</th>
+                      <th>УШЛО</th>
+                      <th>ИТОГО</th>
+                      <th>КОММЕНТАРИЙ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clients-summary-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 6: ЛОГ ==================== -->
+      <section id="sec-log" class="hidden">
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Лист «Лог» — Звонки, договорённости и отправки</h2>
+          </div>
+
+          <form id="log-form" class="inline-form-row" onsubmit="addLogEntry(event)">
+            <input id="log-name" type="text" placeholder="Имя Фамилия" class="form-control" style="width:170px;" required />
+            <input id="log-phone" type="text" placeholder="Телефон" class="form-control" style="width:140px;" />
+            <input id="log-amount" type="text" placeholder="Сумма €" class="form-control" style="width:105px;" />
+            <input id="log-end" type="text" placeholder="Дата оконч..." class="form-control" style="width:130px;" />
+            <input id="log-note" type="text" placeholder="Комментарий / договоренность" class="form-control" style="flex:1; min-width:180px;" required />
+            <button type="submit" class="btn btn-primary">Записать</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>ДАТА</th>
+                  <th>КЛИЕНТ</th>
+                  <th>ТЕЛЕФОН</th>
+                  <th>АДРЕС</th>
+                  <th>СУММА</th>
+                  <th>ОКОНЧАНИЕ</th>
+                  <th>КОММЕНТАРИЙ</th>
+                  <th>ОПЕРАТОР</th>
+                  <th>УД.</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody"></tbody>
+            </table>
+          </div>
+          <div id="log-pagination" class="pagination-bar"></div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 7: БЕЗОПАСНОСТЬ / GOOGLE ТАБЛИЦА ==================== -->
+      <section id="sec-settings" class="hidden">
+        <div class="two-col-grid">
+          <div class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px;">Подключение Google Таблицы (Apps Script)</h2>
+            <p class="cell-sub" style="margin-bottom:10px;">
+              В системе разрешены только два оператора: <strong>Артём</strong> и <strong>Илья</strong>. Укажите опубликованный URL веб-приложения Google Apps Script (<code>/exec</code>) для двустороннего обмена с таблицей.
+            </p>
+            <div class="form-group">
+              <label class="form-label" for="settings-gas-url">Web App URL (/exec)</label>
+              <input id="settings-gas-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button type="button" class="btn btn-primary" onclick="saveSettingsGasUrl()">Сохранить URL</button>
+              <button type="button" class="btn btn-success" onclick="refreshFromSheet()">Проверить / Синхронизировать</button>
+              <button type="button" class="btn btn-sm" onclick="copyScriptTemplate()">Копировать код Code.gs</button>
+            </div>
+            <div id="gas-script-pre" class="code-pre mono"></div>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px;">Локальная резервная копия (JSON)</h2>
+            <p class="cell-sub" style="margin-bottom:10px;">
+              Сохраните копию данных в файл или загрузите сохранённый JSON. Все записи автоматически проверяются на допустимых операторов (<strong>Артём</strong> / <strong>Илья</strong>).
+            </p>
+            <div class="form-group">
+              <label class="form-label" for="settings-comment-input">Комментарий страницы настроек / синхронизации</label>
+              <input id="settings-comment-input" type="text" class="form-control" placeholder="Комментарий к настройкам или выгрузке..." onchange="savePageComment('settings', this.value)" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button type="button" class="btn btn-primary" onclick="exportBackupJson()">Экспорт JSON</button>
+              <label class="btn" style="cursor:pointer;">
+                <span>Импорт JSON</span>
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+              </label>
+              <button type="button" class="btn btn-danger" onclick="resetDemoData()">Сбросить к исходным данным</button>
+            </div>
+            <div id="backup-info" class="cell-sub mono"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ / СОЗДАНИЯ ==================== -->
+  <div id="edit-modal" class="modal-overlay hidden" onclick="onOverlayClick(event, 'edit-modal')">
+    <div class="modal-card">
+      <div class="section-head" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
+        <h3 id="edit-modal-title" class="section-title">Запись</h3>
+        <button type="button" class="btn btn-sm" onclick="closeEditModal()">Закрыть</button>
+      </div>
+      <form id="edit-modal-form" onsubmit="submitEditModal(event)">
+        <div id="edit-modal-fields" class="modal-grid"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" onclick="closeEditModal()">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ / ДОБАВЛЕНИЯ -->
-  <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">Карточка клиента</h3>
-        <button class="btn-ghost" style="padding:6px 10px;" onclick="closeModal()">✕</button>
-      </div>
-      <div class="form-grid">
-        <div class="full" id="targetSheetWrap">
-          <label>Лист таблицы</label>
-          <select id="fSheet"></select>
-        </div>
-        <div class="full">
-          <label>Имя Фамилия</label>
-          <input type="text" id="fName">
-        </div>
-        <div>
-          <label>Телефон</label>
-          <input type="text" id="fPhone">
-        </div>
-        <div>
-          <label>Ник</label>
-          <input type="text" id="fNick">
-        </div>
-        <div class="full">
-          <label>Адрес</label>
-          <input type="text" id="fAddress">
-        </div>
-        <div>
-          <label>E-mail</label>
-          <input type="text" id="fEmail">
-        </div>
-        <div>
-          <label>Arve nr / S/N</label>
-          <input type="text" id="fInvoice">
-        </div>
-        <div>
-          <label>OTT-play key</label>
-          <input type="text" id="fOttKey">
-        </div>
-        <div>
-          <label>Ottplayer / Плеер</label>
-          <input type="text" id="fOttPlayer">
-        </div>
-        <div class="full">
-          <label>Дата продления</label>
-          <div class="renew-row">
-            <input type="text" id="fRenewDate" placeholder="ДД.ММ.ГГГГ">
-            <button type="button" class="btn-success" onclick="extendOneYear()">Продлить на 1 год</button>
-          </div>
-          <div id="renewHint" class="renew-hint"></div>
-        </div>
-        <div>
-          <label>Сумма</label>
-          <input type="text" id="fAmount" placeholder="35,00 €">
-        </div>
-        <div>
-          <label>Статус оплаты</label>
-          <select id="fStatus">
-            <option value="Оплачено">Оплачено</option>
-            <option value="Не оплачено">Не оплачено</option>
-            <option value="В ожидании">В ожидании</option>
-          </select>
-        </div>
-        <div class="full">
-          <label>Примечание</label>
-          <textarea id="fNote" rows="2"></textarea>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">Отмена</button>
-        <button class="btn-primary" id="saveBtn" onclick="saveClient()">Сохранить</button>
-      </div>
-    </div>
-  </div>
+  <div id="toast-wrap"></div>
 
   <script>
-    let currentClient = null;
-    let isAddMode = false;
-    let searchTimer = null;
-    let sheetsLoaded = false;
+    // ==================== КОНСТАНТЫ И СТРУКТУРА ТАБЛИЦЫ ====================
+    const MONTH_PILLS = [
+      'Все листы (2025)',
+      'Январь 27', 'Декабрь 26', 'Ноябрь 26', 'Октябрь 26',
+      'Сентябрь 2026', 'Август 2026', 'Июль 26', 'Июнь 26',
+      'Май 26', 'Апрель 26', 'Март 26', 'Февраль 26',
+      'Январь 26', 'Декабрь 25', 'Ноябрь 25', 'Kopio: IDA TV'
+    ];
+    const STORE_KEY = 'idatv_crm_v5_store';
+    const SESSION_KEY = 'idatv_crm_v5_session';
+    const PAGE_SIZE = 20;
 
-    window.onload = function() {
-      const savedUser = localStorage.getItem('idatv_site_user');
-      if (savedUser) {
-        showApp();
-      }
+    let store = null;
+    let activeSection = 'subscribers';
+    let activeMonthPill = 'Январь 27';
+    let activeKpiFilter = null;
+    let activeWorkCategory = null;
+    let activeOperator = 'Артём';
+    let gasWebAppUrl = '';
+    let modalCtx = null;
+    let currentPages = {
+      subscribers: 1,
+      internet: 1,
+      invoices: 1,
+      equipment: 1,
+      log: 1
     };
 
-    function doLogin() {
-      const login = document.getElementById('loginInput').value;
-      const pass = document.getElementById('passInput').value;
-      const btn = document.getElementById('loginBtn');
-      const errEl = document.getElementById('loginErr');
-
-      btn.disabled = true;
-      errEl.innerText = "Проверка...";
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          btn.disabled = false;
-          if (res && res.success) {
-            localStorage.setItem('idatv_site_user', res.user);
-            errEl.innerText = "";
-            showApp();
-          } else {
-            errEl.innerText = (res && res.error) || "Неверный логин или пароль";
-          }
-        })
-        .withFailureHandler(function(err) {
-          btn.disabled = false;
-          errEl.innerText = "Ошибка связи со скриптом: " + (err && err.message ? err.message : err);
-        })
-        .siteCheckLogin(login, pass);
+    function paginateItems(items, pageKey) {
+      const list = Array.isArray(items) ? items : [];
+      const totalItems = list.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      let page = Number(currentPages[pageKey] || 1);
+      if (page < 1) page = 1;
+      if (page > totalPages) page = totalPages;
+      currentPages[pageKey] = page;
+      const startIdx = (page - 1) * PAGE_SIZE;
+      const endIdx = Math.min(totalItems, startIdx + PAGE_SIZE);
+      return {
+        slice: list.slice(startIdx, endIdx),
+        totalItems,
+        totalPages,
+        page,
+        startIdx,
+        endIdx
+      };
     }
 
-    function logout() {
-      localStorage.removeItem('idatv_site_user');
-      location.reload();
+    function goToPage(pageKey, nextPage) {
+      currentPages[pageKey] = Math.max(1, Number(nextPage) || 1);
+      if (pageKey === 'subscribers') renderSubscribersSection();
+      else if (pageKey === 'internet') renderInternetSection();
+      else if (pageKey === 'invoices') renderInvoicesSection();
+      else if (pageKey === 'equipment') renderEquipmentSection();
+      else if (pageKey === 'log') renderLogSection();
     }
 
-    function showApp() {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-
-      if (!sheetsLoaded) {
-        document.getElementById('statusBar').innerText = "Загрузка списка листов...";
-        google.script.run
-          .withSuccessHandler(function(sheets) {
-            sheetsLoaded = true;
-            const sel = document.getElementById('sheetSelect');
-            const fSel = document.getElementById('fSheet');
-            sel.innerHTML = '<option value="ALL">Все листы</option>';
-            fSel.innerHTML = '';
-
-            (sheets || []).forEach(function(s) {
-              const opt1 = document.createElement('option');
-              opt1.value = s;
-              opt1.textContent = s;
-              sel.appendChild(opt1);
-
-              const opt2 = document.createElement('option');
-              opt2.value = s;
-              opt2.textContent = s;
-              fSel.appendChild(opt2);
-            });
-
-            runSearch();
-          })
-          .withFailureHandler(function(err) {
-            document.getElementById('statusBar').innerText = "Ошибка загрузки листов: " + (err && err.message ? err.message : err);
-          })
-          .siteGetSheets();
-      } else {
-        runSearch();
+    function renderPaginationBar(containerId, pageKey, meta) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!meta.totalItems) {
+        el.innerHTML = `<span class="pagination-info">Показано: 0 записей (по ${PAGE_SIZE} на странице)</span>`;
+        return;
       }
-    }
 
-    function debouncedSearch() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(runSearch, 400);
-    }
+      const buttons = [];
+      buttons.push(`<button type="button" class="btn btn-sm" ${meta.page <= 1 ? 'disabled' : ''} onclick="goToPage('${pageKey}', ${meta.page - 1})">← Назад</button>`);
 
-    function runSearch() {
-      const q = document.getElementById('searchInput').value;
-      const sheet = document.getElementById('sheetSelect').value;
-      document.getElementById('statusBar').innerText = "Идёт поиск...";
-
-      google.script.run
-        .withSuccessHandler(renderClients)
-        .withFailureHandler(function(err) {
-          document.getElementById('statusBar').innerText = "Ошибка поиска: " + (err && err.message ? err.message : err);
-        })
-        .siteSearchClients(q, sheet);
-    }
-
-    function renderClients(list) {
-      const box = document.getElementById('clientList');
-      const items = Array.isArray(list) ? list : [];
-      document.getElementById('statusBar').innerText = "Найдено записей: " + items.length;
-      box.innerHTML = "";
-
-      items.forEach(function(item) {
-        const stLower = String(item.status || "").toLowerCase();
-        const isPaid = stLower.indexOf("оплачено") !== -1 && stLower.indexOf("не") === -1;
-        const badgeClass = isPaid ? "badge-ok" : "badge-wait";
-
-        const card = document.createElement('div');
-        card.className = 'client-card';
-        card.onclick = function() { openEditModal(item); };
-        card.innerHTML =
-          '<div class="card-head">' +
-            '<div class="client-name">' + escapeHtml(item.name) + '</div>' +
-            '<span class="badge ' + badgeClass + '">' + escapeHtml(item.status || "—") + '</span>' +
-          '</div>' +
-          '<div class="meta">' +
-            '<div>📞 <b>' + escapeHtml(item.phone || "—") + '</b></div>' +
-            '<div>📍 ' + escapeHtml(item.address || "—") + '</div>' +
-            '<div>🔑 OTT: <b>' + escapeHtml(item.ottKey || "—") + '</b></div>' +
-            '<div>📅 Продление: <b>' + escapeHtml(item.renewDate || "—") + '</b> • ' + escapeHtml(item.amount || "") + '</div>' +
-            (item.note ? '<div>📝 ' + escapeHtml(item.note) + '</div>' : '') +
-          '</div>' +
-          '<div class="sheet-tag">' + escapeHtml(item.sheet) + '</div>';
-        box.appendChild(card);
-      });
-    }
-
-    // Автоматический пересчёт даты продления на +1 год
-    function extendOneYear() {
-      const input = document.getElementById('fRenewDate');
-      const hint = document.getElementById('renewHint');
-      const raw = String(input.value || "").trim();
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      let baseDate = null;
-      const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-
-      if (match) {
-        const day = parseInt(match[1], 10);
-        const month = parseInt(match[2], 10) - 1;
-        const year = parseInt(match[3], 10);
-        const parsed = new Date(year, month, day);
-        if (!isNaN(parsed.getTime()) && parsed >= today) {
-          baseDate = parsed;
+      for (let p = 1; p <= meta.totalPages; p++) {
+        if (meta.totalPages <= 9 || p === 1 || p === meta.totalPages || Math.abs(p - meta.page) <= 1) {
+          buttons.push(`<button type="button" class="page-num-btn ${p === meta.page ? 'active' : ''}" onclick="goToPage('${pageKey}', ${p})">${p}</button>`);
+        } else if (buttons[buttons.length - 1] !== '<span class="cell-sub">…</span>') {
+          buttons.push('<span class="cell-sub">…</span>');
         }
       }
 
-      const fromToday = !baseDate;
-      if (!baseDate) {
-        baseDate = new Date(today);
+      buttons.push(`<button type="button" class="btn btn-sm" ${meta.page >= meta.totalPages ? 'disabled' : ''} onclick="goToPage('${pageKey}', ${meta.page + 1})">Вперёд →</button>`);
+
+      el.innerHTML = `
+        <span class="pagination-info mono">Показано ${meta.startIdx + 1}–${meta.endIdx} из ${meta.totalItems} • Страница ${meta.page} из ${meta.totalPages} (по ${PAGE_SIZE})</span>
+        <div class="pagination-controls">${buttons.join('')}</div>
+      `;
+    }
+
+    function computeStatusFromAmountO(amountVal) {
+      return hasAmountInColumnO(amountVal) ? 'В ожидание' : 'Оплачено';
+    }
+
+    function syncSubscriberStatusByAmountO(row) {
+      if (!row) return;
+      row.status = computeStatusFromAmountO(row.amount);
+      row.checked = row.status === 'Оплачено' ? 'TRUE' : 'FALSE';
+    }
+
+    const GAS_SCRIPT_CODE = `const SHEET_ID = '1n7dgf7iO82zHone-h1cJL7J87hpKuDQ85bFoMmp74X0';
+
+function normalizeOperator_(val) {
+  const s = String(val || '').trim().toLowerCase();
+  if (s === 'и' || s === 'илья' || s.indexOf('иль') === 0) return 'Илья';
+  return 'Артём';
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    const sheets = ss.getSheets().map(sh => sh.getName());
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, sheets: sheets }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    if (payload.logEntry) {
+      const logSh = ss.getSheetByName('Лог') || ss.insertSheet('Лог');
+      const l = payload.logEntry;
+      logSh.appendRow([
+        l.date || '', l.client || '', l.phone || '',
+        l.address || '', l.amount || '', l.endDate || '',
+        l.comment || '', normalizeOperator_(l.operator)
+      ]);
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    // Данные по Ида-Вирумаа (строго операторы "Артём" и "Илья", без Дениса и Наталии)
+    const INITIAL_STORE = {
+      pageComments: { bank: '', settings: '' },
+      subscribers: [
+        {
+          id: 'sub-101', sheet: 'Январь 27',
+          name: 'Slava Pijankov', address: 'Sillamäe, Kesk 18-4', arve: 'nr:DLH995110',
+          phone: '37255661122', email: 'slava.p@mail.ee', connDate: '06.01.2026',
+          devicesCount: '2', deviceName: 'Samsung TV + Formuler', ottKey: '9a8b7c6d5e4f',
+          ottplayer: 'Yosso TV', renewDate: '06.01.2027',
+          note: 'Продление 25', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Kesk18-4', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Звонить после 17:00'
+        },
+        {
+          id: 'sub-102', sheet: 'Январь 27',
+          name: 'Игорь Соколов', address: 'Narva, Puškini 29-12', arve: 'nr:JHL8012',
+          phone: '37258110099', email: 'igor.sokolov@gmail.com', connDate: '02.01.2026',
+          devicesCount: '1', deviceName: 'LG Smart TV', ottKey: '112233aabbcc',
+          ottplayer: 'Прост ссылка', renewDate: '14.12.2026',
+          note: 'Продление 25', checked: 'FALSE', status: 'В ожидание',
+          amount: '25,00 €', nick: 'Pushkini29-12', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Ожидает оплату по счёту nr:JHL8012'
+        },
+        {
+          id: 'sub-103', sheet: 'Декабрь 26',
+          name: 'Андрей Волков', address: 'Kohtla-Järve, Kalevi 33-7', arve: 'nr:DLH19890',
+          phone: '37256998877', email: 'a.volkov@hot.ee', connDate: '01.12.2024',
+          devicesCount: '3', deviceName: 'Приставка OpenBox A9', ottKey: 'VV38QMAF68',
+          ottplayer: 'Drm-play', renewDate: '10.12.2026',
+          note: 'Продление 35', checked: 'FALSE', status: 'В ожидание',
+          amount: '35,00 €', nick: 'Kalevi33-7', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Проверить продление'
+        },
+        {
+          id: 'sub-104', sheet: 'Декабрь 26',
+          name: 'Владимир Морозов', address: 'Sillamäe, Gagarini 10-26', arve: 'nr:DLH995138',
+          phone: '37255120987', email: 'vova.malikov@mail.ee', connDate: '15.12.2025',
+          devicesCount: '1', deviceName: 'YOKATV', ottKey: '585PL79N92',
+          ottplayer: 'Прост ссылка', renewDate: '15.12.2026',
+          note: 'Продление 25', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Gag10-26', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Оплачено наличными'
+        },
+        {
+          id: 'sub-105', sheet: 'Декабрь 26',
+          name: 'Олег Лебедев', address: 'Pärnu, Riia 9', arve: 'nr:DLH995142',
+          phone: '37253441188', email: 'oleg.a@gmail.com', connDate: '20.12.2025',
+          devicesCount: '2', deviceName: 'Приставка Yoka TV', ottKey: '385L489F3F14',
+          ottplayer: 'Yosso TV DRM', renewDate: '20.12.2026',
+          note: 'Продление 40', checked: 'FALSE', status: 'В ожидание',
+          amount: '40,00 €', nick: 'Riia9', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Нет',
+          comment: 'Счёт не оплачен'
+        },
+        {
+          id: 'sub-106', sheet: 'Январь 27',
+          name: 'Tatjana Strelkova', address: 'Pärnu, Pärnuväli 38', arve: 'nr:DLH995155',
+          phone: '37253447645', email: 'olesja.arsenjeva@gmail.com', connDate: '23.12.2025',
+          devicesCount: '1', deviceName: 'YOKATV', ottKey: 'BRHV235P92BV8894NLCF',
+          ottplayer: 'Drm-play', renewDate: '23.12.2026',
+          note: 'Продление 25', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Parnu38', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Повторно отправлено'
+        },
+        {
+          id: 'sub-107', sheet: 'Декабрь 26',
+          name: 'Дмитрий Кузнецов', address: 'Jõhvi, Rakvere 14-9', arve: 'nr:JHL8044',
+          phone: '37256223344', email: 'd.kuznetsov@hot.ee', connDate: '12.12.2025',
+          devicesCount: '1', deviceName: 'Приставка OpenBox A9', ottKey: '778899ddeeff',
+          ottplayer: 'OTT-play Foss', renewDate: '12.12.2026',
+          note: 'Продление 25', checked: 'FALSE', status: 'В ожидание',
+          amount: '25,00 €', nick: 'Rakvere14-9', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'После 17:00'
+        },
+        {
+          id: 'sub-108', sheet: 'Ноябрь 26',
+          name: 'Елена Смирнова', address: 'Sillamäe, Viru 12-5', arve: 'nr:DLH995090',
+          phone: '37255901234', email: 'elena.smirnova@mail.ee', connDate: '18.11.2025',
+          devicesCount: '2', deviceName: 'Samsung TV', ottKey: '445566778899',
+          ottplayer: 'Yosso TV', renewDate: '18.11.2026',
+          note: 'Продление 35', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Viru12-5', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Оплачено вовремя'
+        },
+        {
+          id: 'sub-109', sheet: 'Январь 27',
+          name: 'Олег Демашкевич', address: 'Ахтме, Алтсерва 34-3', arve: 'nr:DLH995171',
+          phone: '37253508424', email: 'oleg.dem@mail.ee', connDate: '28.12.2025',
+          devicesCount: '1', deviceName: 'YOKATV', ottKey: '719402849102',
+          ottplayer: 'Yosso TV', renewDate: '28.12.2026',
+          note: 'Продление 35', checked: 'FALSE', status: 'В ожидание',
+          amount: '35,00 €', nick: 'Altserva34-3', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Позвонит сам'
+        },
+        {
+          id: 'sub-110', sheet: 'Январь 27',
+          name: 'Корби Лидия', address: 'Narva, Kreenholmi 23-1', arve: 'nr:JHL8091',
+          phone: '37256839917', email: 'lidia.korbi@gmail.com', connDate: '03.01.2026',
+          devicesCount: '1', deviceName: 'Samsung TV', ottKey: '551029384711',
+          ottplayer: 'Прост ссылка', renewDate: '03.01.2027',
+          note: 'Продление 35', checked: 'FALSE', status: 'В ожидание',
+          amount: '35,00 €', nick: 'Kreen23-1', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'После 07'
+        },
+        {
+          id: 'sub-111', sheet: 'Декабрь 26',
+          name: 'Anna Grigorjeva', address: 'Narva, Joala 10-35', arve: 'nr:DLH995188',
+          phone: '37251932618', email: 'anna.grigorjeva@mail.ee', connDate: '07.12.2025',
+          devicesCount: '2', deviceName: 'LG Smart TV', ottKey: '882716354901',
+          ottplayer: 'Drm-play', renewDate: '07.12.2026',
+          note: 'Продление 35', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Joala10-35', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Оплата получена'
+        },
+        {
+          id: 'sub-112', sheet: 'Январь 27',
+          name: 'Май Лиив', address: 'Kohtla-Järve, Katse 11-22', arve: 'nr:JHL8105',
+          phone: '3725226160', email: 'mai.liiv@hot.ee', connDate: '07.01.2026',
+          devicesCount: '1', deviceName: 'Приставка OpenBox A9', ottKey: '663918274503',
+          ottplayer: 'OTT-play Foss', renewDate: '07.01.2027',
+          note: 'Продление 35', checked: 'FALSE', status: 'В ожидание',
+          amount: '35,00 €', nick: 'Katse11-22', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Оплатит в январе'
+        },
+        {
+          id: 'sub-113', sheet: 'Декабрь 26',
+          name: 'Галина Пехаленко', address: 'Sillamäe, Viru 7-3', arve: 'nr:DLH995194',
+          phone: '37258193625', email: 'galina.p@mail.ee', connDate: '14.12.2025',
+          devicesCount: '1', deviceName: 'Samsung TV', ottKey: '991827364512',
+          ottplayer: 'Yosso TV', renewDate: '14.12.2026',
+          note: 'Продление 35', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Viru7-3', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Без замечаний'
+        },
+        {
+          id: 'sub-114', sheet: 'Декабрь 26',
+          name: 'Степанова Кристина', address: 'Narva, Tallinna mnt 17-18', arve: 'nr:JHL8119',
+          phone: '37253981609', email: 'kristina.stepanova@gmail.com', connDate: '22.12.2025',
+          devicesCount: '1', deviceName: 'YOKATV', ottKey: '102938475620',
+          ottplayer: 'Drm-play', renewDate: '22.12.2026',
+          note: 'Продление 35', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Tall17-18', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'Оплачено'
+        },
+        {
+          id: 'sub-115', sheet: 'Октябрь 26',
+          name: 'Игорь Мартынов', address: 'Jõhvi, Pure tee 24-35', arve: 'nr:DLH995051',
+          phone: '37258120005', email: 'igor.martynov@mail.ee', connDate: '23.10.2025',
+          devicesCount: '1', deviceName: 'Приставка Yoka TV', ottKey: '304958671288',
+          ottplayer: 'Yosso TV', renewDate: '23.10.2026',
+          note: 'Продление 35', checked: 'FALSE', status: 'В ожидание',
+          amount: '35,00 €', nick: 'Pure24-35', qty: '1', addedBy: 'Артём', colS: '', alreadySent: 'Да',
+          comment: 'Проверить звонок'
+        },
+        {
+          id: 'sub-116', sheet: 'Сентябрь 2026',
+          name: 'Sergey Bolshakov', address: 'Narva, Kangelaste 16-57', arve: 'nr:JHL7980',
+          phone: '37258125727', email: 's.bolshakov@mail.ee', connDate: '10.09.2025',
+          devicesCount: '2', deviceName: 'LG Smart TV', ottKey: '495867120394',
+          ottplayer: 'Прост ссылка', renewDate: '10.09.2026',
+          note: 'Продление 35', checked: 'TRUE', status: 'Оплачено',
+          amount: '', nick: 'Kang16-57', qty: '1', addedBy: 'Илья', colS: '', alreadySent: 'Да',
+          comment: 'После четверга'
+        }
+      ],
+      internet: [
+        {
+          id: 'net-201', connDate: '03.12.2026', name: 'Виктор Громов',
+          address: 'Sillamäe, Pavlovi 6-11', phone: '37255119900', email: 'v.gromov@mail.ee',
+          routerSn: 'SN-RTR-44819', cardNumber: 'SIM-8937201',
+          netProvider: 'Telia', tvProvider: 'IDA-TV', payDate: '03.12.2026',
+          untilDate: '03.01.2027', note: 'Роутер настроен', confirmed: 'Оплачено',
+          amount: '29,00 €', nick: 'Pav6-11', renewDate: '03.12.2026', qty: '1', month: 'Декабрь 26',
+          comment: 'Сигнал стабильный'
+        },
+        {
+          id: 'net-202', connDate: '05.12.2026', name: 'Марина Орлова',
+          address: 'Narva, Tallinna mnt 19-3', phone: '37258447711', email: 'm.orlova@mail.ee',
+          routerSn: 'SN-RTR-99201', cardNumber: 'SIM-8937209',
+          netProvider: 'Elisa', tvProvider: 'IDA-TV', payDate: '05.12.2026',
+          untilDate: '05.01.2027', note: 'Ожидает подтверждения', confirmed: 'В ожидание',
+          amount: '25,00 €', nick: 'Tall19-3', renewDate: '05.12.2026', qty: '1', month: 'Декабрь 26',
+          comment: 'Проверить SIM после обеда'
+        },
+        {
+          id: 'net-203', connDate: '01.12.2026', name: 'Ilona Saart',
+          address: 'Sillamäe, Kesk 27-8', phone: '37255441122', email: 'ilona.saart@gmail.com',
+          routerSn: 'SN-RTR-55812', cardNumber: 'SIM-8937215',
+          netProvider: 'Tele2', tvProvider: 'IDA-TV', payDate: '01.12.2026',
+          untilDate: '01.01.2027', note: 'Интернет активен', confirmed: 'Оплачено',
+          amount: '25,00 €', nick: 'Kesk27-8', renewDate: '01.12.2026', qty: '1', month: 'Декабрь 26',
+          comment: 'Оплачено по счёту JHL3792'
+        },
+        {
+          id: 'net-204', connDate: '02.12.2026', name: 'Вера Шустрова',
+          address: 'Narva, Soldino 15-4', phone: '37256778899', email: 'Diana.simonidze@mail.ee',
+          routerSn: 'SN-RTR-66104', cardNumber: 'SIM-8937221',
+          netProvider: 'Telia', tvProvider: 'IDA-TV', payDate: '02.12.2026',
+          untilDate: '02.01.2027', note: 'Тариф 29 €', confirmed: 'Оплачено',
+          amount: '29,00 €', nick: 'Sold15-4', renewDate: '02.12.2026', qty: '1', month: 'Декабрь 26',
+          comment: 'Оплачено 02.12.2026'
+        }
+      ],
+      invoices: [
+        {
+          id: 'inv-301', datetime: '04.12.2026 11:15', name: 'Игорь Соколов',
+          email: 'igor.sokolov@gmail.com', arveNr: 'nr:JHL8012',
+          amount: '25,00 €', explanation: 'Продление подписки IDA-TV на 12 мес.',
+          status: 'Не оплачено', repeated: 'Нет', qty: '1', paidDate: '—', year: '2026',
+          comment: 'Направлен повторно'
+        },
+        {
+          id: 'inv-302', datetime: '06.12.2026 14:40', name: 'Slava Pijankov',
+          email: 'slava.p@mail.ee', arveNr: 'nr:DLH995110',
+          amount: '25,00 €', explanation: 'Оплата подписки по счёту',
+          status: 'Оплачено', repeated: 'Нет', qty: '1', paidDate: '06.12.2026', year: '2026',
+          comment: 'Поступило на счёт'
+        },
+        {
+          id: 'inv-303', datetime: '02.12.2026 09:50', name: 'Андрей Волков',
+          email: 'a.volkov@hot.ee', arveNr: 'nr:DLH19890',
+          amount: '35,00 €', explanation: 'Продление подписки на 12 мес.',
+          status: 'Не оплачено', repeated: 'Да', qty: '1', paidDate: '—', year: '2026',
+          comment: 'Проверить оплату в банке'
+        },
+        {
+          id: 'inv-304', datetime: '03.12.2026 18:57', name: 'Olga Sergejeva',
+          email: 'olga23sergejeva@gmail.com', arveNr: 'nr:DLH60632',
+          amount: '25,00 €', explanation: 'Teenuse laiendamise arve',
+          status: 'Оплачено', repeated: 'Нет', qty: '1', paidDate: '03.12.2026', year: '2026',
+          comment: 'Оплачено 03.12.2026'
+        },
+        {
+          id: 'inv-305', datetime: '03.12.2026 17:19', name: 'Olga Sedova',
+          email: 'ol4iks54@gmail.com', arveNr: 'nr:DLHV505247',
+          amount: '40,00 €', explanation: 'Teenuse laiendamise arve',
+          status: 'Оплачено', repeated: 'Нет', qty: '1', paidDate: '03.12.2026', year: '2026',
+          comment: 'Оплачено 03.12.2026'
+        }
+      ],
+      equipment: [
+        {
+          id: 'eq-401', model: 'Formuler Z11 Pro', price: '139,00 €',
+          buyDate: '15.05.2026', warrantyUntil: '15.05.2027',
+          sn: 'SN-FM-88210', note: 'Sillamäe • Выдан клиенту (Артём)', status: 'Активна',
+          comment: 'Проверен перед выдачей'
+        },
+        {
+          id: 'eq-402', model: 'MikroTik hAP ac2', price: '69,00 €',
+          buyDate: '10.12.2025', warrantyUntil: '10.12.2026',
+          sn: 'SN-MT-55019', note: 'Narva • Роутер объект (Илья)', status: 'Истекает ≤ 30 дн.',
+          comment: 'Уточнить срок гарантии'
+        },
+        {
+          id: 'eq-403', model: 'OpenBox A9 Pro', price: '59,00 €',
+          buyDate: '01.03.2026', warrantyUntil: '01.03.2027',
+          sn: 'SN-OB-31004', note: 'Jõhvi • Приставка (Артём)', status: 'Активна',
+          comment: 'Комплект полный'
+        },
+        {
+          id: 'eq-404', model: 'Yoka TV IPX1 4K', price: '79,00 €',
+          buyDate: '12.01.2025', warrantyUntil: '12.01.2026',
+          sn: 'SN-YK-10922', note: 'Sillamäe • Приставка (Илья)', status: 'Истекла',
+          comment: 'Гарантийный срок завершён'
+        }
+      ],
+      debts: [
+        { id: 'd-501', type: 'Должен Илье', amount: 85, reason: 'Роутер и настройка в Нарве' },
+        { id: 'd-502', type: 'Должен Артёму', amount: 50, reason: 'Приставка и проверка ключей' },
+        { id: 'd-503', type: 'На двоих', amount: 40, reason: 'Общие расходы на обслуживание' }
+      ],
+      clientsByYear: [
+        { year: '2026', was: 248, joined: 64, left: 19, total: 293, comment: 'Основной рост Ида-Вирумаа' },
+        { year: '2025', was: 195, joined: 71, left: 18, total: 248, comment: 'Итог года' }
+      ],
+      logs: [
+        {
+          id: 'l-601', date: '06.12.2026 16:20', client: 'Slava Pijankov',
+          phone: '37255661122', address: 'Sillamäe, Kesk 18-4',
+          amount: '—', endDate: '06.01.2027',
+          comment: 'Продлено на 1 год, оплата подтверждена', operator: 'Артём'
+        },
+        {
+          id: 'l-602', date: '05.12.2026 15:10', client: 'Игорь Соколов',
+          phone: '37258110099', address: 'Narva, Puškini 29-12',
+          amount: '25,00 €', endDate: '14.12.2026',
+          comment: 'Направлен счёт nr:JHL8012, ждём оплату', operator: 'Илья'
+        },
+        {
+          id: 'l-603', date: '04.12.2026 12:05', client: 'Андрей Волков',
+          phone: '37256998877', address: 'Kohtla-Järve, Kalevi 33-7',
+          amount: '35,00 €', endDate: '10.12.2026',
+          comment: 'Договорились на оплату по счёту nr:DLH19890', operator: 'Артём'
+        },
+        {
+          id: 'l-604', date: '04.12.2026 19:08', client: 'Май Лиив',
+          phone: '3725226160', address: 'Kohtla-Järve, Katse 11-22',
+          amount: '35,00 €', endDate: '07.01.2027',
+          comment: 'Оплатит в январе', operator: 'Илья'
+        },
+        {
+          id: 'l-605', date: '02.12.2026 12:14', client: 'Корби Лидия',
+          phone: '37256839917', address: 'Narva, Kreenholmi 23-1',
+          amount: '35,00 €', endDate: '03.01.2027',
+          comment: 'После 07', operator: 'Илья'
+        }
+      ]
+    };
+
+    function sanitizeOperator(val) {
+      const s = String(val === null || val === undefined ? '' : val).trim().toLowerCase();
+      if (s === 'и' || s === 'илья' || s.indexOf('иль') === 0) return 'Илья';
+      return 'Артём';
+    }
+
+    function cloneInitialStore() {
+      try {
+        if (typeof structuredClone === 'function') return structuredClone(INITIAL_STORE);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_STORE));
+    }
+
+    function cleanStoreOperators() {
+      if (!store) return;
+      if (!store.pageComments || typeof store.pageComments !== 'object') {
+        store.pageComments = { bank: '', settings: '' };
+      }
+      (store.subscribers || []).forEach(r => {
+        r.addedBy = sanitizeOperator(r.addedBy);
+        if (r.comment === undefined) r.comment = '';
+        syncSubscriberStatusByAmountO(r);
+      });
+      (store.internet || []).forEach(r => {
+        if (r.comment === undefined) r.comment = '';
+      });
+      (store.invoices || []).forEach(r => {
+        if (r.comment === undefined) r.comment = r.explanation || '';
+      });
+      (store.equipment || []).forEach(r => {
+        if (r.comment === undefined) r.comment = r.note || '';
+      });
+      (store.clientsByYear || []).forEach(c => {
+        if (c.comment === undefined) c.comment = '';
+      });
+      (store.logs || []).forEach(r => { r.operator = sanitizeOperator(r.operator); });
+      (store.debts || []).forEach(d => {
+        if (d.type !== 'Должен Илье' && d.type !== 'Должен Артёму' && d.type !== 'На двоих') {
+          d.type = 'На двоих';
+        }
+      });
+    }
+
+    function persistStore() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        updateBackupInfo();
+      } catch (e) {
+        notify('Ошибка сохранения в браузере', 'err');
+      }
+    }
+
+    function persistSession(loggedIn) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          loggedIn: Boolean(loggedIn),
+          operator: sanitizeOperator(activeOperator),
+          gasWebAppUrl: gasWebAppUrl || ''
+        }));
+      } catch (e) {}
+    }
+
+    // ==================== ЗАГРУЗКА И ИНИЦИАЛИЗАЦИЯ ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const preEl = document.getElementById('gas-script-pre');
+        if (preEl) preEl.textContent = GAS_SCRIPT_CODE;
+        startClock();
+
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          store = raw ? JSON.parse(raw) : cloneInitialStore();
+        } catch (e) {
+          store = cloneInitialStore();
+        }
+        cleanStoreOperators();
+        persistStore();
+
+        let sess = {};
+        try {
+          sess = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        } catch (e) {}
+
+        activeOperator = sanitizeOperator(sess.operator || 'Артём');
+        gasWebAppUrl = sess.gasWebAppUrl || '';
+
+        const loginOpEl = document.getElementById('login-operator');
+        const loginGasEl = document.getElementById('login-gas-url');
+        const setGasEl = document.getElementById('settings-gas-url');
+        if (loginOpEl) loginOpEl.value = activeOperator;
+        if (loginGasEl) loginGasEl.value = gasWebAppUrl;
+        if (setGasEl) setGasEl.value = gasWebAppUrl;
+
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) {
+          loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            try {
+              const opInput = document.getElementById('login-operator');
+              const pinInput = document.getElementById('login-pin');
+              const gasInput = document.getElementById('login-gas-url');
+
+              activeOperator = sanitizeOperator(opInput ? opInput.value : 'Артём');
+              const pin = pinInput ? String(pinInput.value || '').trim() : '2026';
+              gasWebAppUrl = gasInput ? String(gasInput.value || '').trim() : '';
+
+              if (!pin) {
+                notify('Введите пароль', 'err');
+                return;
+              }
+              persistSession(true);
+              enterApp();
+              if (gasWebAppUrl) refreshFromSheet();
+            } catch (err) {
+              notify('Ошибка при входе в панель', 'err');
+            }
+          });
+        }
+
+        if (sess && sess.loggedIn) {
+          enterApp();
+        }
+      } catch (err) {
+        notify('Ошибка инициализации страницы', 'err');
+      }
+    });
+
+    function enterApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('crm-app').classList.remove('hidden');
+      syncOperatorButtons();
+      syncHeaderStatus();
+      updateBackupInfo();
+      renderMonthPills();
+      switchSection(activeSection);
+    }
+
+    function logoutSession() {
+      persistSession(false);
+      document.getElementById('crm-app').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function startClock() {
+      const tick = () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const el = document.getElementById('live-clock');
+        if (el) el.textContent = `${hh}:${mm}`;
+      };
+      tick();
+      setInterval(tick, 30000);
+    }
+
+    function switchActiveOperator(op) {
+      activeOperator = sanitizeOperator(op);
+      syncOperatorButtons();
+      persistSession(true);
+      notify(`Активный оператор: ${activeOperator}`, 'ok');
+    }
+
+    function syncOperatorButtons() {
+      document.getElementById('op-btn-artem').classList.toggle('active', activeOperator === 'Артём');
+      document.getElementById('op-btn-ilya').classList.toggle('active', activeOperator === 'Илья');
+    }
+
+    function syncHeaderStatus(customText, isOnline) {
+      const dot = document.getElementById('header-sync-dot');
+      const txt = document.getElementById('header-sync-text');
+      const online = typeof isOnline === 'boolean' ? isOnline : Boolean(gasWebAppUrl);
+      dot.classList.toggle('offline', !online);
+      txt.textContent = customText || (online ? 'Google Таблица подключена' : 'Обновить с таблицы');
+    }
+
+    // ==================== НАВИГАЦИЯ ПО ВКЛАДКАМ И МЕСЯЦАМ ====================
+    function switchSection(secName) {
+      activeSection = secName;
+      document.querySelectorAll('.nav-tabs-bar .nav-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === secName);
+      });
+
+      const sections = ['subscribers', 'internet', 'invoices', 'equipment', 'bank_debts', 'log', 'settings'];
+      sections.forEach(s => {
+        const el = document.getElementById(`sec-${s}`);
+        if (el) el.classList.toggle('hidden', s !== secName);
+      });
+
+      renderAllSectionCounts();
+      if (secName === 'subscribers') renderSubscribersSection();
+      if (secName === 'internet') renderInternetSection();
+      if (secName === 'invoices') renderInvoicesSection();
+      if (secName === 'equipment') renderEquipmentSection();
+      if (secName === 'bank_debts') renderBankDebtsSection();
+      if (secName === 'log') renderLogSection();
+      if (secName === 'settings') updateBackupInfo();
+    }
+
+    function renderMonthPills() {
+      const bar = document.getElementById('month-pills-bar');
+      bar.innerHTML = MONTH_PILLS.map(m => {
+        const cls = m === activeMonthPill ? 'month-pill active' : 'month-pill';
+        return `<button type="button" class="${cls}" onclick="selectMonthPill('${escapeAttr(m)}')">${escapeHtml(m)}</button>`;
+      }).join('');
+    }
+
+    function selectMonthPill(monthLabel) {
+      activeMonthPill = monthLabel;
+      currentPages.subscribers = 1;
+      renderMonthPills();
+      renderSubscribersSection();
+    }
+
+    function onGlobalSearchChange() {
+      const val = document.getElementById('global-search').value;
+      document.getElementById('sub-local-search').value = val;
+      currentPages.subscribers = 1;
+      currentPages.internet = 1;
+      currentPages.invoices = 1;
+      currentPages.equipment = 1;
+      currentPages.log = 1;
+      if (activeSection === 'subscribers') renderSubscribersSection();
+      else if (activeSection === 'internet') renderInternetSection();
+      else if (activeSection === 'invoices') renderInvoicesSection();
+      else if (activeSection === 'equipment') renderEquipmentSection();
+      else if (activeSection === 'log') renderLogSection();
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('global-search').value = '';
+      document.getElementById('sub-local-search').value = '';
+      currentPages.subscribers = 1;
+      renderSubscribersSection();
+    }
+
+    function toggleKpiFilter(key) {
+      activeKpiFilter = activeKpiFilter === key ? null : key;
+      currentPages.subscribers = 1;
+      document.querySelectorAll('#sec-subscribers .kpi-card').forEach(card => {
+        card.classList.toggle('active-filter', card.dataset.kpi === activeKpiFilter);
+      });
+      renderSubscribersSection();
+    }
+
+    function toggleWorkCategory(catKey) {
+      activeWorkCategory = activeWorkCategory === catKey ? null : catKey;
+      currentPages.subscribers = 1;
+      document.querySelectorAll('#work-categories-bar .cat-work-card').forEach(card => {
+        card.classList.toggle('active-cat', card.dataset.cat === activeWorkCategory);
+      });
+      renderSubscribersSection();
+    }
+
+    function savePageComment(pageKey, val) {
+      if (!store.pageComments) store.pageComments = {};
+      store.pageComments[pageKey] = String(val || '');
+      persistStore();
+      notify('Комментарий сохранён', 'ok');
+    }
+
+    function renderAllSectionCounts() {
+      document.getElementById('badge-subscribers').textContent = (store.subscribers || []).length;
+      document.getElementById('badge-internet').textContent = (store.internet || []).length;
+      document.getElementById('badge-invoices').textContent = (store.invoices || []).length;
+      document.getElementById('badge-equipment').textContent = (store.equipment || []).length;
+      document.getElementById('badge-log').textContent = (store.logs || []).length;
+    }
+
+    // ==================== РАЗДЕЛ 1: ТВ — АБОНЕНТЫ ====================
+    function getFilteredSubscribers() {
+      const q = (document.getElementById('sub-local-search').value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('sub-status-filter').value;
+      const opFilter = document.getElementById('sub-op-filter').value;
+
+      return (store.subscribers || []).filter(row => {
+        syncSubscriberStatusByAmountO(row);
+
+        if (activeMonthPill !== 'Все листы (2025)') {
+          if (row.sheet !== activeMonthPill) {
+            return false;
+          }
+        }
+
+        if (stFilter !== 'ALL' && String(row.status) !== stFilter) return false;
+        if (opFilter !== 'ALL' && sanitizeOperator(row.addedBy) !== opFilter) return false;
+
+        if (activeKpiFilter === 'paid' && String(row.status) !== 'Оплачено') return false;
+        if (activeKpiFilter === 'unpaid_wait' && String(row.status) === 'Оплачено') return false;
+        if (activeKpiFilter === 'renew10' && !isWithinDays(row.renewDate, 10)) return false;
+
+        if (activeWorkCategory === 'paid' && String(row.status) !== 'Оплачено') return false;
+        if (activeWorkCategory === 'waiting' && String(row.status) !== 'В ожидание') return false;
+        if (activeWorkCategory === 'unpaid') {
+          const isOverdue = !isWithinDays(row.renewDate, 3650) && String(row.status) !== 'Оплачено';
+          const isUnpaidWord = String(row.note || '').toLowerCase().indexOf('не оплач') !== -1;
+          if (!isOverdue && !isUnpaidWord && String(row.status) !== 'Не оплачено') return false;
+        }
+        if (activeWorkCategory === 'renew') {
+          const hasRenew = String(row.note || '').toLowerCase().indexOf('продлен') !== -1 || isWithinDays(row.renewDate, 14);
+          if (!hasRenew) return false;
+        }
+        if (activeWorkCategory === 'internet_eq') {
+          const dev = [row.deviceName, row.ottplayer, row.note, row.comment].join(' ').toLowerCase();
+          if (dev.indexOf('роутер') === -1 && dev.indexOf('пристав') === -1 && dev.indexOf('tv') === -1 && dev.indexOf('box') === -1) {
+            return false;
+          }
+        }
+
+        if (q) {
+          const hay = [
+            row.name, row.address, row.arve, row.phone, row.email,
+            row.deviceName, row.ottKey, row.ottplayer, row.note, row.comment, row.nick, row.addedBy
+          ].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function updateWorkCategoryCounters() {
+      const baseRows = (store.subscribers || []).filter(row => {
+        syncSubscriberStatusByAmountO(row);
+        return activeMonthPill === 'Все листы (2025)' || row.sheet === activeMonthPill;
+      });
+
+      const paidCnt = baseRows.filter(r => r.status === 'Оплачено').length;
+      const waitCnt = baseRows.filter(r => r.status === 'В ожидание').length;
+      const unpaidCnt = baseRows.filter(r => r.status === 'Не оплачено' || String(r.note || '').toLowerCase().indexOf('не оплач') !== -1).length;
+      const renewCnt = baseRows.filter(r => String(r.note || '').toLowerCase().indexOf('продлен') !== -1 || isWithinDays(r.renewDate, 14)).length;
+      const netEqCnt = (store.internet || []).length + (store.equipment || []).length;
+
+      document.getElementById('cat-cnt-paid').textContent = paidCnt;
+      document.getElementById('cat-cnt-waiting').textContent = waitCnt;
+      document.getElementById('cat-cnt-unpaid').textContent = unpaidCnt;
+      document.getElementById('cat-cnt-renew').textContent = renewCnt;
+      document.getElementById('cat-cnt-internet-eq').textContent = netEqCnt;
+    }
+
+    function renderSubscribersSection() {
+      renderAllSectionCounts();
+      updateWorkCategoryCounters();
+      const rows = getFilteredSubscribers();
+
+      const paidCount = rows.filter(r => r.status === 'Оплачено').length;
+      const renew10Count = rows.filter(r => isWithinDays(r.renewDate, 10)).length;
+      const unpaidWaitCount = rows.filter(r => r.status !== 'Оплачено').length;
+      const totalEuro = rows.reduce((sum, r) => sum + parseEuroAmount(r.amount), 0);
+
+      document.getElementById('kpi-total').textContent = rows.length;
+      document.getElementById('kpi-paid').textContent = paidCount;
+      document.getElementById('kpi-renew10').textContent = renew10Count;
+      document.getElementById('kpi-unpaid-wait').textContent = unpaidWaitCount;
+      document.getElementById('kpi-sum').textContent = formatEuro(totalEuro);
+
+      const mobileWrap = document.getElementById('sub-mobile-cards');
+      const tbody = document.getElementById('sub-tbody');
+
+      if (!rows.length) {
+        mobileWrap.innerHTML = `<div class="m-card" style="text-align:center; color:#64748b;">По выбранным условиям записей нет.</div>`;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" style="text-align:center; padding:26px; color:#64748b;">
+              По выбранным условиям записей нет. Нажмите <strong>+ Добавить ТВ абонента</strong> или смените месяц.
+            </td>
+          </tr>
+        `;
+        renderPaginationBar('sub-pagination', 'subscribers', paginateItems([], 'subscribers'));
+        return;
       }
 
-      const targetYear = baseDate.getFullYear() + 1;
-      const targetMonth = baseDate.getMonth();
-      const targetDay = baseDate.getDate();
+      const paged = paginateItems(rows, 'subscribers');
+      const pageRows = paged.slice;
 
-      // Корректная обработка 29 февраля
-      const nextDate = new Date(targetYear, targetMonth, targetDay);
-      if (nextDate.getMonth() !== targetMonth) {
-        nextDate.setDate(0);
+      mobileWrap.innerHTML = pageRows.map(r => {
+        const phoneDigits = String(r.phone || '').replace(/\D+/g, '');
+        const isWaiting = r.status === 'В ожидание';
+        const stBadge = isWaiting
+          ? `<span class="status-pill-btn st-waiting"><span class="yellow-dot"></span><span>В ожидание</span></span>`
+          : `<span class="status-pill-btn st-paid"><span>Оплачено</span></span>`;
+
+        return `
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div class="cell-main">${escapeHtml(r.name || '')}</div>
+                <div class="cell-sub">${escapeHtml(r.address || '')} • <span class="mono">${escapeHtml(r.arve || '')}</span></div>
+              </div>
+              ${stBadge}
+            </div>
+            <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="cell-sub" style="margin:0;">Сумма (O):</label>
+              <input type="text" class="inline-comment-input mono" style="width:105px;" value="${escapeAttr(r.amount || '')}" onchange="updateSubscriberAmountO('${escapeAttr(r.id)}', this.value)" />
+              <span class="cell-sub">Продл: <strong class="mono">${escapeHtml(r.renewDate || '—')}</strong></span>
+              <span class="cell-sub">Кто: <strong>${escapeHtml(sanitizeOperator(r.addedBy))}</strong></span>
+            </div>
+            <div style="margin-top:7px;">
+              <input type="text" class="inline-comment-input" placeholder="Примечание для подписки (L)..." value="${escapeAttr(r.note || '')}" onchange="updateSubscriberNoteL('${escapeAttr(r.id)}', this.value)" />
+            </div>
+            <div style="margin-top:7px;">
+              <input type="text" class="inline-comment-input" placeholder="Комментарий к записи..." value="${escapeAttr(r.comment || '')}" onchange="updateSubscriberComment('${escapeAttr(r.id)}', this.value)" />
+            </div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+              ${phoneDigits ? `<a class="btn btn-sm" href="tel:+${phoneDigits}">Позвонить</a>` : ''}
+              <button type="button" class="btn btn-sm btn-success" onclick="extendOneYear('${escapeAttr(r.id)}')">+1г продлить</button>
+              <button type="button" class="btn btn-sm" onclick="openSubModal('${escapeAttr(r.id)}')">Изм.</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = pageRows.map((r, idx) => {
+        const displayNum = paged.startIdx + idx + 1;
+        const op = sanitizeOperator(r.addedBy);
+        const isWaiting = r.status === 'В ожидание';
+        const stClass = isWaiting ? 'st-waiting' : 'st-paid';
+        const stContent = isWaiting
+          ? `<span class="yellow-dot"></span><span>В ожидание</span>`
+          : `<span>Оплачено</span>`;
+        const phoneDigits = String(r.phone || '').replace(/\D+/g, '');
+
+        return `
+          <tr>
+            <td class="mono" style="text-align:center; color:#64748b;">${displayNum}</td>
+            <td>
+              <div class="cell-main">${escapeHtml(r.name || '')}</div>
+              <div class="cell-sub">${escapeHtml(r.address || '')}</div>
+              <div class="cell-sub mono" style="font-size:10px;">Лист: ${escapeHtml(r.sheet || '')}</div>
+            </td>
+            <td class="mono" style="font-weight:700;">${escapeHtml(r.arve || '—')}</td>
+            <td>
+              <div class="mono" style="font-weight:600;">${escapeHtml(r.phone || '')}</div>
+              <div class="cell-sub">${escapeHtml(r.email || '')}</div>
+              ${phoneDigits ? `<div style="margin-top:3px;"><a class="mini-op-btn" href="tel:+${phoneDigits}">Позвонить</a></div>` : ''}
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(r.deviceName || '')}</div>
+              <div class="cell-sub">Кол-во: ${escapeHtml(r.devicesCount || '1')}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(r.ottplayer || '')}</div>
+              <div class="cell-code mono">${escapeHtml(r.ottKey || '')}</div>
+              ${r.ottKey ? `<button type="button" class="mini-op-btn" onclick="copyValue('${escapeAttr(r.ottKey)}', 'OTT ключ скопирован')">Копировать ключ</button>` : ''}
+            </td>
+            <td>
+              <div class="cell-sub">Подкл: <span class="mono">${escapeHtml(r.connDate || '—')}</span></div>
+              <div style="font-weight:700; margin-top:2px;">Продл: <span class="mono">${escapeHtml(r.renewDate || '—')}</span></div>
+            </td>
+            <td>
+              <input
+                type="text"
+                class="inline-comment-input mono"
+                style="font-weight:700; margin-bottom:4px;"
+                value="${escapeAttr(r.amount || '')}"
+                placeholder="Пусто = Оплачено"
+                onchange="updateSubscriberAmountO('${escapeAttr(r.id)}', this.value)"
+              />
+              <input
+                type="text"
+                class="inline-comment-input"
+                value="${escapeAttr(r.comment || '')}"
+                placeholder="Комментарий..."
+                onchange="updateSubscriberComment('${escapeAttr(r.id)}', this.value)"
+              />
+            </td>
+            <td>
+              <span class="status-pill-btn ${stClass}" style="cursor:default;">${stContent}</span>
+              <div style="margin-top:4px;">
+                <input
+                  type="text"
+                  class="inline-comment-input"
+                  value="${escapeAttr(r.note || '')}"
+                  placeholder="Примечание для подписки (L)..."
+                  onchange="updateSubscriberNoteL('${escapeAttr(r.id)}', this.value)"
+                />
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(op)}</div>
+              <button type="button" class="mini-op-btn" onclick="toggleSubscriberOperator('${escapeAttr(r.id)}')">Сменить оператора</button>
+              <div class="cell-sub">Отпр (T): ${escapeHtml(r.alreadySent || '—')}</div>
+            </td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-sm btn-success" onclick="extendOneYear('${escapeAttr(r.id)}')">+1г продлить</button>
+              <button type="button" class="btn btn-sm" onclick="openSubModal('${escapeAttr(r.id)}')">Изм.</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteSubscriber('${escapeAttr(r.id)}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPaginationBar('sub-pagination', 'subscribers', paged);
+    }
+
+    function updateSubscriberAmountO(id, rawVal) {
+      const r = (store.subscribers || []).find(x => x.id === id);
+      if (!r) return;
+      const trimmed = String(rawVal || '').trim();
+      r.amount = hasAmountInColumnO(trimmed) ? ensureEuroSuffix(trimmed) : '';
+      syncSubscriberStatusByAmountO(r);
+      persistStore();
+      renderSubscribersSection();
+      notify(`${r.name}: статус «${r.status}» (Сумма O: ${r.amount || 'нет'})`, 'ok');
+    }
+
+    function updateSubscriberNoteL(id, val) {
+      const r = (store.subscribers || []).find(x => x.id === id);
+      if (!r) return;
+      r.note = String(val || '');
+      persistStore();
+      notify('Примечание для подписки (L) сохранено', 'ok');
+    }
+
+    function updateSubscriberComment(id, val) {
+      const r = (store.subscribers || []).find(x => x.id === id);
+      if (!r) return;
+      r.comment = String(val || '');
+      persistStore();
+      notify('Комментарий сохранён', 'ok');
+    }
+
+    function toggleSubscriberOperator(id) {
+      const r = (store.subscribers || []).find(x => x.id === id);
+      if (!r) return;
+      r.addedBy = sanitizeOperator(r.addedBy) === 'Артём' ? 'Илья' : 'Артём';
+      persistStore();
+      renderSubscribersSection();
+      notify(`Оператор записи: ${r.addedBy}`, 'ok');
+    }
+
+    function extendOneYear(id) {
+      const r = (store.subscribers || []).find(x => x.id === id);
+      if (!r) return;
+      const nextDate = addOneYearStr(r.renewDate || r.connDate || '06.12.2026');
+      r.renewDate = nextDate;
+      r.amount = '';
+      syncSubscriberStatusByAmountO(r);
+      r.addedBy = activeOperator;
+
+      store.logs.unshift({
+        id: `l-${Date.now()}`,
+        date: formatNowDateTime(),
+        client: r.name || '',
+        phone: r.phone || '',
+        address: r.address || '',
+        amount: '—',
+        endDate: nextDate,
+        comment: `Продлено на 1 год. ${r.comment || r.note || ''}`.trim(),
+        operator: activeOperator
+      });
+
+      persistStore();
+      renderSubscribersSection();
+      notify(`${r.name}: продлено до ${nextDate}, статус «Оплачено» (${activeOperator})`, 'ok');
+    }
+
+    function deleteSubscriber(id) {
+      store.subscribers = (store.subscribers || []).filter(x => x.id !== id);
+      persistStore();
+      renderSubscribersSection();
+      notify('Абонент удалён', 'ok');
+    }
+
+    function openSubModal(id) {
+      const existing = id ? (store.subscribers || []).find(x => x.id === id) : null;
+      const defaultSheet = activeMonthPill === 'Все листы (2025)' ? 'Декабрь 26' : activeMonthPill;
+      modalCtx = { entity: 'subscribers', id: existing ? existing.id : null };
+
+      document.getElementById('edit-modal-title').textContent = existing
+        ? 'Редактировать ТВ абонента'
+        : 'Добавить ТВ абонента';
+
+      const fields = [
+        { key: 'sheet', label: 'Лист / Месяц', val: existing ? existing.sheet : defaultSheet },
+        { key: 'name', label: 'Имя Фамилия (A)', val: existing ? existing.name : '' },
+        { key: 'address', label: 'Адрес (B)', val: existing ? existing.address : '' },
+        { key: 'arve', label: 'Arve nr (C)', val: existing ? existing.arve : '' },
+        { key: 'phone', label: 'Телефон (D)', val: existing ? existing.phone : '' },
+        { key: 'email', label: 'E-mail (E)', val: existing ? existing.email : '' },
+        { key: 'connDate', label: 'Число подкл (F)', val: existing ? existing.connDate : '' },
+        { key: 'devicesCount', label: 'Кол-во устройств (G)', val: existing ? existing.devicesCount : '1' },
+        { key: 'deviceName', label: 'Устройство (H)', val: existing ? existing.deviceName : '' },
+        { key: 'ottKey', label: 'OTT-play key (I)', val: existing ? existing.ottKey : '' },
+        { key: 'ottplayer', label: 'Плеер (J)', val: existing ? existing.ottplayer : 'Yosso TV' },
+        { key: 'renewDate', label: 'Число продл (K)', val: existing ? existing.renewDate : '' },
+        { key: 'note', label: 'Примечание (L)', val: existing ? existing.note : 'Продление 25' },
+        { key: 'amount', label: 'Сумма (O: есть сумма = В ожидание, пусто = Оплачено)', val: existing ? existing.amount : '' },
+        { key: 'comment', label: 'Комментарий', val: existing ? existing.comment : '' },
+        { key: 'nick', label: 'Ник (P)', val: existing ? existing.nick : '' },
+        { key: 'addedBy', label: 'Кто (R: Артём / Илья)', val: existing ? sanitizeOperator(existing.addedBy) : activeOperator },
+        { key: 'alreadySent', label: 'Уже отправлял (T)', val: existing ? existing.alreadySent : 'Нет' }
+      ];
+
+      renderModalFields(fields);
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    // ==================== РАЗДЕЛ 2: ИНТЕРНЕТ ====================
+    function renderInternetSection() {
+      renderAllSectionCounts();
+      const q = (document.getElementById('net-search').value || '').trim().toLowerCase();
+      const prov = document.getElementById('net-provider-filter').value;
+
+      const list = (store.internet || []).filter(r => {
+        if (prov !== 'ALL' && r.netProvider !== prov) return false;
+        if (q && Object.values(r).join(' ').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('net-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:24px; color:#64748b;">Записей по интернету не найдено.</td></tr>`;
+        renderPaginationBar('net-pagination', 'internet', paginateItems([], 'internet'));
+        return;
       }
 
-      const formatted =
-        String(nextDate.getDate()).
+      const paged = paginateItems(list, 'internet');
+      tbody.innerHTML = paged.slice.map(r => `
+        <tr>
+          <td class="mono">${escapeHtml(r.connDate || '')}</td>
+          <td>
+            <div class="cell-main">${escapeHtml(r.name || '')}</div>
+            <div class="cell-sub">Ник: ${escapeHtml(r.nick || '—')}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(r.address || '')}</div>
+            <div class="cell-sub mono">${escapeHtml(r.phone || '')}</div>
+          </td>
+          <td class="mono" style="font-weight:700;">${escapeHtml(r.routerSn || '—')}</td>
+          <td class="mono">${escapeHtml(r.cardNumber || '—')}</td>
+          <td>
+            <div style="font-weight:700;">${escapeHtml(r.netProvider || '—')}</div>
+            <div class="cell-sub">ТВ: ${escapeHtml(r.tvProvider || '—')}</div>
+          </td>
+          <td>
+            <div class="cell-sub">Оплата: <span class="mono">${escapeHtml(r.payDate || '—')}</span></div>
+            <div style="font-weight:600;">По: <span class="mono">${escapeHtml(r.untilDate || '—')}</span></div>
+          </td>
+          <td>
+            <div class="mono">${escapeHtml(r.renewDate || '—')}</div>
+            <div class="cell-sub">${escapeHtml(r.month || '')}</div>
+          </td>
+          <td>
+            <div class="cell-main mono" style="margin-bottom:4px;">${escapeHtml(r.amount || '0,00 €')}</div>
+            <input type="text" class="inline-comment-input" style="margin-bottom:4px;" value="${escapeAttr(r.note || '')}" placeholder="Примечание для подписки (L)..." onchange="updateEntityNoteL('internet', '${escapeAttr(r.id)}', this.value)" />
+            <input type="text" class="inline-comment-input" value="${escapeAttr(r.comment || '')}" placeholder="Комментарий..." onchange="updateEntityComment('internet', '${escapeAttr(r.id)}', this.value)" />
+          </td>
+          <td><span class="status-pill-btn ${getStatusClass(r.confirmed)}">${escapeHtml(r.confirmed || '')}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm" onclick="openInternetModal('${escapeAttr(r.id)}')">Изм.</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteInternetRow('${escapeAttr(r.id)}')">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      renderPaginationBar('net-pagination', 'internet', paged);
+    }
+
+    function openInternetModal(id) {
+      const r = id ? (store.internet || []).find(x => x.id === id) : null;
+      modalCtx = { entity: 'internet', id: r ? r.id : null };
+      document.getElementById('edit-modal-title').textContent = r ? 'Редактировать Интернет-клиента' : 'Новый Интернет-клиент';
+      renderModalFields([
+        { key: 'connDate', label: 'Число подкл (A)', val: r ? r.connDate : '' },
+        { key: 'name', label: 'Имя Фамилия (B)', val: r ? r.name : '' },
+        { key: 'address', label: 'Адрес (C)', val: r ? r.address : '' },
+        { key: 'phone', label: 'Телефон (D)', val: r ? r.phone : '' },
+        { key: 'routerSn', label: 'S/N роутера (F)', val: r ? r.routerSn : '' },
+        { key: 'cardNumber', label: 'Номер SIM / карты (G)', val: r ? r.cardNumber : '' },
+        { key: 'netProvider', label: 'Провайдер интернета (H)', val: r ? r.netProvider : 'Telia' },
+        { key: 'tvProvider', label: 'Провайдер ТВ (I)', val: r ? r.tvProvider : 'IDA-TV' },
+        { key: 'payDate', label: 'Число оплаты (J)', val: r ? r.payDate : '' },
+        { key: 'untilDate', label: 'Число по какое (K)', val: r ? r.untilDate : '' },
+        { key: 'note', label: 'Примечание (L)', val: r ? r.note : '' },
+        { key: 'comment', label: 'Комментарий', val: r ? r.comment : '' },
+        { key: 'confirmed', label: 'Статус (M)', val: r ? r.confirmed : 'Оплачено' },
+        { key: 'amount', label: 'Сумма (N)', val: r ? r.amount : '25,00 €' },
+        { key: 'nick', label: 'Ник (O)', val: r ? r.nick : '' },
+        { key: 'renewDate', label: 'Число продления (P)', val: r ? r.renewDate : '' },
+        { key: 'month', label: 'Месяц (R)', val: r ? r.month : 'Декабрь 26' }
+      ]);
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function deleteInternetRow(id) {
+      store.internet = (store.internet || []).filter(x => x.id !== id);
+      persistStore();
+      renderInternetSection();
+      notify('Запись интернета удалена', 'ok');
+    }
+
+    // ==================== РАЗДЕЛ 3: ОТПРАВЛЕННЫЕ СЧЕТА ====================
+    function renderInvoicesSection() {
+      renderAllSectionCounts();
+      const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
+      const st = document.getElementById('inv-status-filter').value;
+
+      const all = store.invoices || [];
+      const paidList = all.filter(x => String(x.status).toLowerCase() === 'оплачено');
+      const unpaidList = all.filter(x => String(x.status).toLowerCase() !== 'оплачено');
+      const paidSum = paidList.reduce((acc, x) => acc + parseEuroAmount(x.amount), 0);
+
+      document.getElementById('inv-kpi-paid-cnt').textContent = paidList.length;
+      document.getElementById('inv-kpi-paid-sum').textContent = formatEuro(paidSum);
+      document.getElementById('inv-kpi-unpaid-cnt').textContent = unpaidList.length;
+
+      const filtered = all.filter(r => {
+        if (st !== 'ALL' && r.status !== st) return false;
+        if (q && Object.values(r).join(' ').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('inv-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:24px; color:#64748b;">Счетов не найдено.</td></tr>`;
+        renderPaginationBar('inv-pagination', 'invoices', paginateItems([], 'invoices'));
+        return;
+      }
+
+      const paged = paginateItems(filtered, 'invoices');
+      tbody.innerHTML = paged.slice.map(r => `
+        <tr>
+          <td class="mono">${escapeHtml(r.datetime || '')}</td>
+          <td class="cell-main">${escapeHtml(r.name || '')}</td>
+          <td>${escapeHtml(r.email || '')}</td>
+          <td class="mono" style="font-weight:700;">${escapeHtml(r.arveNr || '')}</td>
+          <td class="mono" style="font-weight:700;">${escapeHtml(r.amount || '')}</td>
+          <td>
+            <input type="text" class="inline-comment-input" value="${escapeAttr(r.comment || r.explanation || '')}" placeholder="Комментарий к счёту..." onchange="updateEntityComment('invoices', '${escapeAttr(r.id)}', this.value)" />
+          </td>
+          <td>
+            <button type="button" class="status-pill-btn ${getStatusClass(r.status)}" onclick="toggleInvoicePaid('${escapeAttr(r.id)}')">
+              ${escapeHtml(r.status || 'Не оплачено')}
+            </button>
+          </td>
+          <td>${escapeHtml(r.repeated || 'Нет')}</td>
+          <td class="mono">${escapeHtml(r.qty || '1')}</td>
+          <td class="mono">${escapeHtml(r.paidDate || '—')}</td>
+          <td class="mono">${escapeHtml(r.year || '2026')}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm" onclick="openInvoiceModal('${escapeAttr(r.id)}')">Изм.</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteInvoiceRow('${escapeAttr(r.id)}')">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      renderPaginationBar('inv-pagination', 'invoices', paged);
+    }
+
+    function toggleInvoicePaid(id) {
+      const r = (store.invoices || []).find(x => x.id === id);
+      if (!r) return;
+      const isPaid = String(r.status).toLowerCase() === 'оплачено';
+      r.status = isPaid ? 'Не оплачено' : 'Оплачено';
+      r.paidDate = isPaid ? '—' : formatTodayDate();
+      persistStore();
+      renderInvoicesSection();
+      notify(`Счёт ${r.arveNr}: ${r.status}`, 'ok');
+    }
+
+    function openInvoiceModal(id) {
+      const r = id ? (store.invoices || []).find(x => x.id === id) : null;
+      modalCtx = { entity: 'invoices', id: r ? r.id : null };
+      document.getElementById('edit-modal-title').textContent = r ? 'Редактировать счёт' : 'Новый счёт (Arve nr)';
+      renderModalFields([
+        { key: 'datetime', label: 'Дата и время', val: r ? r.datetime : formatNowDateTime() },
+        { key: 'name', label: 'Имя Фамилия', val: r ? r.name : '' },
+        { key: 'email', label: 'E-mail', val: r ? r.email : '' },
+        { key: 'arveNr', label: 'Arve nr', val: r ? r.arveNr : 'nr: DLH' },
+        { key: 'amount', label: 'Сумма (€)', val: r ? r.amount : '25,00 €' },
+        { key: 'explanation', label: 'Пояснение счёта', val: r ? r.explanation : 'Продление подписки' },
+        { key: 'comment', label: 'Комментарий', val: r ? r.comment : '' },
+        { key: 'status', label: 'Статус', val: r ? r.status : 'Не оплачено' },
+        { key: 'repeated', label: 'Повторно отправлено', val: r ? r.repeated : 'Нет' },
+        { key: 'qty', label: 'Кол', val: r ? r.qty : '1' },
+        { key: 'paidDate', label: 'Оплачено когда', val: r ? r.paidDate : '—' },
+        { key: 'year', label: 'Год', val: r ? r.year : '2026' }
+      ]);
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function deleteInvoiceRow(id) {
+      store.invoices = (store.invoices || []).filter(x => x.id !== id);
+      persistStore();
+      renderInvoicesSection();
+      notify('Счёт удалён', 'ok');
+    }
+
+    // ==================== РАЗДЕЛ 4: УЧЕТ ОБОРУДОВАНИЯ ====================
+    function renderEquipmentSection() {
+      renderAllSectionCounts();
+      const q = (document.getElementById('eq-search').value || '').trim().toLowerCase();
+      const all = store.equipment || [];
+
+      const activeList = all.filter(x => String(x.status) === 'Активна');
+      const soonList = all.filter(x => String(x.status).indexOf('≤ 30') !== -1);
+      const expiredList = all.filter(x => String(x.status) === 'Истекла');
+      const activeSum = activeList.reduce((acc, x) => acc + parseEuroAmount(x.price), 0);
+
+      document.getElementById('eq-kpi-active').textContent = activeList.length;
+      document.getElementById('eq-kpi-sum').textContent = formatEuro(activeSum);
+      document.getElementById('eq-kpi-soon').textContent = soonList.length;
+      document.getElementById('eq-kpi-expired').textContent = expiredList.length;
+
+      const filtered = all.filter(r => !q || Object.values(r).join(' ').toLowerCase().indexOf(q) !== -1);
+      const tbody = document.getElementById('eq-tbody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Оборудование не найдено.</td></tr>`;
+        renderPaginationBar('eq-pagination', 'equipment', paginateItems([], 'equipment'));
+        return;
+      }
+
+      const paged = paginateItems(filtered, 'equipment');
+      tbody.innerHTML = paged.slice.map(r => {
+        let stCls = 'st-paid';
+        if (String(r.status) === 'Истекла') stCls = 'st-unpaid';
+        else if (String(r.status).indexOf('≤ 30') !== -1) stCls = 'st-waiting';
+
+        return `
+          <tr>
+            <td class="cell-main">${escapeHtml(r.model || '')}</td>
+            <td class="mono" style="font-weight:700;">${escapeHtml(r.price || '')}</td>
+            <td class="mono">${escapeHtml(r.buyDate || '')}</td>
+            <td class="mono">${escapeHtml(r.warrantyUntil || '')}</td>
+            <td class="mono" style="font-weight:700;">${escapeHtml(r.sn || '')}</td>
+            <td>
+              <input type="text" class="inline-comment-input" value="${escapeAttr(r.comment || r.note || '')}" placeholder="Комментарий..." onchange="updateEntityComment('equipment', '${escapeAttr(r.id)}', this.value)" />
+            </td>
+            <td><span class="status-pill-btn ${stCls}" style="cursor:default;">${escapeHtml(r.status || 'Активна')}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-sm" onclick="openEquipmentModal('${escapeAttr(r.id)}')">Изм.</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteEquipmentRow('${escapeAttr(r.id)}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPaginationBar('eq-pagination', 'equipment', paged);
+    }
+
+    function openEquipmentModal(id) {
+      const r = id ? (store.equipment || []).find(x => x.id === id) : null;
+      modalCtx = { entity: 'equipment', id: r ? r.id : null };
+      document.getElementById('edit-modal-title').textContent = r ? 'Редактировать оборудование' : 'Добавить оборудование';
+      renderModalFields([
+        { key: 'model', label: 'Модель', val: r ? r.model : '' },
+        { key: 'price', label: 'Цена (€)', val: r ? r.price : '65,00 €' },
+        { key: 'buyDate', label: 'Дата покупки', val: r ? r.buyDate : formatTodayDate() },
+        { key: 'warrantyUntil', label: 'Гарантия до (1 год)', val: r ? r.warrantyUntil : addOneYearStr(formatTodayDate()) },
+        { key: 'sn', label: 'Серийный номер (S/N)', val: r ? r.sn : '' },
+        { key: 'note', label: 'Магазин / Примечание', val: r ? r.note : `Оператор: ${activeOperator}` },
+        { key: 'comment', label: 'Комментарий', val: r ? r.comment : '' },
+        { key: 'status', label: 'Статус гарантии', val: r ? r.status : 'Активна' }
+      ]);
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function deleteEquipmentRow(id) {
+      store.equipment = (store.equipment || []).filter(x => x.id !== id);
+      persistStore();
+      renderEquipmentSection();
+      notify('Оборудование удалено', 'ok');
+    }
+
+    // ==================== РАЗДЕЛ 5: БАНК / КОЛ КЛИЕНТОВ / ДОЛГИ ====================
+    function renderBankDebtsSection() {
+      const debts = store.debts || [];
+      const sumIlya = debts.filter(d => d.type === 'Должен Илье').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const sumArtem = debts.filter(d => d.type === 'Должен Артёму').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const sumShared = debts.filter(d => d.type === 'На двоих').reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      document.getElementById('debt-ilya-total').textContent = formatEuro(sumIlya);
+      document.getElementById('debt-artem-total').textContent = formatEuro(sumArtem);
+      document.getElementById('debt-shared-total').textContent = formatEuro(sumShared);
+
+      const bankCommentInp = document.getElementById('bank-comment-input');
+      if (bankCommentInp && store.pageComments) {
+        bankCommentInp.value = store.pageComments.bank || '';
+      }
+
+      const listEl = document.getElementById('debt-entries-list');
+      if (!debts.length) {
+        listEl.innerHTML = `<div class="cell-sub" style="padding:12px 0;">Записей взаиморасчёта пока нет.</div>`;
+      } else {
+        listEl.innerHTML = debts.map(d => `
+          <div class="debt-item">
+            <div style="flex:1; min-width:0;">
+              <div class="cell-main">${escapeHtml(d.type)} — <span class="mono">${formatEuro(d.amount)}</span></div>
+              <input type="text" class="inline-comment-input" style="margin-top:4px;" value="${escapeAttr(d.reason || '')}" placeholder="Комментарий..." onchange="updateDebtComment('${escapeAttr(d.id)}', this.value)" />
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeDebtEntry('${escapeAttr(d.id)}')">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const summaryBody = document.getElementById('clients-summary-tbody');
+      summaryBody.innerHTML = (store.clientsByYear || []).map((c, idx) => `
+        <tr>
+          <td class="mono" style="font-weight:700;">${escapeHtml(c.year)}</td>
+          <td class="mono">${escapeHtml(String(c.was))}</td>
+          <td class="mono" style="color:#16a34a; font-weight:700;">+${escapeHtml(String(c.joined))}</td>
+          <td class="mono" style="color:#dc2626; font-weight:700;">-${escapeHtml(String(c.left))}</td>
+          <td class="mono" style="font-weight:800;">${escapeHtml(String(c.total))}</td>
+          <td>
+            <input type="text" class="inline-comment-input" value="${escapeAttr(c.comment || '')}" placeholder="Комментарий..." onchange="updateYearComment(${idx}, this.value)" />
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateDebtComment(id, val) {
+      const d = (store.debts || []).find(x => x.id === id);
+      if (!d) return;
+      d.reason = String(val || '');
+      persistStore();
+      notify('Комментарий сохранён', 'ok');
+    }
+
+    function updateYearComment(idx, val) {
+      const c = (store.clientsByYear || [])[idx];
+      if (!c) return;
+      c.comment = String(val || '');
+      persistStore();
+      notify('Комментарий сохранён', 'ok');
+    }
+
+    function updateEntityNoteL(entityKey, id, val) {
+      const list = store[entityKey];
+      if (!Array.isArray(list)) return;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.note = String(val || '');
+      persistStore();
+      notify('Примечание для подписки (L) сохранено', 'ok');
+    }
+
+    function updateEntityComment(entityKey, id, val) {
+      const list = store[entityKey];
+      if (!Array.isArray(list)) return;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.comment = String(val || '');
+      persistStore();
+      notify('Комментарий сохранён', 'ok');
+    }
+
+    function updateLogComment(id, val) {
+      const item = (store.logs || []).find(x => x.id === id);
+      if (!item) return;
+      item.comment = String(val || '');
+      persistStore();
+      notify('Комментарий в логе сохранён', 'ok');
+    }
+
+    function addDebtEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById('debt-type').value;
+      const amount = parseFloat(document.getElementById('debt-amount').value);
+      const reason = document.getElementById('debt-reason').value.trim();
+      if (isNaN(amount) || amount <= 0 || !reason) return;
+
+      store.debts.unshift({
+        id: `d-${Date.now()}`,
+        type,
+        amount,
+        reason
+      });
+      document.getElementById('debt-amount').value = '';
+      document.getElementById('debt-reason').value = '';
+      persistStore();
+      renderBankDebtsSection();
+      notify('Операция добавлена в «Записи_Дол»', 'ok');
+    }
+
+    function removeDebtEntry(id) {
+      store.debts = (store.debts || []).filter(d => d.id !== id);
+      persistStore();
+      renderBankDebtsSection();
+    }
+
+    function clearDebtsList() {
+      store.debts = [];
+      persistStore();
+      renderBankDebtsSection();
+      notify('Взаиморасчёты обнулены', 'ok');
+    }
+
+    function checkBankArve() {
+      const raw = (document.getElementById('bank-arve-input').value || '').trim();
+      const clean = raw.replace(/^nr:\s*/i, '').trim().toLowerCase();
+      const out = document.getElementById('bank-check-result');
+      if (!clean) {
+        out.textContent = 'Введите номер счёта Arve nr.';
+        return;
+      }
+
+      const foundSub = (store.subscribers || []).find(s => String(s.arve || '').toLowerCase().indexOf(clean) !== -1);
+      const foundInv = (store.invoices || []).find(i => String(i.arveNr || '').toLowerCase().indexOf(clean) !== -1);
+
+      if (foundSub) {
+        out.innerHTML = `Найдено в абонентах: <strong>${escapeHtml(foundSub.name)}</strong> (${escapeHtml(foundSub.sheet)}) — статус: <strong>${escapeHtml(foundSub.status)}</strong>, сумма: <span class="mono">${escapeHtml(foundSub.amount)}</span>.`;
+      } else if (foundInv) {
+        out.innerHTML = `Найдено в счетах: <strong>${escapeHtml(foundInv.name)}</strong> — статус: <strong>${escapeHtml(foundInv.status)}</strong>, сумма: <span class="mono">${escapeHtml(foundInv.amount)}</span>.`;
+      } else {
+        out.innerHTML = `Счёт <span class="mono">${escapeHtml(raw)}</span> в локальных строках не найден. При подключённом Apps Script проверьте лист «Банк».`;
+      }
+    }
+
+    // ==================== РАЗДЕЛ 6: ЛОГ ====================
+    function renderLogSection() {
+      renderAllSectionCounts();
+      const q = (document.getElementById('global-search').value || '').trim().toLowerCase();
+      const logs = (store.logs || []).filter(l => !q || Object.values(l).join(' ').toLowerCase().indexOf(q) !== -1);
+      const tbody = document.getElementById('log-tbody');
+
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Записей в логе пока нет.</td></tr>`;
+        renderPaginationBar('log-pagination', 'log', paginateItems([], 'log'));
+        return;
+      }
+
+      const paged = paginateItems(logs, 'log');
+      tbody.innerHTML = paged.slice.map(l => `
+        <tr>
+          <td class="mono">${escapeHtml(l.date || '')}</td>
+          <td class="cell-main">${escapeHtml(l.client || '')}</td>
+          <td class="mono">${escapeHtml(l.phone || '')}</td>
+          <td>${escapeHtml(l.address || '')}</td>
+          <td class="mono">${escapeHtml(l.amount || '')}</td>
+          <td class="mono">${escapeHtml(l.endDate || '')}</td>
+          <td style="min-width:210px;">
+            <input
+              type="text"
+              class="inline-comment-input"
+              value="${escapeAttr(l.comment || '')}"
+              placeholder="Редактировать комментарий..."
+              onchange="updateLogComment('${escapeAttr(l.id)}', this.value)"
+            />
+          </td>
+          <td><strong>${escapeHtml(sanitizeOperator(l.operator))}</strong></td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="deleteLogEntry('${escapeAttr(l.id)}')">✕</button></td>
+        </tr>
+      `).join('');
+
+      renderPaginationBar('log-pagination', 'log', paged);
+    }
+
+    function addLogEntry(e) {
+      e.preventDefault();
+      const client = document.getElementById('log-name').value.trim();
+      const phone = document.getElementById('log-phone').value.trim();
+      const amount = document.getElementById('log-amount').value.trim();
+      const endDate = document.getElementById('log-end').value.trim();
+      const comment = document.getElementById('log-note').value.trim();
+      if (!client || !comment) return;
+
+      store.logs.unshift({
+        id: `l-${Date.now()}`,
+        date: formatNowDateTime(),
+        client,
+        phone,
+        address: '',
+        amount: amount || '—',
+        endDate: endDate || '—',
+        comment,
+        operator: activeOperator
+      });
+
+      document.getElementById('log-name').value = '';
+      document.getElementById('log-phone').value = '';
+      document.getElementById('log-amount').value = '';
+      document.getElementById('log-end').value = '';
+      document.getElementById('log-note').value = '';
+
+      persistStore();
+      renderLogSection();
+      notify('Запись добавлена в «Лог»', 'ok');
+    }
+
+    function deleteLogEntry(id) {
+      store.logs = (store.logs || []).filter(l => l.id !== id);
+      persistStore();
+      renderLogSection();
+    }
+
+    // ==================== РАЗДЕЛ 7: НАСТРОЙКИ / APPS SCRIPT / JSON ====================
+    function saveSettingsGasUrl() {
+      gasWebAppUrl = document.getElementById('settings-gas-url').value.trim();
+      document.getElementById('login-gas-url').value = gasWebAppUrl;
+      persistSession(true);
+      syncHeaderStatus();
+      notify('URL Google Apps Script сохранён', 'ok');
+    }
+
+    function copyScriptTemplate() {
+      copyValue(GAS_SCRIPT_CODE, 'Код Code.gs скопирован');
+    }
+
+    async function refreshFromSheet() {
+      renderAllSectionCounts();
+      if (!gasWebAppUrl) {
+        if (activeSection === 'subscribers') renderSubscribersSection();
+        notify('Данные обновлены локально. Укажите URL Apps Script для загрузки из Google Таблицы.', 'ok');
+        return;
+      }
+
+      try {
+        syncHeaderStatus('Синхронизация...', true);
+        const res = await fetch(gasWebAppUrl);
+        const json = await res.json();
+        if (json && json.ok) {
+          syncHeaderStatus('Синхронизировано', true);
+          notify('Соединение с Google Таблицей успешно', 'ok');
+        } else {
+          syncHeaderStatus('Ошибка таблицы', false);
+          notify('Apps Script вернул ошибку', 'err');
+        }
+      } catch (err) {
+        syncHeaderStatus('Нет связи', false);
+        notify('Не удалось связаться с Google Apps Script', 'err');
+      }
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ida-tv-crm-backup-${formatTodayDate().replace(/\./g, '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify('Резервная копия JSON скачана', 'ok');
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object') throw new Error('Некорректный JSON');
+          store = {
+            ...cloneInitialStore(),
+            ...parsed
+          };
+          cleanStoreOperators();
+          persistStore();
+          switchSection(activeSection);
+          notify('JSON импортирован', 'ok');
+        } catch (err) {
+          notify('Ошибка чтения JSON-файла', 'err');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetDemoData() {
+      store = cloneInitialStore();
+      cleanStoreOperators();
+      persistStore();
+      switchSection(activeSection);
+      notify('Данные сброшены к исходному набору', 'ok');
+    }
+
+    function updateBackupInfo() {
+      const el = document.getElementById('backup-info');
+      if (!el || !store) return;
+      const setInp = document.getElementById('settings-comment-input');
+      if (setInp && store.pageComments) {
+        setInp.value = store.pageComments.settings || '';
+      }
+      el.textContent = `Абонентов: ${(store.subscribers || []).length} | Интернет: ${(store.internet || []).length} | Счетов: ${(store.invoices || []).length} | Оборудования: ${(store.equipment || []).length} | Лог: ${(store.logs || []).length}`;
+    }
+
+    // ==================== МОДАЛЬНЫЕ ФОРМЫ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+    function renderModalFields(fields) {
+      const wrap = document.getElementById('edit-modal-fields');
+      wrap.innerHTML = fields.map(f => `
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">${escapeHtml(f.label)}</label>
+          <input type="text" data-field="${escapeAttr(f.key)}" value="${escapeAttr(String(f.val ?? ''))}" class="form-control" />
+        </div>
+      `).join('');
+    }
+
+    function submitEditModal(e) {
+      e.preventDefault();
+      if (!modalCtx) return;
+      const { entity, id } = modalCtx;
+      const list = store[entity];
+      if (!Array.isArray(list)) return;
+
+      const patch = {};
+      document.querySelectorAll('#edit-modal-fields [data-field]').forEach(inp => {
+        const k = inp.dataset.field;
+        let v = inp.value;
+        if (k === 'addedBy' || k === 'operator') v = sanitizeOperator(v);
+        patch[k] = v;
+      });
+
+      if (entity === 'equipment' && patch.price !== undefined) {
+        patch.price = ensureEuroSuffix(patch.price);
+      }
+      if (entity === 'subscribers' && patch.amount !== undefined) {
+        patch.amount = hasAmountInColumnO(patch.amount) ? ensureEuroSuffix(patch.amount) : '';
+      }
+
+      if (id) {
+        const target = list.find(x => x.id === id);
+        if (target) {
+          Object.assign(target, patch);
+          if (entity === 'subscribers') syncSubscriberStatusByAmountO(target);
+        }
+        notify('Изменения сохранены', 'ok');
+      } else {
+        const created = { id: `${entity}-${Date.now()}`, ...patch };
+        if (entity === 'subscribers') syncSubscriberStatusByAmountO(created);
+        list.unshift(created);
+        notify('Новая запись добавлена', 'ok');
+      }
+
+      persistStore();
+      closeEditModal();
+      switchSection(activeSection);
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+      modalCtx = null;
+    }
+
+    function scrollTableBy(containerId, deltaX) {
+      try {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.scrollBy({ left: Number(deltaX) || 0, behavior: 'smooth' });
+      } catch (e) {
+        notify('Ошибка прокрутки таблицы', 'err');
+      }
+    }
+
+    function onOverlayClick(e, id) {
+      if (e.target && e.target.id === id) closeEditModal();
+    }
+
+    function getStatusClass(status) {
+      const s = String(status || '').toLowerCase();
+      if (s === 'оплачено' || s === 'true') return 'st-paid';
+      if (s.indexOf('ожидан') !== -1) return 'st-waiting';
+      return 'st-unpaid';
+    }
+
+    function parseEuroAmount(val) {
+      const clean = String(val || '0').replace(/[^\d.,-]/g, '').replace(',', '.');
+      const num = parseFloat(clean);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function hasAmountInColumnO(val) {
+      const s = String(val === null || val === undefined ? '' : val).trim();
+      if (!s || s === '—' || s === '-') return false;
+      return parseEuroAmount(s) > 0;
+    }
+
+    function formatEuro(num) {
+      const fixed = (Number(num) || 0).toFixed(2).replace('.', ',');
+      return `${fixed} €`;
+    }
+
+    function ensureEuroSuffix(val) {
+      const s = String(val || '').trim();
+      if (!s) return '0,00 €';
+      if (s.indexOf('€') !== -1) return s;
+      const n = parseEuroAmount(s);
+      return formatEuro(n);
+    }
+
+    function isWithinDays(dateStr, days) {
+      const m = String(dateStr || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (!m) return false;
+      const target = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diffDays = (target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+      return diffDays >= -2 && diffDays <= days;
+    }
+
+    function addOneYearStr(dateStr) {
+      const m = String(dateStr || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (!m) return dateStr || '';
+      return `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${parseInt(m[3], 10) + 1}`;
+    }
+
+    function formatTodayDate() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    }
+
+    function formatNowDateTime() {
+      const d = new Date();
+      return `${formatTodayDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function copyValue(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        notify(msg || 'Скопировано', 'ok');
+      } catch (e) {
+        notify('Не удалось скопировать', 'err');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function notify(message, kind) {
+      const wrap = document.getElementById('toast-wrap');
+      const div = document.createElement('div');
+      div.className = `toast-msg ${kind || ''}`;
+      div.textContent = message;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        if (div.parentNode) div.parentNode.removeChild(div);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
