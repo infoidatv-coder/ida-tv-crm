@@ -30,6 +30,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
       overflow-x: clip;
     }
+    /* Предотвращаем автозум при фокусе в полях на iPhone и Android */
     @media (max-width: 767px) {
       input, select, textarea {
         font-size: 16px !important;
@@ -138,7 +139,7 @@
               id="togglePasswordBtn"
               onclick="toggleLoginPasswordVisibility()"
               title="Показать или скрыть пароль"
-              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-white active:text-sky-400 transition cursor-pointer"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-white active:text-sky-400 transition"
             >
               <i class="fa-solid fa-eye"></i>
             </button>
@@ -199,6 +200,7 @@
   <!-- ===================================================================== -->
   <div id="appContainer" class="hidden min-h-screen flex flex-col pb-24 md:pb-6 overflow-x-clip">
 
+    <!-- Верхняя панель управления -->
     <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
       <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -216,6 +218,7 @@
           </div>
         </div>
 
+        <!-- Глобальный сквозной поиск -->
         <div class="order-3 lg:order-2 w-full lg:w-[460px] relative min-w-0">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-xs pointer-events-none">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -231,7 +234,7 @@
             type="button"
             id="clearHeaderSearchBtn"
             onclick="clearGlobalSearch()"
-            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white cursor-pointer"
+            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
           >
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
@@ -276,6 +279,7 @@
         </div>
       </div>
 
+      <!-- Навигация -->
       <div class="bg-slate-950/70 border-t border-slate-800/90">
         <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar md:dark-scroll">
           <button type="button" onclick="switchTab('search')" id="tabBtn-search" class="nav-tab whitespace-nowrap shrink-0 px-3 py-2 md:py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
@@ -322,7 +326,7 @@
 
     <main id="topAnchor" class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 min-w-0">
 
-      <!-- КАРТОЧКА ПОЛЬЗОВАТЕЛЯ -->
+      <!-- ОТДЕЛЬНАЯ СТРАНИЦА ПОЛЬЗОВАТЕЛЯ (ПРИ НАЖАТИИ НА ИМЯ / ФАМИЛИЮ В СТОЛБЦЕ A) -->
       <section id="view-client-detail" class="hidden space-y-4 animate-fade min-w-0">
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 min-w-0">
           <div class="flex items-center gap-3 min-w-0">
@@ -340,7 +344,7 @@
         <div id="clientDetailContent" class="space-y-4 min-w-0"></div>
       </section>
 
-      <!-- ВКЛАДКА 1: СКВОЗНОЙ ПОИСК -->
+      <!-- ВКЛАДКА 1: СКВОЗНОЙ ПОИСК ПО ВСЕМ ЛИСТАМ -->
       <section id="view-search" class="hidden space-y-4 animate-fade min-w-0">
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
@@ -445,8 +449,10 @@
             </div>
           </div>
 
+          <!-- МОБИЛЬНЫЙ ВИД (КАРТОЧКИ ДЛЯ ТЕЛЕФОНОВ ЛЮБОЙ МАРКИ) -->
           <div id="tvMobileCards" class="md:hidden divide-y divide-slate-200 bg-slate-50/50 p-2.5 space-y-2.5 min-w-0"></div>
 
+          <!-- ДЕСКТОПНЫЙ ВИД (ТАБЛИЦА) -->
           <div class="hidden md:block">
             <div id="tvTopScroll" class="top-scroll-wrapper"><div id="tvTopScrollInner" class="top-scroll-inner"></div></div>
             <div id="tvTableScroll" class="overflow-x-auto max-h-[68vh] overflow-y-auto relative">
@@ -498,8 +504,10 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ИНТЕРНЕТ -->
           <div id="netMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 min-w-0"></div>
 
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ИНТЕРНЕТ -->
           <div class="hidden md:block">
             <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-teal-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
@@ -560,8 +568,10 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ СЧЕТОВ -->
           <div id="invMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 min-w-0"></div>
 
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА СЧЕТОВ -->
           <div class="hidden md:block">
             <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-amber-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
@@ -615,8 +625,10 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ОБОРУДОВАНИЯ -->
           <div id="eqMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 min-w-0"></div>
 
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ОБОРУДОВАНИЯ -->
           <div class="hidden md:block">
             <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-purple-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
@@ -771,8 +783,10 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-w-0">
+          <!-- МОБИЛЬНЫЕ КАРТОЧКИ ЛОГА -->
           <div id="logMobileCards" class="md:hidden p-2.5 space-y-2.5 bg-slate-50/50 min-w-0"></div>
 
+          <!-- ДЕСКТОПНАЯ ТАБЛИЦА ЛОГА -->
           <div class="hidden md:block">
             <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500 font-medium"><i class="fa-solid fa-arrows-left-right text-rose-600 mr-1.5"></i>Прокрутка таблицы по горизонтали:</span>
@@ -818,12 +832,12 @@
                 </div>
                 <div class="min-w-0">
                   <h2 class="text-base font-bold text-slate-900">Внешний скрипт-мост Google Apps Script</h2>
-                  <p class="text-xs text-slate-500">Загружает <strong>все листы</strong> таблицы и синхронизирует данные через <span class="font-mono">Auth_CRM_Bridge.gs</span></p>
+                  <p class="text-xs text-slate-500">Загружает <strong>все листы</strong> таблицы по ID и <strong>не изменяет</strong> ваш существующий рабочий скрипт</p>
                 </div>
               </div>
 
               <div class="space-y-2.5">
-                <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700">Web App URL скрипта (Auth_CRM_Bridge.gs)</label>
+                <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700">Web App URL отдельного скрипта (Auth_CRM_Bridge.gs)</label>
                 <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono">
                 <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                   <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2.5 md:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer">Сохранить URL</button>
@@ -917,9 +931,9 @@
                 </button>
               </div>
               <p class="text-[11px] text-slate-400">
-                Вставьте код из блока <span class="font-mono text-slate-200">Auth_CRM_Bridge.gs</span> в <span class="font-mono text-slate-200">script.google.com</span> и опубликуйте <strong>Новое развертывание</strong> (доступ: Все).
+                Используйте ваш скрипт <span class="font-mono text-slate-200">Auth_CRM_Bridge.gs</span> в <span class="font-mono text-slate-200">script.google.com</span> и при изменениях делайте <strong>Новое развертывание</strong>.
               </p>
-              <pre id="gasCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-[580px] dark-scroll"></pre>
+              <pre id="gasCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-[580px] dark-scroll">// Обновлённый Auth_CRM_Bridge.gs хранится в вашем проекте Google Apps Script</pre>
             </div>
           </div>
         </div>
@@ -927,7 +941,7 @@
 
     </main>
 
-    <!-- НИЖНЯЯ МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОЙ НАВИГАЦИИ -->
+    <!-- НИЖНЯЯ МОБИЛЬНАЯ ПАНЕЛЬ БЫСТРОЙ НАВИГАЦИИ ПОД БОЛЬШОЙ ПАЛЕЦ -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-1 py-1.5 grid grid-cols-5 gap-1 text-[10px] text-slate-300" style="padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));">
       <button type="button" onclick="switchTab('tv')" id="mobNav-tv" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-sky-400 bg-slate-900 font-semibold min-w-0">
         <i class="fa-solid fa-tv text-sm mb-0.5"></i>
@@ -963,7 +977,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- МОДАЛЬНЫЕ ОКНА                                                        -->
+  <!-- МОДАЛЬНЫЕ ОКНА (АДАПТИВНЫЕ ДЛЯ МОБИЛЬНЫХ И ПК)                        -->
   <!-- ===================================================================== -->
   <div id="tvModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3 overflow-y-auto">
     <div class="bg-white w-full max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-0 sm:my-auto animate-fade">
@@ -987,7 +1001,7 @@
           <div><label class="block text-xs font-medium text-slate-700 mb-1">OTT-play key (I)</label><input type="text" id="tvOttKey" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Подключение (F)</label><input type="text" id="tvConnectDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Продление (K)</label><input type="text" id="tvRenewDate" required class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono"></div>
-          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" placeholder="Пусто = нет суммы" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-700 mb-1">Сумма (€) (O)</label><input type="text" id="tvAmount" oninput="syncTvStatusFromAmountInput()" placeholder="Пусто = нет суммы" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-mono font-bold"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Примечание (L)</label><input type="text" id="tvNote" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Статус (N)</label><select id="tvPaymentStatus" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs font-semibold"><option value="Оплачено">🟢 Оплачено</option><option value="Не оплачено">🔴/🟢 Не оплачено</option><option value="В ожидании">🟡 В ожидании</option></select></div>
           <div><label class="block text-xs font-medium text-slate-700 mb-1">Отправка (S)</label><input type="text" id="tvAlreadySent" class="w-full px-3 py-2.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-xs"></div>
@@ -1082,347 +1096,9 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- СКРИПТ ПРИЛОЖЕНИЯ                                                     -->
+  <!-- СКРИПТ ПРИЛОЖЕНИЯ (КАРТОЧКА ПОЛЬЗОВАТЕЛЯ + МОБИЛЬНЫЕ КАРТОЧКИ + ПК)   -->
   <!-- ===================================================================== -->
   <script>
-    const EMBEDDED_GAS_BRIDGE_CODE = String.raw`const CONFIG = {
-  SALT: 'IDATV_CRM_SALT_2026_#01',
-  TOKEN_TTL_MS: 12 * 60 * 60 * 1000,
-  USERS: {
-    ilya: {
-      username: 'ilya',
-      displayName: 'Илья',
-      shortCode: 'и',
-      passwordPlain: 'idatv2026'
-    },
-    artem: {
-      username: 'artem',
-      displayName: 'Артём',
-      shortCode: 'а',
-      passwordPlain: 'idatv2026'
-    }
-  }
-};
-
-function doGet(e) {
-  try {
-    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).trim() : 'ping';
-    if (action === 'ping') {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
-      const sheets = ss.getSheets().map(s => s.getName());
-      return jsonOut({
-        ok: true,
-        status: 'IDA-TV CRM Bridge online',
-        version: 'Auth_CRM_Bridge_2026_v1',
-        sheetCount: sheets.length,
-        sheets: sheets
-      });
-    }
-    if (action === 'pull' || action === 'pullAll') {
-      const pulled = handlePullAll();
-      return jsonOut({
-        ok: pulled.ok,
-        sheets: pulled.loadedSheets,
-        data: pulled.data
-      });
-    }
-    return jsonOut({ ok: true, status: 'IDA-TV CRM Bridge online' });
-  } catch (err) {
-    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
-  }
-}
-
-function doPost(e) {
-  try {
-    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
-    const req = JSON.parse(raw);
-    const action = String(req.action || '').trim();
-
-    if (action === 'login') {
-      return jsonOut(handleLogin(req));
-    }
-
-    if (action === 'ping') {
-      const auth = verifyToken(req.token);
-      if (!auth.ok) {
-        return jsonOut({ ok: false, error: auth.error });
-      }
-      return jsonOut({
-        ok: true,
-        version: 'Auth_CRM_Bridge_2026_v1',
-        operator: auth.session.displayName
-      });
-    }
-
-    if (action === 'pull' || action === 'pullAll') {
-      const auth = verifyToken(req.token);
-      if (!auth.ok) {
-        return jsonOut({ ok: false, error: auth.error });
-      }
-      return jsonOut(handlePullAll());
-    }
-
-    if (action === 'push' || action === 'syncFull') {
-      if (req.token) {
-        const auth = verifyToken(req.token);
-        if (!auth.ok) {
-          return jsonOut({ ok: false, error: auth.error });
-        }
-        return jsonOut(handleSyncFull(req.data, auth.session));
-      }
-      const opKey = String(req.operator || 'ilya').trim().toLowerCase();
-      const fallbackOp = CONFIG.USERS[opKey] || CONFIG.USERS.ilya;
-      return jsonOut(handleSyncFull(req.data, fallbackOp));
-    }
-
-    return jsonOut({ ok: false, error: 'Неизвестное действие: ' + action });
-  } catch (err) {
-    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
-  }
-}
-
-function jsonOut(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function sha256Hex(str) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, str, Utilities.Charset.UTF_8);
-  return bytes.map(b => {
-    const v = b < 0 ? b + 256 : b;
-    return ('0' + v.toString(16)).slice(-2);
-  }).join('');
-}
-
-function handleLogin(req) {
-  const login = String(req.login || '').trim().toLowerCase();
-  const password = String(req.password || '');
-  const user = CONFIG.USERS[login];
-
-  if (!user) {
-    return { ok: false, error: 'Неверный логин или пароль' };
-  }
-
-  const expectedHash = sha256Hex(CONFIG.SALT + user.passwordPlain);
-  const actualHash = sha256Hex(CONFIG.SALT + password);
-
-  if (actualHash !== expectedHash) {
-    return { ok: false, error: 'Неверный логин или пароль' };
-  }
-
-  const token = Utilities.getUuid().replace(/-/g, '') + sha256Hex(login + Date.now() + Math.random()).slice(0, 16);
-  const expiresAt = Date.now() + CONFIG.TOKEN_TTL_MS;
-  const session = {
-    username: user.username,
-    displayName: user.displayName,
-    shortCode: user.shortCode,
-    expiresAt: expiresAt
-  };
-
-  CacheService.getScriptCache().put('tok_' + token, JSON.stringify(session), 21600);
-
-  return {
-    ok: true,
-    token: token,
-    name: user.displayName,
-    shortCode: user.shortCode,
-    expiresAt: expiresAt
-  };
-}
-
-function verifyToken(token) {
-  const t = String(token || '').trim();
-  if (!t) {
-    return { ok: false, error: 'Отсутствует токен сессии' };
-  }
-  const raw = CacheService.getScriptCache().get('tok_' + t);
-  if (!raw) {
-    return { ok: false, error: 'Сессия истекла, войдите заново' };
-  }
-  const session = JSON.parse(raw);
-  if (!session.expiresAt || Date.now() > session.expiresAt) {
-    return { ok: false, error: 'Сессия истекла, войдите заново' };
-  }
-  return { ok: true, session: session };
-}
-
-function getOrCreateSheet(ss, name, headers) {
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    if (headers && headers.length) {
-      sh.appendRow(headers);
-    }
-  }
-  return sh;
-}
-
-function handlePullAll() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const loadedSheets = [];
-
-  const tvClients = [];
-  const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-  ss.getSheets().forEach(sh => {
-    const title = sh.getName();
-    const isMonthSheet = monthNames.some(m => title.toLowerCase().indexOf(m.toLowerCase()) === 0);
-    if (!isMonthSheet) return;
-    loadedSheets.push(title);
-    const values = sh.getDataRange().getValues();
-    for (let r = 1; r < values.length; r++) {
-      const row = values[r];
-      const fullName = String(row[0] || '').trim();
-      if (!fullName) continue;
-      tvClients.push({
-        id: 'tv_' + title + '_' + (r + 1),
-        sheet: title,
-        fullName: fullName,
-        address: String(row[1] || '').trim(),
-        arveNr: String(row[2] || '').trim(),
-        phone: String(row[3] || '').trim(),
-        email: String(row[4] || '').trim(),
-        connectDate: formatCellDate(row[5]),
-        devicesCount: Number(row[6]) || 1,
-        deviceType: String(row[7] || '').trim(),
-        ottKey: String(row[8] || '').trim(),
-        ottProvider: String(row[9] || '').trim(),
-        renewDate: formatCellDate(row[10]),
-        note: String(row[11] || '').trim(),
-        checked: Boolean(row[12] === true || String(row[12] || '').toUpperCase() === 'TRUE'),
-        paymentStatus: String(row[13] || '').trim(),
-        amount: String(row[14] || '').trim(),
-        nick: String(row[15] || '').trim(),
-        operator: String(row[17] || 'и').trim(),
-        alreadySent: String(row[18] || '').trim()
-      });
-    }
-  });
-
-  const callLogs = [];
-  const logSh = ss.getSheetByName('Лог');
-  if (logSh) {
-    loadedSheets.push('Лог');
-    const logVals = logSh.getDataRange().getValues();
-    for (let r = 1; r < logVals.length; r++) {
-      const row = logVals[r];
-      const name = String(row[0] || '').trim();
-      const comment = String(row[6] || row[5] || '').trim();
-      if (!name && !comment) continue;
-      callLogs.push({
-        id: 'log_' + (r + 1),
-        name: name,
-        phone: String(row[1] || '').trim(),
-        address: String(row[2] || '').trim(),
-        amount: String(row[3] || '').trim(),
-        endDate: formatCellDate(row[4]),
-        date: formatCellDate(row[5]),
-        comment: comment,
-        paid: Boolean(row[7] === true || String(row[7] || '').toLowerCase() === 'оплачено' || String(row[7] || '').toUpperCase() === 'TRUE'),
-        operator: String(row[8] || '').trim()
-      });
-    }
-  }
-
-  let bankArve = 'Arve nr: DHLY93890';
-  const bankSh = ss.getSheetByName('Банк');
-  if (bankSh) {
-    loadedSheets.push('Банк');
-    const bVal = String(bankSh.getRange('A2').getValue() || bankSh.getRange('A1').getValue() || '').trim();
-    if (bVal) bankArve = bVal;
-  }
-
-  const yearlyStats = [];
-  const statSh = ss.getSheetByName('Кол Клиентов');
-  if (statSh) {
-    loadedSheets.push('Кол Клиентов');
-    const sVals = statSh.getDataRange().getValues();
-    for (let r = 1; r < sVals.length; r++) {
-      const row = sVals[r];
-      if (!row[0]) continue;
-      yearlyStats.push({
-        year: String(row[0]),
-        period: String(row[1] || ''),
-        was: Number(row[2]) || 0,
-        came: Number(row[3]) || 0,
-        left: Number(row[4]) || 0,
-        leftTotal: Number(row[5]) || 0
-      });
-    }
-  }
-
-  const metaSh = ss.getSheetByName('_CRM_STATE');
-  let extraState = {};
-  if (metaSh) {
-    const jsonRaw = String(metaSh.getRange('A1').getValue() || '');
-    if (jsonRaw) {
-      try { extraState = JSON.parse(jsonRaw); } catch (_) {}
-    }
-  }
-
-  return {
-    ok: true,
-    loadedSheets: loadedSheets,
-    data: {
-      tvClients: tvClients.length ? tvClients : (extraState.tvClients || []),
-      netClients: extraState.netClients || [],
-      invoices: extraState.invoices || [],
-      equipment: extraState.equipment || [],
-      debts: extraState.debts || { toIlya: 0, toArtem: 0, shared: 0, history: [] },
-      yearlyStats: yearlyStats.length ? yearlyStats : (extraState.yearlyStats || []),
-      bankArve: bankArve,
-      callLogs: callLogs.length ? callLogs : (extraState.callLogs || [])
-    }
-  };
-}
-
-function handleSyncFull(payload, session) {
-  if (!payload || typeof payload !== 'object') {
-    return { ok: false, error: 'Пустой пакет данных для выгрузки' };
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const metaSh = getOrCreateSheet(ss, '_CRM_STATE', ['STATE_JSON', 'UPDATED_AT', 'OPERATOR']);
-  metaSh.getRange('A1').setValue(JSON.stringify(payload));
-  metaSh.getRange('B1').setValue(new Date());
-  metaSh.getRange('C1').setValue(session.displayName);
-
-  if (payload.bankArve) {
-    const bankSh = getOrCreateSheet(ss, 'Банк', ['Текущий Arve nr']);
-    bankSh.getRange('A2').setValue(String(payload.bankArve));
-  }
-
-  if (Array.isArray(payload.callLogs)) {
-    const logSh = getOrCreateSheet(ss, 'Лог', ['Имя Фамилия', 'Телефон', 'Адрес', 'Сумма', 'Окончание', 'Дата', 'Комментарий', 'Оплачено', 'Оператор']);
-    const rows = payload.callLogs.map(l => [
-      l.name || '',
-      l.phone || '',
-      l.address || '',
-      l.amount || '',
-      l.endDate || '',
-      l.date || '',
-      l.comment || '',
-      l.paid ? 'Оплачено' : '',
-      l.operator || session.displayName
-    ]);
-    if (logSh.getLastRow() > 1) {
-      logSh.getRange(2, 1, logSh.getLastRow() - 1, 9).clearContent();
-    }
-    if (rows.length) {
-      logSh.getRange(2, 1, rows.length, 9).setValues(rows);
-    }
-  }
-
-  return { ok: true, updatedBy: session.displayName };
-}
-
-function formatCellDate(val) {
-  if (!val) return '';
-  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone() || 'Europe/Tallinn', 'dd.MM.yyyy');
-  }
-  return String(val).trim();
-}`;
-
     function pureJsSha256Hex(asciiStr) {
       function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
       const mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = 'length';
@@ -1439,8 +1115,8 @@ function formatCellDate(val) {
           primeCounter[isPrime++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
         }
       }
-      asciiStr += '';
-      while (asciiStr[lengthProperty] % 64 - 56) asciiStr += ' ';
+      asciiStr += '\x80';
+      while (asciiStr[lengthProperty] % 64 - 56) asciiStr += '\x00';
       for (let i = 0; i < asciiStr[lengthProperty]; i++) {
         const j = asciiStr.charCodeAt(i);
         if (j >> 8) return '';
@@ -1479,9 +1155,7 @@ function formatCellDate(val) {
       return result;
     }
 
-    function utf8ToBinaryString(str) {
-      return unescape(encodeURIComponent(String(str || '')));
-    }
+    function utf8ToBinaryString(str) { return unescape(encodeURIComponent(String(str || ''))); }
 
     async function computeSaltedHash(plainPassword) {
       const salted = PASSWORD_SALT + String(plainPassword || '');
@@ -1985,11 +1659,6 @@ function formatCellDate(val) {
     }
 
     function initAuth() {
-      const codeBlock = document.getElementById('gasCodeBlock');
-      if (codeBlock && typeof EMBEDDED_GAS_BRIDGE_CODE === 'string') {
-        codeBlock.textContent = EMBEDDED_GAS_BRIDGE_CODE;
-      }
-
       ensureUsersInitialized();
       checkLockoutState();
       setupInactivityListeners();
@@ -2161,18 +1830,9 @@ function formatCellDate(val) {
 
         const incomingHash = await computeSaltedHash(rawPass);
         const trimmedPassHash = await computeSaltedHash(rawPass.trim());
-        const pureJsHash = pureJsSha256Hex(utf8ToBinaryString(PASSWORD_SALT + rawPass.trim()));
         const expectedHash = usersDB[rawLogin].passwordHash;
-        const defaultPureHash = pureJsSha256Hex(utf8ToBinaryString(PASSWORD_SALT + DEFAULT_PASS_PLAIN));
-        const isDefaultAccount = !usersDB[rawLogin].customPasswordSet;
 
-        if (
-          incomingHash === expectedHash ||
-          trimmedPassHash === expectedHash ||
-          pureJsHash === expectedHash ||
-          (isDefaultAccount && rawPass.trim() === DEFAULT_PASS_PLAIN) ||
-          (isDefaultAccount && expectedHash === defaultPureHash && rawPass.trim() === DEFAULT_PASS_PLAIN)
-        ) {
+        if (incomingHash === expectedHash || trimmedPassHash === expectedHash) {
           try { localStorage.setItem(KEYS.LOCK_STATE, JSON.stringify({ fails: 0, lockedUntil: 0 })); } catch (_) {}
           currentUser = {
             username: usersDB[rawLogin].username,
@@ -2706,6 +2366,14 @@ function formatCellDate(val) {
       refreshAllScrollbarWidths();
     }
 
+    function syncTvStatusFromAmountInput() {
+      const amtVal = document.getElementById('tvAmount').value;
+      const statusSel = document.getElementById('tvPaymentStatus');
+      if (!isColumnOEmpty(amtVal) && statusSel.value === 'Оплачено') {
+        // оставляем как выбрано
+      }
+    }
+
     function toggleTvCheck(id, val) {
       const c = (db.tvClients || []).find(x => x.id === id);
       if (!c) return;
@@ -3130,9 +2798,10 @@ function formatCellDate(val) {
       e.preventDefault();
       const now = new Date();
       const status = document.getElementById('invStatus').value;
-      const item = {
+      db.invoices.unshift({
         id: 'inv_' + Date.now(),
-        dateTime: `${formatRuDate(now)} ${now.toTimeString().slice(0, 8)}`,
+        num: db.invoices.length + 1,
+        dateTime: `${formatRuDate(now)} ${now.toTimeString().slice(0, 5)}`,
         fullName: document.getElementById('invClientName').value.trim(),
         email: document.getElementById('invEmail').value.trim(),
         arveNr: document.getElementById('invArveNr').value.trim(),
@@ -3142,8 +2811,7 @@ function formatCellDate(val) {
         resent: 'Нет',
         paidDate: status === 'оплачено' ? formatRuDate(now) : '',
         year: parseInt(document.getElementById('invYear').value, 10) || 2026
-      };
-      db.invoices.unshift(item);
+      });
       saveDb();
       closeModal('invoiceModal');
       renderInvoicesTable();
@@ -3153,23 +2821,21 @@ function formatCellDate(val) {
     function renderEquipmentTable() {
       const q = document.getElementById('eqSnSearchInput').value.trim();
       const filtered = (db.equipment || []).filter(e => !q || matchesSearchQuery(Object.values(e), q));
-      let active = 0, activeCost = 0, exp30 = 0, expired = 0;
-
+      let activeCnt = 0, activeCost = 0, expiringCnt = 0, expiredCnt = 0;
       (db.equipment || []).forEach(e => {
         const d = getDaysDiff(e.warrantyUntil);
-        if (d === null || d >= 0) {
-          active++;
+        if (d !== null && d >= 0) {
+          activeCnt++;
           activeCost += parseEuro(e.price);
-          if (d !== null && d <= 30) exp30++;
+          if (d <= 30) expiringCnt++;
         } else {
-          expired++;
+          expiredCnt++;
         }
       });
-
-      document.getElementById('eqKpiActive').textContent = active;
+      document.getElementById('eqKpiActive').textContent = activeCnt;
       document.getElementById('eqKpiCost').textContent = formatEuro(activeCost);
-      document.getElementById('eqKpiExpiring').textContent = exp30;
-      document.getElementById('eqKpiExpired').textContent = expired;
+      document.getElementById('eqKpiExpiring').textContent = expiringCnt;
+      document.getElementById('eqKpiExpired').textContent = expiredCnt;
 
       const tbody = document.getElementById('equipmentTableBody');
       const mobBox = document.getElementById('eqMobileCards');
@@ -3185,28 +2851,26 @@ function formatCellDate(val) {
 
       mobBox.innerHTML = filtered.map(e => {
         const d = getDaysDiff(e.warrantyUntil);
-        let badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">🟢 На гарантии (${d ?? '—'} д.)</span>`;
-        if (d !== null && d < 0) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">🔴 Истекла</span>`;
-        else if (d !== null && d <= 30) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">🟡 Истекает (${d} д.)</span>`;
-
+        let badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 whitespace-nowrap">Активна (${d} дн.)</span>`;
+        if (d !== null && d < 0) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 whitespace-nowrap">Истекла</span>`;
+        else if (d !== null && d <= 30) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">Истекает (${d} дн.)</span>`;
         return `
           <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2 min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
               <div class="min-w-0">
                 <div class="font-bold text-sm text-slate-900 break-words">${esc(e.model)}</div>
-                <button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="mt-1 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-900 border border-purple-200 font-mono text-xs font-bold max-w-full truncate">S/N: ${esc(e.sn)}</button>
-                <div class="text-xs text-slate-500 mt-1 break-words">${esc(e.shop || '—')}</div>
+                <div class="text-xs text-slate-500 break-words">${esc(e.shop || '—')} • До: ${esc(e.warrantyUntil)}</div>
               </div>
               <div class="text-right shrink-0">
                 ${badge}
-                <div class="font-mono font-bold text-sm text-slate-900 mt-1.5 whitespace-nowrap">${esc(formatClientAmountCell(e.price) || '—')}</div>
+                <div class="font-mono font-bold text-sm text-slate-900 mt-1 whitespace-nowrap">${esc(formatClientAmountCell(e.price) || '—')}</div>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-              <span class="font-mono text-slate-600 whitespace-nowrap">До: <strong>${esc(e.warrantyUntil)}</strong></span>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 font-mono text-xs max-w-full truncate">S/N: ${esc(e.sn)}</button>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="openEquipmentModal('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" onclick="deleteEquipment('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                <button type="button" onclick="openEquipmentModal('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" onclick="deleteEquipment('${esc(e.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
           </div>
@@ -3215,17 +2879,17 @@ function formatCellDate(val) {
 
       tbody.innerHTML = filtered.map(e => {
         const d = getDaysDiff(e.warrantyUntil);
-        let badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 На гарантии (${d ?? '—'} д.)</span>`;
-        if (d !== null && d < 0) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">🔴 Истекла</span>`;
-        else if (d !== null && d <= 30) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">🟡 Истекает (${d} д.)</span>`;
+        let badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Активна (${d} дн.)</span>`;
+        if (d !== null && d < 0) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Истекла</span>`;
+        else if (d !== null && d <= 30) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Истекает (${d} дн.)</span>`;
 
-        return `<tr class="hover:bg-purple-50/40 transition group bg-white">
-          <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(e.model)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold whitespace-nowrap">${esc(formatClientAmountCell(e.price) || '—')}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px]">${esc(e.buyDate)}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px] font-bold">${esc(e.warrantyUntil)}</td>
-          <td class="py-2.5 px-3"><button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="font-mono font-bold text-purple-900 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 cursor-pointer">${esc(e.sn)}</button></td>
-          <td class="py-2.5 px-3 text-slate-600">${esc(e.shop || '—')}</td>
+        return `<tr class="hover:bg-purple-50/40 transition bg-white">
+          <td class="py-2.5 px-3 font-bold text-slate-900">${esc(e.model)}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${esc(formatClientAmountCell(e.price) || '—')}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${esc(e.buyDate)}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${esc(e.warrantyUntil)}</td>
+          <td class="py-2.5 px-3"><button type="button" onclick="copyText('${esc(e.sn)}', 'S/N')" class="px-2 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-800 font-mono text-[11px] border border-purple-200 cursor-pointer">${esc(e.sn)}</button></td>
+          <td class="py-2.5 px-3 text-slate-600">${esc(e.shop)}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-purple-50"><button type="button" onclick="openEquipmentModal('${esc(e.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-purple-500 text-slate-600 hover:text-white mr-1 cursor-pointer"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteEquipment('${esc(e.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`;
@@ -3244,7 +2908,7 @@ function formatCellDate(val) {
         document.getElementById('eqBuyDate').value = e.buyDate;
         document.getElementById('eqWarrantyDate').value = e.warrantyUntil;
         document.getElementById('eqSn').value = e.sn;
-        document.getElementById('eqShop').value = e.shop || '';
+        document.getElementById('eqShop').value = e.shop;
       } else {
         document.getElementById('eqId').value = '';
         const now = new Date();
@@ -3254,13 +2918,6 @@ function formatCellDate(val) {
         document.getElementById('eqWarrantyDate').value = formatRuDate(nextY);
       }
       document.getElementById('equipmentModal').classList.remove('hidden');
-    }
-
-    function deleteEquipment(id) {
-      db.equipment = (db.equipment || []).filter(x => x.id !== id);
-      saveDb();
-      renderEquipmentTable();
-      showToast('Оборудование удалено', 'info');
     }
 
     document.getElementById('equipmentForm').addEventListener('submit', (e) => {
@@ -3287,74 +2944,93 @@ function formatCellDate(val) {
       showToast('Оборудование сохранено', 'success');
     });
 
-    function renderFinanceSection() {
-      if (!db.debts) db.debts = { toIlya: 0, toArtem: 0, shared: 0, history: [] };
-      document.getElementById('debtToIlyaVal').textContent = formatEuro(db.debts.toIlya || 0);
-      document.getElementById('debtToArtemVal').textContent = formatEuro(db.debts.toArtem || 0);
-      document.getElementById('debtSharedVal').textContent = formatEuro(db.debts.shared || 0);
+    function deleteEquipment(id) {
+      db.equipment = (db.equipment || []).filter(x => x.id !== id);
+      saveDb();
+      renderEquipmentTable();
+      showToast('Позиция удалена', 'info');
+    }
 
-      const listEl = document.getElementById('debtHistoryList');
-      const hist = db.debts.history || [];
-      if (!hist.length) {
-        listEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">Операций по долгам пока нет.</div>`;
+    function ensureDebtsStructure() {
+      if (!db || typeof db !== 'object') db = getInitialDatabase();
+      if (!db.debts || typeof db.debts !== 'object') db.debts = { toIlya: 0, toArtem: 0, shared: 0, history: [] };
+      db.debts.toIlya = Number(db.debts.toIlya) || 0;
+      db.debts.toArtem = Number(db.debts.toArtem) || 0;
+      db.debts.shared = Number(db.debts.shared) || 0;
+      if (!Array.isArray(db.debts.history)) db.debts.history = [];
+    }
+
+    function renderFinanceSection() {
+      ensureDebtsStructure();
+      document.getElementById('debtToIlyaVal').textContent = formatEuro(db.debts.toIlya);
+      document.getElementById('debtToArtemVal').textContent = formatEuro(db.debts.toArtem);
+      document.getElementById('debtSharedVal').textContent = formatEuro(db.debts.shared);
+
+      const list = document.getElementById('debtHistoryList');
+      if (!db.debts.history.length) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Операций взаиморасчёта пока нет.</div>`;
         return;
       }
-      listEl.innerHTML = hist.map(h => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs gap-2">
-        <div class="min-w-0"><span class="font-mono text-[11px] text-slate-400 mr-2 whitespace-nowrap">${esc(h.date)}</span><strong>${esc(h.typeLabel)}</strong>: <span class="break-words">${esc(h.desc)}</span></div>
-        <div class="font-mono font-bold text-slate-900 whitespace-nowrap shrink-0">${esc(h.amount)} <span class="text-[10px] text-slate-400">(${esc(h.operator)})</span></div>
-      </div>`).join('');
+      list.innerHTML = db.debts.history.map(h => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs min-w-0">
+          <div class="min-w-0">
+            <span class="font-mono text-[11px] text-slate-400 mr-1.5 whitespace-nowrap">${esc(h.date)}</span>
+            <span class="font-bold text-slate-800 whitespace-nowrap">${esc(h.type)}</span>
+            <span class="text-slate-600 ml-1.5 break-words">— ${esc(h.desc)}</span>
+          </div>
+          <div class="font-mono font-bold text-slate-900 whitespace-nowrap shrink-0">${esc(h.amount)} <span class="text-[10px] font-normal text-slate-400">(${esc(h.operator)})</span></div>
+        </div>
+      `).join('');
     }
 
     document.getElementById('debtForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      ensureDebtsStructure();
       const type = document.getElementById('debtTypeInput').value;
-      const num = Math.abs(parseFloat(document.getElementById('debtAmountInput').value) || 0);
+      const amt = Math.max(0, parseFloat(document.getElementById('debtAmountInput').value) || 0);
       const desc = document.getElementById('debtDescInput').value.trim();
-      if (!num) return;
-
-      if (!db.debts) db.debts = { toIlya: 0, toArtem: 0, shared: 0, history: [] };
+      if (!amt || !desc) return;
       let label = '';
-      if (type === 'toIlya') { db.debts.toIlya = (db.debts.toIlya || 0) + num; label = '+ Должен Илье'; }
-      else if (type === 'toArtem') { db.debts.toArtem = (db.debts.toArtem || 0) + num; label = '+ Должен Артёму'; }
-      else if (type === 'shared') { db.debts.shared = (db.debts.shared || 0) + num; label = '+ На двоих'; }
-      else if (type === 'payoffIlya') { db.debts.toIlya = Math.max(0, (db.debts.toIlya || 0) - num); label = '− Погашение Илье'; }
-      else if (type === 'payoffArtem') { db.debts.toArtem = Math.max(0, (db.debts.toArtem || 0) - num); label = '− Погашение Артёму'; }
+      if (type === 'toIlya') { db.debts.toIlya += amt; label = 'Должен Илье'; }
+      else if (type === 'toArtem') { db.debts.toArtem += amt; label = 'Должен Артёму'; }
+      else if (type === 'shared') { db.debts.shared += amt; label = 'На двоих'; }
+      else if (type === 'payoffIlya') { db.debts.toIlya = Math.max(0, db.debts.toIlya - amt); label = 'Погашение Илье'; }
+      else if (type === 'payoffArtem') { db.debts.toArtem = Math.max(0, db.debts.toArtem - amt); label = 'Погашение Артёму'; }
 
       db.debts.history.unshift({
-        id: 'debt_' + Date.now(),
+        id: 'd_' + Date.now(),
         date: formatRuDate(new Date()),
-        typeLabel: label,
+        type: label,
         desc,
-        amount: formatEuro(num),
+        amount: formatEuro(amt),
         operator: currentUser ? currentUser.displayName : 'Оператор'
       });
       saveDb();
       renderFinanceSection();
-      document.getElementById('debtForm').reset();
+      document.getElementById('debtAmountInput').value = '';
+      document.getElementById('debtDescInput').value = '';
       showToast('Операция записана', 'success');
     });
 
     function zeroOutDebts() {
-      const btn = document.getElementById('zeroDebtsBtn');
-      if (btn && btn.dataset.confirmPending === '1') {
-        delete btn.dataset.confirmPending;
-        if (btn._confirmTimer) clearTimeout(btn._confirmTimer);
-        btn.textContent = 'Обнулить долги';
-        db.debts = { toIlya: 0, toArtem: 0, shared: 0, history: [] };
-        saveDb();
-        renderFinanceSection();
-        showToast('Долги обнулены', 'info');
-        return;
+      ensureDebtsStructure();
+      const op = currentUser ? currentUser.displayName : 'Оператор';
+      if (db.debts.toIlya > 0 || db.debts.toArtem > 0 || db.debts.shared > 0) {
+        db.debts.history.unshift({
+          id: 'd_' + Date.now(),
+          date: formatRuDate(new Date()),
+          type: 'Обнуление',
+          desc: `Сброс: Илье ${formatEuro(db.debts.toIlya)}, Артёму ${formatEuro(db.debts.toArtem)}, На двоих ${formatEuro(db.debts.shared)}`,
+          amount: '0,00 €',
+          operator: op
+        });
       }
-      if (btn) {
-        btn.dataset.confirmPending = '1';
-        btn.textContent = 'Подтвердить обнуление?';
-        btn._confirmTimer = setTimeout(() => {
-          delete btn.dataset.confirmPending;
-          btn.textContent = 'Обнулить долги';
-        }, 4000);
-        showToast('Нажмите «Подтвердить обнуление?» ещё раз в течение 4 сек.', 'info');
-      }
+      db.debts.toIlya = 0;
+      db.debts.toArtem = 0;
+      db.debts.shared = 0;
+      saveDb();
+      renderFinanceSection();
+      showToast('Долги обнулены', 'info');
     }
 
     function saveBankArve() {
@@ -3364,18 +3040,20 @@ function formatCellDate(val) {
     }
 
     function copyBankArve() {
-      copyText(document.getElementById('bankArveInput').value, 'Номер Arve');
+      copyText(document.getElementById('bankArveInput').value.trim(), 'Номер Arve');
     }
 
     function recalculateYearlyStatsFromBase(showNotice = false) {
       if (!Array.isArray(db.yearlyStats) || !db.yearlyStats.length) {
         db.yearlyStats = getInitialDatabase().yearlyStats;
       }
-      const uniqueNames = new Set((db.tvClients || []).map(c => (c.fullName || '').trim().toLowerCase()).filter(Boolean));
-      const row2026 = db.yearlyStats.find(r => String(r.year) === '2026');
-      if (row2026 && uniqueNames.size > 0) {
-        row2026.leftTotal = uniqueNames.size;
-        row2026.came = Math.max(0, row2026.leftTotal + row2026.left - row2026.was);
+      const totalCurrent = (db.tvClients || []).length;
+      if (totalCurrent > 0 && db.yearlyStats[0]) {
+        const y0 = db.yearlyStats[0];
+        const came = Math.max(0, Number(y0.came) || 0);
+        const left = Math.max(0, Number(y0.left) || 0);
+        y0.leftTotal = totalCurrent;
+        y0.was = Math.max(0, totalCurrent - came + left);
       }
       saveDb();
       renderYearlyStats();
@@ -3383,128 +3061,32 @@ function formatCellDate(val) {
     }
 
     function renderYearlyStats() {
-      const tbody = document.getElementById('yearlyStatsBody');
-      const stats = db.yearlyStats || [];
-      tbody.innerHTML = stats.map(r => `<tr>
-        <td class="py-2 font-bold">${esc(r.year)}</td>
-        <td class="py-2">${esc(r.was)}</td>
-        <td class="py-2 text-emerald-700">+${esc(r.came)}</td>
-        <td class="py-2 text-rose-600">−${esc(r.left)}</td>
-        <td class="py-2 font-bold text-slate-900">${esc(r.leftTotal)}</td>
-      </tr>`).join('');
-      const uniqueCount = new Set((db.tvClients || []).map(c => (c.fullName || '').trim().toLowerCase()).filter(Boolean)).size;
-      document.getElementById('yearlyStatsHint').textContent = `Уникальных абонентов в базе: ${uniqueCount}.`;
+      const body = document.getElementById('yearlyStatsBody');
+      const hint = document.getElementById('yearlyStatsHint');
+      const stats = Array.isArray(db.yearlyStats) ? db.yearlyStats : [];
+      body.innerHTML = stats.map(s => `
+        <tr>
+          <td class="py-2 font-sans font-semibold text-slate-800 whitespace-nowrap">${esc(s.period || s.year)}</td>
+          <td class="py-2 whitespace-nowrap">${esc(s.was)}</td>
+          <td class="py-2 text-emerald-700 font-bold whitespace-nowrap">+${esc(s.came)}</td>
+          <td class="py-2 text-rose-600 whitespace-nowrap">-${esc(s.left)}</td>
+          <td class="py-2 font-bold text-slate-900 whitespace-nowrap">${esc(s.leftTotal)}</td>
+        </tr>
+      `).join('');
+      const hasReal = (db.tvClients || []).length > 0;
+      hint.textContent = hasReal
+        ? `Синхронизировано с листом «Кол Клиентов» (абонентов в базе: ${(db.tvClients || []).length}).`
+        : 'Ожидается загрузка листа «Кол Клиентов» из Google Таблицы.';
     }
 
     function handleCallLogCommentKeydown(e) {
-      if (!e) return;
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if (e && e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         const form = document.getElementById('callLogForm');
-        if (form) {
-          if (typeof form.requestSubmit === 'function') form.requestSubmit();
-          else form.dispatchEvent(new Event('submit', { cancelable: true }));
-        }
+        if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+        else if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
       }
     }
-
-    function cancelCallLogEdit() {
-      document.getElementById('callLogForm').reset();
-      document.getElementById('clEditId').value = '';
-      document.getElementById('clPaidCheck').checked = false;
-      document.getElementById('clSubmitBtn').textContent = 'Записать';
-      document.getElementById('cancelLogEditBtn').classList.add('hidden');
-    }
-
-    function startEditCallLog(id) {
-      const item = (db.callLogs || []).find(x => x.id === id);
-      if (!item) return;
-      document.getElementById('clEditId').value = item.id;
-      document.getElementById('clName').value = item.name || '';
-      document.getElementById('clPhone').value = item.phone || '';
-      document.getElementById('clAddress').value = item.address || '';
-      document.getElementById('clAmount').value = item.amount || '';
-      document.getElementById('clEndDate').value = item.endDate || '';
-      document.getElementById('clComment').value = item.comment || '';
-      document.getElementById('clPaidCheck').checked = Boolean(item.paid);
-      document.getElementById('clSubmitBtn').textContent = 'Сохранить';
-      document.getElementById('cancelLogEditBtn').classList.remove('hidden');
-      switchTab('logs');
-      document.getElementById('clComment').focus();
-      showToast(`Редактирование записи: ${item.name || 'Лог'}`, 'info');
-    }
-
-    function toggleCallLogPaid(id, checked) {
-      const item = (db.callLogs || []).find(x => x.id === id);
-      if (!item) return;
-      item.paid = Boolean(checked);
-      saveDb();
-      renderCallLogsTable();
-      showToast(item.paid ? 'Отмечено как оплаченное' : 'Отметка оплаты снята', 'success');
-    }
-
-    function deleteCallLog(id) {
-      const editId = document.getElementById('clEditId').value;
-      db.callLogs = (db.callLogs || []).filter(x => x.id !== id);
-      if (editId === id) cancelCallLogEdit();
-      saveDb();
-      renderCallLogsTable();
-      showToast('Запись из лога удалена', 'info');
-    }
-
-    document.getElementById('callLogForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const commentVal = document.getElementById('clComment').value.trim();
-      if (!commentVal) {
-        showToast('Введите комментарий / договорённость в поле G', 'error');
-        document.getElementById('clComment').focus();
-        return;
-      }
-
-      const editId = document.getElementById('clEditId').value.trim();
-      const paidVal = document.getElementById('clPaidCheck').checked;
-      const now = new Date();
-      const opName = currentUser ? currentUser.displayName : 'Оператор';
-
-      if (editId) {
-        const idx = (db.callLogs || []).findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          db.callLogs[idx] = {
-            ...db.callLogs[idx],
-            name: document.getElementById('clName').value.trim(),
-            phone: document.getElementById('clPhone').value.trim(),
-            address: document.getElementById('clAddress').value.trim(),
-            amount: document.getElementById('clAmount').value.trim(),
-            endDate: document.getElementById('clEndDate').value.trim(),
-            comment: commentVal,
-            paid: paidVal,
-            operator: db.callLogs[idx].operator || opName
-          };
-          saveDb();
-          cancelCallLogEdit();
-          renderCallLogsTable();
-          showToast('Запись в «Лог» обновлена', 'success');
-          return;
-        }
-      }
-
-      db.callLogs.unshift({
-        id: 'log_' + Date.now(),
-        date: `${formatRuDate(now)} ${now.toTimeString().slice(0, 5)}`,
-        name: document.getElementById('clName').value.trim(),
-        phone: document.getElementById('clPhone').value.trim(),
-        address: document.getElementById('clAddress').value.trim(),
-        amount: document.getElementById('clAmount').value.trim(),
-        endDate: document.getElementById('clEndDate').value.trim(),
-        comment: commentVal,
-        paid: paidVal,
-        operator: opName
-      });
-      saveDb();
-      renderCallLogsTable();
-      cancelCallLogEdit();
-      showToast('Запись добавлена в «Лог»', 'success');
-    });
 
     function renderCallLogsTable() {
       const tbody = document.getElementById('callLogTableBody');
@@ -3522,26 +3104,35 @@ function formatCellDate(val) {
 
       mobBox.innerHTML = logs.map(l => {
         const isPaid = Boolean(l.paid);
+        const amtText = formatClientAmountCell(l.amount) || l.amount || '';
         const clientPayload = JSON.stringify({ fullName: l.name, phone: l.phone, address: l.address });
         return `
           <div class="rounded-2xl border ${isPaid ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-sm space-y-2 min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
               <div class="min-w-0">
-                <span class="font-mono text-[11px] text-slate-400 whitespace-nowrap">${esc(l.date)} • ${esc(l.operator)}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[11px] text-slate-400 whitespace-nowrap">${esc(l.date)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px] whitespace-nowrap">${esc(l.operator || '')}</span>
+                </div>
                 <button type="button" onclick="openClientDetailPage(${clientPayload}, 'logs')" class="font-bold text-sm text-rose-900 hover:underline mt-0.5 text-left break-words block cursor-pointer">${esc(l.name)}</button>
-                <div class="text-xs text-slate-600 break-words">${esc(l.phone || '—')}${l.address ? ` • ${esc(l.address)}` : ''}</div>
+                <div class="text-xs text-slate-500 break-words">${l.phone ? `<span class="font-mono">${esc(l.phone)}</span>` : ''}${l.address ? ` • ${esc(l.address)}` : ''}</div>
               </div>
-              <div class="text-right font-mono font-bold text-sm text-slate-900 shrink-0 whitespace-nowrap">${esc(formatClientAmountCell(l.amount) || l.amount || '—')}</div>
+              <div class="text-right shrink-0">
+                ${isPaid ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">🟢 Оплачено</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">Не отмечено</span>'}
+                ${amtText ? `<div class="font-mono font-bold text-sm text-slate-900 mt-1 whitespace-nowrap">${esc(amtText)}</div>` : ''}
+              </div>
             </div>
-            <div class="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-100 whitespace-pre-line break-words">${esc(l.comment)}</div>
+
+            <div class="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-100 whitespace-pre-line break-words">${esc(l.comment || '')}</div>
+
             <div class="flex items-center justify-between gap-2 pt-1">
-              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 cursor-pointer select-none whitespace-nowrap">
+              <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none whitespace-nowrap">
                 <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleCallLogPaid('${esc(l.id)}', this.checked)" class="w-4 h-4 rounded text-emerald-600 shrink-0">
-                <span>${isPaid ? 'Оплачено' : 'Отметить оплату'}</span>
+                <span class="text-xs font-semibold text-emerald-900">Оплачено</span>
               </label>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="startEditCallLog('${esc(l.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" onclick="deleteCallLog('${esc(l.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                <button type="button" onclick="editCallLog('${esc(l.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold whitespace-nowrap">Изм.</button>
+                <button type="button" onclick="deleteCallLog('${esc(l.id)}')" class="w-9 h-8 rounded-xl bg-slate-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
           </div>
@@ -3550,125 +3141,249 @@ function formatCellDate(val) {
 
       tbody.innerHTML = logs.map(l => {
         const isPaid = Boolean(l.paid);
+        const amtText = formatClientAmountCell(l.amount) || l.amount || '—';
         const clientPayload = JSON.stringify({ fullName: l.name, phone: l.phone, address: l.address });
-        return `<tr class="hover:bg-rose-50/30 transition ${isPaid ? 'bg-emerald-50/30' : 'bg-white'}">
-          <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(l.date)}</td>
-          <td class="py-2.5 px-3 font-semibold"><button type="button" onclick="openClientDetailPage(${clientPayload}, 'logs')" class="text-slate-900 hover:text-rose-700 hover:underline text-left cursor-pointer">${esc(l.name)}</button></td>
-          <td class="py-2.5 px-3 font-mono whitespace-nowrap">${esc(l.phone || '—')}</td>
+        return `<tr class="hover:bg-rose-50/30 transition bg-white">
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${esc(l.date)}</td>
+          <td class="py-2.5 px-3 font-semibold"><button type="button" onclick="openClientDetailPage(${clientPayload}, 'logs')" class="text-rose-900 hover:underline text-left cursor-pointer">${esc(l.name)}</button></td>
+          <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${esc(l.phone || '—')}</td>
           <td class="py-2.5 px-3 text-slate-600">${esc(l.address || '—')}</td>
-          <td class="py-2.5 px-3 font-mono font-bold whitespace-nowrap">${esc(formatClientAmountCell(l.amount) || l.amount || '—')}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">${esc(l.endDate || '—')}</td>
-          <td class="py-2.5 px-3 text-slate-800 whitespace-pre-line break-words max-w-[340px]">${esc(l.comment)}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${esc(amtText)}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">${esc(l.endDate || '—')}</td>
+          <td class="py-2.5 px-3 text-slate-800 whitespace-pre-line break-words max-w-[340px]">${esc(l.comment || '')}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleCallLogPaid('${esc(l.id)}', this.checked)" class="w-4 h-4 rounded text-emerald-600 cursor-pointer">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${isPaid ? 'Оплачено' : 'Нет'}</span>
+              <span class="text-[11px] font-semibold ${isPaid ? 'text-emerald-700' : 'text-slate-400'}">${isPaid ? 'Оплачено' : 'Нет'}</span>
             </label>
           </td>
-          <td class="py-2.5 px-3 font-semibold text-slate-700 whitespace-nowrap">${esc(l.operator)}</td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap">
-            <button type="button" onclick="startEditCallLog('${esc(l.id)}')" title="Редактировать" class="p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500 text-slate-600 hover:text-white mr-1 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-            <button type="button" onclick="deleteCallLog('${esc(l.id)}')" title="Удалить" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">${esc(l.operator || '')}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-rose-50">
+            <button type="button" onclick="editCallLog('${esc(l.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500 text-slate-600 hover:text-white mr-1 cursor-pointer" title="Редактировать"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="deleteCallLog('${esc(l.id)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white cursor-pointer" title="Удалить"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>`;
       }).join('');
       refreshAllScrollbarWidths();
     }
 
-    function updateSyncDot(url) {
-      const dot = document.getElementById('syncDot');
-      if (dot) dot.className = url ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+    function toggleCallLogPaid(id, checked) {
+      const entry = (db.callLogs || []).find(x => x.id === id);
+      if (!entry) return;
+      entry.paid = Boolean(checked);
+      saveDb();
+      renderCallLogsTable();
+      showToast(checked ? 'Отмечено: Оплачено' : 'Снята отметка оплаты', 'success');
     }
+
+    function editCallLog(id) {
+      const entry = (db.callLogs || []).find(x => x.id === id);
+      if (!entry) return;
+      document.getElementById('clEditId').value = entry.id;
+      document.getElementById('clName').value = entry.name || '';
+      document.getElementById('clPhone').value = entry.phone || '';
+      document.getElementById('clAddress').value = entry.address || '';
+      document.getElementById('clAmount').value = entry.amount || '';
+      document.getElementById('clEndDate').value = entry.endDate || '';
+      document.getElementById('clComment').value = entry.comment || '';
+      document.getElementById('clPaidCheck').checked = Boolean(entry.paid);
+      document.getElementById('clSubmitBtn').textContent = 'Сохранить G';
+      document.getElementById('cancelLogEditBtn').classList.remove('hidden');
+      document.getElementById('clComment').focus();
+    }
+
+    function cancelCallLogEdit() {
+      document.getElementById('clEditId').value = '';
+      document.getElementById('callLogForm').reset();
+      document.getElementById('clSubmitBtn').textContent = 'Записать';
+      document.getElementById('cancelLogEditBtn').classList.add('hidden');
+    }
+
+    function deleteCallLog(id) {
+      db.callLogs = (db.callLogs || []).filter(x => x.id !== id);
+      saveDb();
+      renderCallLogsTable();
+      showToast('Запись удалена из Лога', 'info');
+    }
+
+    document.getElementById('callLogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const commentVal = document.getElementById('clComment').value.trim();
+      if (!commentVal) {
+        showToast('Введите текст в столбец G («Комментарий / договорённость»)', 'error');
+        document.getElementById('clComment').focus();
+        return;
+      }
+      const editId = document.getElementById('clEditId').value;
+      const now = new Date();
+      const stamp = `${formatRuDate(now)} ${now.toTimeString().slice(0, 5)}`;
+
+      if (editId) {
+        const idx = (db.callLogs || []).findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          db.callLogs[idx] = {
+            ...db.callLogs[idx],
+            name: document.getElementById('clName').value.trim(),
+            phone: document.getElementById('clPhone').value.trim(),
+            address: document.getElementById('clAddress').value.trim(),
+            amount: document.getElementById('clAmount').value.trim(),
+            endDate: document.getElementById('clEndDate').value.trim(),
+            comment: commentVal,
+            paid: document.getElementById('clPaidCheck').checked,
+            operator: currentUser ? currentUser.displayName : 'Оператор'
+          };
+          saveDb();
+          cancelCallLogEdit();
+          renderCallLogsTable();
+          showToast('Комментарий (столбец G) обновлён', 'success');
+          return;
+        }
+      }
+
+      db.callLogs.unshift({
+        id: 'cl_' + Date.now(),
+        date: stamp,
+        name: document.getElementById('clName').value.trim(),
+        phone: document.getElementById('clPhone').value.trim(),
+        address: document.getElementById('clAddress').value.trim(),
+        amount: document.getElementById('clAmount').value.trim(),
+        endDate: document.getElementById('clEndDate').value.trim(),
+        comment: commentVal,
+        paid: document.getElementById('clPaidCheck').checked,
+        operator: currentUser ? currentUser.displayName : 'Оператор'
+      });
+      saveDb();
+      cancelCallLogEdit();
+      renderCallLogsTable();
+      showToast('Запись добавлена в «Лог» (столбец G)', 'success');
+    });
+
+    function generateStrongPassword(targetInputId) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+      let pass = '';
+      for (let i = 0; i < 12; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      const inp = document.getElementById(targetInputId);
+      if (inp) { inp.value = pass; inp.focus(); showToast(`Сгенерирован пароль: ${pass}`, 'info'); }
+    }
+
+    async function saveCredentials() {
+      ensureUsersInitialized();
+      const op1Name = document.getElementById('op1NameInput').value.trim() || 'Илья';
+      const op2Name = document.getElementById('op2NameInput').value.trim() || 'Артём';
+      const op1Pass = document.getElementById('op1NewPassInput').value;
+      const op2Pass = document.getElementById('op2NewPassInput').value;
+      usersDB.ilya.displayName = op1Name;
+      usersDB.artem.displayName = op2Name;
+      if (op1Pass.trim().length > 0) usersDB.ilya.passwordHash = await computeSaltedHash(op1Pass.trim());
+      if (op2Pass.trim().length > 0) usersDB.artem.passwordHash = await computeSaltedHash(op2Pass.trim());
+      try { localStorage.setItem(KEYS.USERS, JSON.stringify(usersDB)); } catch (_) {}
+      if (currentUser && usersDB[currentUser.username]) {
+        currentUser.displayName = usersDB[currentUser.username].displayName;
+        document.getElementById('currentOperatorName').textContent = currentUser.displayName;
+        try { sessionStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser)); } catch (_) {}
+      }
+      document.getElementById('op1NewPassInput').value = '';
+      document.getElementById('op2NewPassInput').value = '';
+      addSecurityEvent('CREDS', currentUser ? currentUser.displayName : 'Оператор', 'Обновлены настройки операторов');
+      showToast('Настройки доступа сохранены', 'success');
+    }
+
+    function renderSecurityAuditLog() {
+      const box = document.getElementById('securityAuditList');
+      if (!box) return;
+      if (!securityAuditLog.length) { box.innerHTML = `<div class="text-xs text-slate-400 py-3">Событий безопасности пока нет.</div>`; return; }
+      const badgeMap = { LOGIN: 'bg-emerald-100 text-emerald-800', LOGOUT: 'bg-slate-200 text-slate-700', LOCK: 'bg-amber-100 text-amber-800', FAIL: 'bg-rose-100 text-rose-800', BLOCK: 'bg-rose-600 text-white', CREDS: 'bg-sky-100 text-sky-800', SYNC: 'bg-indigo-100 text-indigo-800' };
+      box.innerHTML = securityAuditLog.map(item => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs min-w-0"><div class="min-w-0"><span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold mr-1.5 whitespace-nowrap ${badgeMap[item.type] || 'bg-slate-200 text-slate-700'}">${esc(item.type)}</span><strong class="text-slate-800">${esc(item.actor)}</strong> — <span class="text-slate-600 break-words">${esc(item.details)}</span></div><span class="font-mono text-[10px] text-slate-400 whitespace-nowrap shrink-0">${esc(item.time)}</span></div>`).join('');
+    }
+
+    function clearSecurityLog() { securityAuditLog = []; try { localStorage.setItem(KEYS.SEC_LOG, '[]'); } catch (_) {} renderSecurityAuditLog(); }
 
     function saveGasUrl() {
       const url = document.getElementById('gasUrlInput').value.trim();
       try { localStorage.setItem(KEYS.GAS_URL, url); } catch (_) {}
       updateSyncDot(url);
-      document.getElementById('syncStatusText').textContent = url ? `Web App URL сохранён: ${url}` : 'Web App URL очищен.';
       showToast('Web App URL сохранён', 'success');
+    }
+
+    function updateSyncDot(url) {
+      const dot = document.getElementById('syncDot');
+      dot.className = url && url.startsWith('https://script.google.com/') ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
     }
 
     async function testGasConnection() {
       const url = document.getElementById('gasUrlInput').value.trim() || getSavedGasUrl();
-      if (!url) { showToast('Сначала укажите Web App URL', 'error'); return; }
-      try { localStorage.setItem(KEYS.GAS_URL, url); } catch (_) {}
-      updateSyncDot(url);
-      const statusEl = document.getElementById('syncStatusText');
-      statusEl.textContent = 'Проверяю связь с Auth_CRM_Bridge.gs...';
+      if (!url) return showToast('Сначала укажите Web App URL', 'error');
+      const st = document.getElementById('syncStatusText');
+      st.textContent = 'Проверяю подключение к Google Apps Script...';
       try {
-        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=ping`, { redirect: 'follow' });
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=ping&t=' + Date.now(), { method: 'GET', redirect: 'follow' });
         const text = await res.text();
-        const data = JSON.parse(text);
+        let data = null;
+        try { data = JSON.parse(text); } catch (_) {}
         if (data && data.ok) {
-          const sheetsList = Array.isArray(data.sheets) ? data.sheets.join(', ') : '';
-          statusEl.textContent = `Связь OK (${data.version || 'Bridge'}). Листов: ${data.sheetCount ?? 0}${sheetsList ? ` (${sheetsList})` : ''}.`;
-          showToast('Связь с Google Apps Script установлена', 'success');
+          const sheetList = Array.isArray(data.sheets) ? data.sheets.join(', ') : '';
+          st.textContent = `Связь ОК! Найдено листов: ${data.sheetCount ?? '?'}${sheetList ? ` (${sheetList})` : ''}`;
+          showToast('Подключение к Google Apps Script успешно!', 'success');
         } else {
-          statusEl.textContent = `Ответ скрипта: ${data.error || 'ошибка'}`;
-          showToast('Скрипт вернул ошибку', 'error');
+          st.textContent = `Ответ получен (${res.status}): ${text.slice(0, 180)}`;
+          showToast('Ответ сервера получен — проверьте развертывание', 'info');
         }
       } catch (err) {
-        statusEl.textContent = `Ошибка связи: ${err.message}`;
+        st.textContent = `Ошибка связи: ${err.message}. Проверьте доступ «Все» (Anyone) и «Новое развертывание».`;
         showToast('Не удалось подключиться к Web App URL', 'error');
       }
     }
 
-    function normalizePulledPayload(payload) {
-      const src = (payload && payload.data && typeof payload.data === 'object') ? payload.data : (payload || {});
-      const tvArr = Array.isArray(src.tvClients) ? src.tvClients : (Array.isArray(src.tv) ? src.tv : null);
-      const netArr = Array.isArray(src.netClients) ? src.netClients : (Array.isArray(src.internet) ? src.internet : null);
-      const invArr = Array.isArray(src.invoices) ? src.invoices : null;
-      const eqArr = Array.isArray(src.equipment) ? src.equipment : null;
-      const logArr = Array.isArray(src.callLogs) ? src.callLogs : (Array.isArray(src.logs) ? src.logs : null);
-      const statsArr = Array.isArray(src.yearlyStats) ? src.yearlyStats : (Array.isArray(src.stats) ? src.stats : null);
+    function normalizeIncomingPayload(payload) {
+      if (!payload || typeof payload !== 'object') return null;
+      const root = (payload.data && typeof payload.data === 'object') ? payload.data : payload;
+      const tvClients = Array.isArray(root.tvClients) ? root.tvClients : (Array.isArray(root.tv) ? root.tv : null);
+      const netClients = Array.isArray(root.netClients) ? root.netClients : (Array.isArray(root.internet) ? root.internet : null);
+      const invoices = Array.isArray(root.invoices) ? root.invoices : null;
+      const equipment = Array.isArray(root.equipment) ? root.equipment : null;
+      const callLogs = Array.isArray(root.callLogs) ? root.callLogs : (Array.isArray(root.logs) ? root.logs : null);
+      const debts = (root.debts && typeof root.debts === 'object') ? root.debts : null;
+      const yearlyStats = Array.isArray(root.yearlyStats) ? root.yearlyStats : null;
+      const bankArve = typeof root.bankArve === 'string' && root.bankArve.trim() ? root.bankArve.trim() : null;
 
-      if (tvArr) db.tvClients = tvArr;
-      if (netArr) db.netClients = netArr;
-      if (invArr) db.invoices = invArr;
-      if (eqArr) db.equipment = eqArr;
-      if (logArr) db.callLogs = logArr;
-      if (statsArr && statsArr.length) db.yearlyStats = statsArr;
-      if (src.debts && typeof src.debts === 'object') db.debts = src.debts;
-      if (typeof src.bankArve === 'string' && src.bankArve.trim()) db.bankArve = src.bankArve.trim();
+      if (!tvClients && !netClients && !invoices && !equipment && !callLogs && !debts && !yearlyStats && !bankArve) {
+        return null;
+      }
+
+      return {
+        tvClients: tvClients || [],
+        netClients: netClients || [],
+        invoices: invoices || [],
+        equipment: equipment || [],
+        callLogs: callLogs || [],
+        debts: debts || { toIlya: 0, toArtem: 0, shared: 0, history: [] },
+        yearlyStats: yearlyStats || getInitialDatabase().yearlyStats,
+        bankArve: bankArve || (db.bankArve || 'Arve nr: DHLY93890')
+      };
     }
 
     async function syncPullFromGoogle() {
-      const url = getSavedGasUrl() || document.getElementById('gasUrlInput').value.trim();
-      if (!url) {
-        showToast('Укажите Web App URL во вкладке «Google / Доступ»', 'error');
-        return;
-      }
-      const statusEl = document.getElementById('syncStatusText');
-      if (statusEl) statusEl.textContent = 'Загружаю все листы из Google Таблицы...';
-      showToast('Загрузка данных из Google Таблицы...', 'info');
-
+      const url = document.getElementById('gasUrlInput').value.trim() || getSavedGasUrl();
+      if (!url) return showToast('Укажите Web App URL во вкладке «Google / Доступ»', 'error');
+      const st = document.getElementById('syncStatusText');
+      st.textContent = 'Загружаю все листы из Google Таблицы...';
       try {
-        let data = null;
-        if (currentUser && currentUser.token) {
-          const res = await fetch(url, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'pullAll', token: currentUser.token })
-          });
-          data = JSON.parse(await res.text());
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=pull&t=' + Date.now(), { method: 'GET', redirect: 'follow' });
+        const rawText = await res.text();
+        let data;
+        try { data = JSON.parse(rawText); } catch (_) {
+          throw new Error('Сервер вернул не JSON. Проверьте публикацию Web App и "Кто имеет доступ: Все".');
         }
-        if (!data || !data.ok) {
-          const resGet = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=pullAll`, { redirect: 'follow' });
-          data = JSON.parse(await resGet.text());
+        if (data.ok === false) throw new Error(data.error || 'Скрипт вернул ok: false');
+
+        const normalized = normalizeIncomingPayload(data);
+        if (!normalized) {
+          throw new Error('Скрипт вернул пустой ответ без массивов данных.');
         }
 
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || 'Не удалось загрузить данные');
-        }
-
-        normalizePulledPayload(data);
-        recalculateYearlyStatsFromBase(false);
+        db = { ...getInitialDatabase(), ...normalized };
+        ensureDebtsStructure();
         saveDb();
-
-        if (document.getElementById('bankArveInput')) {
-          document.getElementById('bankArveInput').value = db.bankArve || 'Arve nr: DHLY93890';
-        }
         buildTvSheetSelector();
         renderTvTable();
         renderNetTable();
@@ -3677,118 +3392,49 @@ function formatCellDate(val) {
         renderFinanceSection();
         renderYearlyStats();
         renderCallLogsTable();
-
-        const loadedCount = Array.isArray(data.sheets) ? data.sheets.length : 0;
-        const msg = `Загружено из Google (${loadedCount ? `листов: ${loadedCount}` : 'OK'}): ТВ ${(db.tvClients || []).length}, Инет ${(db.netClients || []).length}, Счета ${(db.invoices || []).length}, Техника ${(db.equipment || []).length}, Лог ${(db.callLogs || []).length}`;
-        if (statusEl) statusEl.textContent = msg;
-        if (currentUser) addSecurityEvent('SYNC_PULL', currentUser.displayName, msg);
-        showToast('Данные из Google Таблицы обновлены', 'success');
+        const foundSheets = Array.isArray(data.sheets) ? data.sheets.length : 'все';
+        const msg = `Загружено из Google (листов: ${foundSheets}): ТВ ${db.tvClients.length}, Инет ${db.netClients.length}, Счета ${db.invoices.length}, Техника ${db.equipment.length}, Лог ${db.callLogs.length}`;
+        st.textContent = `${msg} (${new Date().toLocaleTimeString()})`;
+        addSecurityEvent('SYNC', currentUser ? currentUser.displayName : 'Оператор', msg);
+        showToast('Все листы успешно загружены из Google Таблицы!', 'success');
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Ошибка загрузки: ${err.message}`;
+        st.textContent = `Ошибка загрузки: ${err.message}`;
         showToast(`Ошибка загрузки: ${err.message}`, 'error');
       }
     }
 
     async function syncPushToGoogle() {
-      const url = getSavedGasUrl() || document.getElementById('gasUrlInput').value.trim();
-      if (!url) { showToast('Сначала сохраните Web App URL', 'error'); return; }
-      const statusEl = document.getElementById('syncStatusText');
-      if (statusEl) statusEl.textContent = 'Выгружаю данные в Google Таблицу...';
+      const url = document.getElementById('gasUrlInput').value.trim() || getSavedGasUrl();
+      if (!url) return showToast('Сначала укажите Web App URL', 'error');
+      const st = document.getElementById('syncStatusText');
+      st.textContent = 'Отправка данных в Google Таблицу...';
       try {
         const res = await fetch(url, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'syncFull',
-            token: currentUser ? currentUser.token : '',
-            operator: currentUser ? currentUser.username : 'ilya',
-            data: db
-          })
+          body: JSON.stringify({ action: 'push', operator: currentUser ? currentUser.username : 'ilya', token: currentUser ? (currentUser.token || '') : '', data: db })
         });
-        const data = JSON.parse(await res.text());
-        if (data && data.ok) {
-          const msg = `Выгружено в Google (${formatRuDate(new Date())} ${new Date().toTimeString().slice(0, 5)})`;
-          if (statusEl) statusEl.textContent = msg;
-          if (currentUser) addSecurityEvent('SYNC_PUSH', currentUser.displayName, msg);
-          showToast('Данные выгружены в Google Таблицу', 'success');
-        } else {
-          throw new Error((data && data.error) || 'Ошибка выгрузки');
-        }
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch (_) {}
+        if (data.ok === false) throw new Error(data.error || 'Ошибка записи');
+        st.textContent = `Выгрузка выполнена в ${new Date().toLocaleTimeString()}`;
+        addSecurityEvent('SYNC', currentUser ? currentUser.displayName : 'Оператор', 'Выгрузка данных в Google Таблицу');
+        showToast('Данные отправлены в Google Таблицу!', 'success');
       } catch (err) {
-        if (statusEl) statusEl.textContent = `Ошибка выгрузки: ${err.message}`;
+        st.textContent = `Ошибка выгрузки: ${err.message}`;
         showToast(`Ошибка выгрузки: ${err.message}`, 'error');
       }
     }
 
-    function generateStrongPassword(targetInputId) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#$%';
-      let pass = '';
-      for (let i = 0; i < 12; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
-      document.getElementById(targetInputId).value = pass;
-    }
-
-    async function saveCredentials() {
-      ensureUsersInitialized();
-      const op1Name = document.getElementById('op1NameInput').value.trim();
-      const op2Name = document.getElementById('op2NameInput').value.trim();
-      const op1Pass = document.getElementById('op1NewPassInput').value.trim();
-      const op2Pass = document.getElementById('op2NewPassInput').value.trim();
-
-      if (op1Name) usersDB.ilya.displayName = op1Name;
-      if (op2Name) usersDB.artem.displayName = op2Name;
-      if (op1Pass) {
-        usersDB.ilya.passwordHash = await computeSaltedHash(op1Pass);
-        usersDB.ilya.customPasswordSet = true;
-      }
-      if (op2Pass) {
-        usersDB.artem.passwordHash = await computeSaltedHash(op2Pass);
-        usersDB.artem.customPasswordSet = true;
-      }
-
-      try { localStorage.setItem(KEYS.USERS, JSON.stringify(usersDB)); } catch (_) {}
-      document.getElementById('op1NewPassInput').value = '';
-      document.getElementById('op2NewPassInput').value = '';
-      if (currentUser && usersDB[currentUser.username]) {
-        currentUser.displayName = usersDB[currentUser.username].displayName;
-        document.getElementById('currentOperatorName').textContent = currentUser.displayName;
-        try { sessionStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser)); } catch (_) {}
-      }
-      addSecurityEvent('CREDS', currentUser ? currentUser.displayName : 'Система', 'Обновлены локальные настройки операторов');
-      showToast('Настройки доступа сохранены', 'success');
-    }
-
-    function renderSecurityAuditLog() {
-      const el = document.getElementById('securityAuditList');
-      if (!el) return;
-      if (!securityAuditLog.length) {
-        el.innerHTML = `<div class="text-slate-400 py-3 text-center">Событий пока нет.</div>`;
-        return;
-      }
-      el.innerHTML = securityAuditLog.map(item => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
-        <div class="min-w-0"><span class="font-mono text-[10px] text-slate-400 mr-2 whitespace-nowrap">${esc(item.time)}</span><strong class="text-slate-800">${esc(item.actor)}</strong>: <span class="text-slate-600 break-words">${esc(item.details)}</span></div>
-        <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200 text-slate-700 whitespace-nowrap shrink-0">${esc(item.type)}</span>
-      </div>`).join('');
-    }
-
-    function clearSecurityLog() {
-      securityAuditLog = [];
-      try { localStorage.removeItem(KEYS.SEC_LOG); } catch (_) {}
-      renderSecurityAuditLog();
-      showToast('Журнал аудита очищен', 'info');
-    }
-
-    function copyGasScript() {
-      copyText(EMBEDDED_GAS_BRIDGE_CODE, 'Код Auth_CRM_Bridge.gs');
-    }
-
     function exportAllJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: db }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `IDA-TV_CRM_backup_${formatRuDate(new Date()).replace(/\./g, '-')}.json`;
+      a.download = `IDATV_CRM_Backup_${formatRuDate(new Date()).replace(/\./g, '-')}.json`;
       a.click();
-      showToast('Бэкап JSON скачан', 'success');
+      showToast('JSON-бэкап скачан', 'success');
     }
 
     function importAllJSON(event) {
@@ -3798,7 +3444,10 @@ function formatCellDate(val) {
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          normalizePulledPayload(parsed);
+          const normalized = normalizeIncomingPayload(parsed);
+          if (!normalized) return showToast('Некорректный формат файла', 'error');
+          db = { ...getInitialDatabase(), ...normalized };
+          ensureDebtsStructure();
           saveDb();
           buildTvSheetSelector();
           renderTvTable();
@@ -3808,10 +3457,8 @@ function formatCellDate(val) {
           renderFinanceSection();
           renderYearlyStats();
           renderCallLogsTable();
-          showToast('Данные из JSON восстановлены', 'success');
-        } catch (_) {
-          showToast('Ошибка чтения JSON-файла', 'error');
-        }
+          showToast('Данные восстановлены из JSON', 'success');
+        } catch (_) { showToast('Ошибка чтения JSON', 'error'); }
       };
       reader.readAsText(file);
     }
@@ -3819,6 +3466,8 @@ function formatCellDate(val) {
     function resetAllDemoData() {
       db = getInitialDatabase();
       saveDb();
+      currentTvSheet = 'Все листы';
+      tvCurrentPage = 1;
       buildTvSheetSelector();
       renderTvTable();
       renderNetTable();
@@ -3827,71 +3476,52 @@ function formatCellDate(val) {
       renderFinanceSection();
       renderYearlyStats();
       renderCallLogsTable();
-      showToast('Локальный кэш очищен', 'info');
+      showToast('Кэш очищен. Нажмите «Обновить» для загрузки из Google Таблицы.', 'info');
+    }
+
+    function copyGasScript() {
+      copyText(document.getElementById('gasCodeBlock').textContent, 'Код Auth_CRM_Bridge.gs');
     }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function esc(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function formatRuDate(d) {
-      if (!(d instanceof Date) || isNaN(d.getTime())) return '';
-      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-    }
-
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function parseEuro(str) { const n = parseFloat(String(str ?? '').replace(/[^\d,.-]/g, '').replace(',', '.')); return Number.isNaN(n) ? 0 : n; }
+    function formatEuro(num) { return (Number(num) || 0).toFixed(2).replace('.', ',') + ' €'; }
+    function formatRuDate(d) { return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; }
     function parseRuDate(str) {
       if (!str) return null;
-      const m = String(str).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      const m = String(str).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
       if (!m) return null;
-      const dt = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
-      return isNaN(dt.getTime()) ? null : dt;
+      let y = parseInt(m[3], 10);
+      if (y < 100) y += 2000;
+      return new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
     }
-
-    function getDaysDiff(ruDateStr) {
-      const dt = parseRuDate(ruDateStr);
-      if (!dt) return null;
+    function getDaysDiff(dateStr) {
+      const target = parseRuDate(dateStr);
+      if (!target) return null;
       const now = new Date();
       now.setHours(0, 0, 0, 0);
-      dt.setHours(0, 0, 0, 0);
-      return Math.round((dt - now) / 86400000);
+      target.setHours(0, 0, 0, 0);
+      return Math.round((target - now) / 86400000);
     }
-
-    function parseEuro(val) {
-      const cleaned = String(val ?? '').replace(/€/g, '').replace(/\s+/g, '').replace(',', '.').replace(/[^\d.-]/g, '');
-      const n = parseFloat(cleaned);
-      return isNaN(n) ? 0 : n;
-    }
-
-    function formatEuro(num) {
-      return (Number(num) || 0).toFixed(2).replace('.', ',') + ' €';
-    }
-
-    function copyText(text, label) {
+    function copyText(text, label = 'Текст') {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {});
       }
-      showToast(`${label}: ${text}`, 'info');
+      showToast(`${label} скопирован: ${text}`, 'info');
     }
-
     function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastContainer');
-      if (!box) return;
-      const colors = {
-        success: 'bg-emerald-900 text-emerald-100 border-emerald-700',
-        error: 'bg-rose-900 text-rose-100 border-rose-700',
-        info: 'bg-slate-900 text-slate-100 border-slate-700'
-      };
+      const c = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = `px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium animate-fade pointer-events-auto max-w-full break-words ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.remove(); }, 2800);
+      const colors = { success: 'bg-emerald-900 border-emerald-500/50 text-emerald-100', error: 'bg-rose-950 border-rose-500/50 text-rose-100', info: 'bg-slate-900 border-sky-500/40 text-slate-100' };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 animate-fade pointer-events-auto max-w-full ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span class="break-words">${esc(msg)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2800);
     }
 
-    window.addEventListener('DOMContentLoaded', initAuth);
+    initAuth();
   </script>
 </body>
 </html>
