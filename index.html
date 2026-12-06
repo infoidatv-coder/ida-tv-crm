@@ -2,405 +2,1460 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IDATV CRM — ТВ, Интернет, Счета, Оборудование</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IDA-TV CRM — Портал для ПК и телефона</title>
   <style>
     :root {
       --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #162033;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #0284c7;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --surface: #1e293b;
+      --card: #ffffff;
+      --card-muted: #f8fafc;
+      --text: #0f172a;
+      --text-light: #f8fafc;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --border: #cbd5e1;
       --radius: 12px;
     }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(2, 132, 199, 0.16);
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #eef2f6;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Защита от автозума полей ввода на смартфонах */
+    @media (max-width: 768px) {
+      input, select, textarea, button {
+        font-size: 16px !important;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Экран входа */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #0f766e 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.35);
+      border: 1px solid #e2e8f0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quick-users {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-user-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-user-btn:hover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    /* Шапка и навигация */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      color: var(--text-light);
+      border-bottom: 1px solid #1e293b;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .op-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tabs-bar {
+      background: #0b1120;
+      border-top: 1px solid #1e293b;
+    }
+
+    .tabs-scroll {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #26354d;
+      background: #162033;
+      color: #cbd5e1;
+      font-weight: 600;
       font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Основной контейнер */
+    .main-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
     }
 
     .btn {
-      background: var(--accent-2);
-      color: #fff;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 10px;
       border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
       font-weight: 600;
-      transition: background 0.15s, opacity 0.15s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
     }
-    .btn:hover { background: var(--accent); color: #082f49; }
-    .btn.secondary { background: #334155; color: var(--text); }
-    .btn.secondary:hover { background: #475569; color: #fff; }
-    .btn.ok { background: #15803d; color: #fff; }
-    .btn.ok:hover { background: #16a34a; }
-    .btn.warn { background: #b45309; color: #fff; }
-    .btn.warn:hover { background: #d97706; }
-    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px !important;
+      border-radius: 8px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    /* Статусы и бейджи */
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .alert-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #86efac;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    .alert-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #fca5a5;
+    }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .badge.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
-    .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .badge.err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 
-    #authScreen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
     }
-    .auth-card {
+
+    .badge-neutral {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* Таблицы (ПК) и карточки (телефон) */
+    .table-box {
       width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
-    .auth-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted); }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-    }
-    .msg-err { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; white-space: pre-line; }
-    .msg-ok { color: #4ade80; font-size: 13px; margin-top: 8px; min-height: 18px; }
-
-    #appScreen { display: none; min-height: 100vh; }
-    header.topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .sync-status { font-size: 12px; color: var(--muted); }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px 16px 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel-2);
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-bottom: none;
-      border-radius: 10px 10px 0 0;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: var(--bg);
-      color: var(--accent);
-      border-color: var(--border);
-    }
-
-    main.container {
-      padding: 16px;
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .toolbar input, .toolbar select {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .table-wrap {
       overflow-x: auto;
-      border-radius: 10px;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      min-width: 680px;
     }
-    th, td {
-      padding: 9px 10px;
-      text-align: left;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
-      white-space: nowrap;
-    }
+
     th {
-      background: var(--panel-2);
-      color: var(--muted);
-      font-weight: 600;
       position: sticky;
       top: 0;
-    }
-    tbody tr.clickable { cursor: pointer; }
-    tbody tr.clickable:hover { background: rgba(56, 189, 248, 0.08); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: left;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      z-index: 2;
     }
-    .modal-head h3 { margin: 0; font-size: 18px; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      vertical-align: top;
     }
-    .modal-actions {
+
+    tr.data-row {
+      cursor: pointer;
+    }
+
+    tr.data-row:hover {
+      background: #f0f9ff;
+    }
+
+    .mobile-cards {
+      display: none;
+    }
+
+    .m-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .m-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .m-card-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .m-card-line {
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .m-card-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      justify-content: flex-end;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      margin-top: 10px;
     }
 
-    @media (max-width: 640px) {
-      th, td { padding: 8px; font-size: 12px; }
+    .site-comment-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      font-size: 13px;
+      color: #1e293b;
+      word-break: break-word;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-table-wrap {
+        display: none;
+      }
+      .mobile-cards {
+        display: block;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .main-wrap {
+        padding: 10px;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* Модальное окно карточки записи + ручной комментарий сайта */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(2, 6, 23, 0.4);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kv-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .kv-key {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .kv-val {
+      font-size: 14px;
+      color: #0f172a;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Нижняя навигация для телефона */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 45;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: #0f172a;
+        border-top: 1px solid #1e293b;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .m-nav-btn {
+        min-height: 52px;
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 12px !important;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+      }
+      .m-nav-btn.active {
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.1);
+      }
     }
   </style>
 </head>
 <body>
 
-  <section id="authScreen">
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginScreen" class="auth-screen">
     <div class="auth-card">
-      <h1>IDATV CRM</h1>
-      <p>Вход в систему управления клиентами, интернетом, счетами и оборудованием</p>
-      <div class="field">
-        <label for="loginInput">Логин</label>
-        <input id="loginInput" type="text" placeholder="ilya или artem" autocomplete="username" />
+      <div class="brand-row">
+        <div class="brand-badge">TV</div>
+        <div>
+          <h1 style="margin:0;font-size:20px;">IDA-TV CRM</h1>
+          <div style="font-size:13px;color:var(--muted);">Единый вход для ПК и смартфона</div>
+        </div>
       </div>
-      <div class="field">
-        <label for="passwordInput">Пароль</label>
-        <input id="passwordInput" type="password" placeholder="Введите пароль" autocomplete="current-password" />
-      </div>
-      <div class="field">
-        <label for="gasUrlInput">URL веб-приложения Google Apps Script</label>
-        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <button id="loginBtn" class="btn" style="width:100%;">Войти</button>
-      <div id="authError" class="msg-err"></div>
-    </div>
-  </section>
 
-  <section id="appScreen">
-    <header class="topbar">
-      <div class="brand">
-        <span>IDATV CRM</span>
-        <span id="userBadge" class="badge ok"></span>
-        <span id="syncStatus" class="sync-status">Готово</span>
+      <div class="quick-users">
+        <button type="button" class="quick-user-btn" onclick="fillQuickLogin('ilya')">Оператор: ilya</button>
+        <button type="button" class="quick-user-btn" onclick="fillQuickLogin('artem')">Оператор: artem</button>
       </div>
-      <div class="top-actions">
-        <button id="pullBtn" class="btn secondary sm">Загрузить из Google</button>
-        <button id="pushBtn" class="btn ok sm">Выгрузить в Google</button>
-        <button id="passModalBtn" class="btn secondary sm">Сменить пароль</button>
-        <button id="logoutBtn" class="btn warn sm">Выйти</button>
+
+      <form id="loginForm">
+        <label for="loginInput">Логин</label>
+        <input id="loginInput" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="ilya или artem" required />
+
+        <label for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Введите пароль" required />
+
+        <button type="submit" id="loginSubmitBtn" class="btn" style="width:100%;margin-top:4px;">Войти в систему</button>
+      </form>
+
+      <div id="loginAlert" class="alert hidden"></div>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+  <div id="mainApp" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <div class="header-title">IDA-TV CRM</div>
+          <div id="headerStatusText" class="header-sub">Готово к работе</div>
+        </div>
+        <div class="header-controls">
+          <span id="currentUserBadge" class="op-pill">Оператор: —</span>
+          <button type="button" class="btn btn-sm btn-success" onclick="refreshCurrentTabData()">Обновить</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="logoutUser()">Выйти</button>
+        </div>
       </div>
+
+      <nav class="tabs-bar" aria-label="Разделы CRM">
+        <div class="tabs-scroll">
+          <button type="button" class="tab-btn active" data-tab="clients" onclick="switchTab('clients')">Абоненты / Листы</button>
+          <button type="button" class="tab-btn" data-tab="logs" onclick="switchTab('logs')">Лог и заметки сайта</button>
+          <button type="button" class="tab-btn" data-tab="invoices" onclick="switchTab('invoices')">Счета</button>
+          <button type="button" class="tab-btn" data-tab="equipment" onclick="switchTab('equipment')">Оборудование</button>
+          <button type="button" class="tab-btn" data-tab="finance" onclick="switchTab('finance')">Банк / Долги / Кол-во</button>
+          <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Настройки и пароль</button>
+        </div>
+      </nav>
     </header>
 
-    <nav class="tabs" id="tabsNav">
-      <button class="tab-btn active" data-tab="tv">ТВ</button>
-      <button class="tab-btn" data-tab="internet">Интернет</button>
-      <button class="tab-btn" data-tab="invoices">Счета</button>
-      <button class="tab-btn" data-tab="equipment">Оборудование</button>
-      <button class="tab-btn" data-tab="logs">Лог / Банк</button>
-      <button class="tab-btn" data-tab="debts">Долги</button>
-      <button class="tab-btn" data-tab="analytics">Аналитика</button>
-    </nav>
+    <main class="main-wrap">
+      <!-- ВКЛАДКА 1: АБОНЕНТЫ / ЛИСТЫ -->
+      <section id="tab-clients" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Данные из таблицы</h2>
+            <span id="rowsCountBadge" class="badge badge-neutral">Записей: 0</span>
+          </div>
 
-    <main class="container">
-      <div class="kpis" id="kpiRow"></div>
+          <div class="toolbar">
+            <div>
+              <label for="sheetSelect">Лист таблицы</label>
+              <select id="sheetSelect" onchange="onSheetSelectChange()">
+                <option value="Декабрь 26">Декабрь 26</option>
+                <option value="Ноябрь 26">Ноябрь 26</option>
+                <option value="Октябрь 26">Октябрь 26</option>
+                <option value="Январь 27">Январь 27</option>
+                <option value="Интернет">Интернет</option>
+                <option value="Kopio: IDA TV">Kopio: IDA TV</option>
+                <option value="Поиск">Поиск</option>
+              </select>
+            </div>
+            <div>
+              <label for="customSheetInput">Или введите точное имя листа</label>
+              <input id="customSheetInput" type="text" placeholder="Например: Сентябрь 2026" />
+            </div>
+            <div>
+              <label for="searchFilterInput">Быстрый поиск по записям и комментариям</label>
+              <input id="searchFilterInput" type="search" placeholder="Имя, адрес, тел, Arve, комментарий..." oninput="renderCurrentRows()" />
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;">
+              <button type="button" id="loadSheetBtn" class="btn" style="width:100%;" onclick="loadSheetRows()">Загрузить лист</button>
+            </div>
+          </div>
 
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <select id="tvSheetSelect" style="display:none;"></select>
-          <input id="searchInput" type="search" placeholder="Поиск по имени, адресу, телефону, № счёта..." />
-          <select id="statusFilter">
-            <option value="all">Все статусы</option>
-            <option value="paid">Оплачено / Подтверждено</option>
-            <option value="unpaid">Не оплачено / Ожидает</option>
-          </select>
+          <div id="clientsAlert" class="alert hidden"></div>
         </div>
-        <div class="toolbar-right" id="tabActions"></div>
-      </div>
 
-      <div id="tabContent"></div>
+        <div class="panel">
+          <div class="desktop-table-wrap table-box">
+            <table id="clientsTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="clientsMobileCards" class="mobile-cards"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ЛОГ И РУЧНЫЕ КОММЕНТАРИИ САЙТА -->
+      <section id="tab-logs" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Ручной комментарий и рабочий лог сайта</h2>
+            <span class="badge badge-neutral">Только на сайте</span>
+          </div>
+
+          <form id="manualNoteForm" onsubmit="addSiteNote(event)">
+            <div class="toolbar">
+              <div>
+                <label for="noteClientName">Клиент / Тема</label>
+                <input id="noteClientName" type="text" placeholder="Имя клиента или тема записи" required />
+              </div>
+              <div>
+                <label for="notePhone">Телефон (необязательно)</label>
+                <input id="notePhone" type="text" placeholder="372..." />
+              </div>
+              <div>
+                <label for="noteAddress">Адрес / Лист (необязательно)</label>
+                <input id="noteAddress" type="text" placeholder="Город, улица или лист" />
+              </div>
+            </div>
+            <label for="noteText">Комментарий вручную (сохраняется на сайте)</label>
+            <textarea id="noteText" placeholder="Напишите комментарий вручную: договорились о звонке, оплатит после 10 числа, нужен выезд..." required></textarea>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-success">Добавить комментарий на сайт</button>
+              <button type="button" class="btn btn-secondary" onclick="loadSpecificTabSheet('Лог', 'sheetLogExtraView')">Просмотреть лист «Лог»</button>
+            </div>
+          </form>
+          <div id="notesAlert" class="alert hidden"></div>
+          <div id="sheetLogExtraView" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0;">Записи комментариев на сайте</h3>
+          <div id="siteNotesList"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: СЧЕТА -->
+      <section id="tab-invoices" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Отправленные счета</h2>
+            <button type="button" class="btn btn-sm" onclick="loadSpecificTabSheet('Отправленные счета', 'invoicesView')">Загрузить счета</button>
+          </div>
+          <div id="invoicesAlert" class="alert hidden"></div>
+          <div id="invoicesView"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ОБОРУДОВАНИЕ -->
+      <section id="tab-equipment" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Учет оборудования</h2>
+            <button type="button" class="btn btn-sm" onclick="loadSpecificTabSheet('Учет оборудования', 'equipmentView')">Загрузить оборудование</button>
+          </div>
+          <div id="equipmentAlert" class="alert hidden"></div>
+          <div id="equipmentView"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 5: БАНК / ДОЛГИ / КОЛ-ВО -->
+      <section id="tab-finance" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Банк, Записи_Дол и Кол Клиентов</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="loadSpecificTabSheet('Банк', 'financeView')">Банк</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="loadSpecificTabSheet('Записи_Дол', 'financeView')">Записи_Дол</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="loadSpecificTabSheet('Кол Клиентов', 'financeView')">Кол Клиентов</button>
+            </div>
+          </div>
+          <div id="financeAlert" class="alert hidden"></div>
+          <div id="financeView"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 6: НАСТРОЙКИ И ПАРОЛЬ -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="panel">
+            <h3 style="margin-top:0;">Смена пароля оператора</h3>
+            <form id="changePassForm" onsubmit="handleChangePassword(event)">
+              <label for="oldPassInput">Текущий пароль</label>
+              <input id="oldPassInput" type="password" required />
+
+              <label for="newPassInput">Новый пароль</label>
+              <input id="newPassInput" type="password" minlength="4" required />
+
+              <button type="submit" id="changePassBtn" class="btn" style="width:100%;">Сохранить новый пароль</button>
+            </form>
+            <div id="passAlert" class="alert hidden"></div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top:0;">Подключение Web App (Apps Script)</h3>
+            <label for="apiUrlInput">URL веб-приложения Google Apps Script</label>
+            <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="saveApiUrl()">Сохранить URL</button>
+              <button type="button" class="btn btn-secondary" onclick="testBridgePing()">Проверить связь</button>
+            </div>
+            <div id="apiAlert" class="alert hidden"></div>
+          </div>
+        </div>
+      </section>
     </main>
-  </section>
 
-  <div id="modalBackdrop" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">Карточка</h3>
-        <button id="modalCloseBtn" class="btn secondary sm">✕</button>
+    <!-- НИЖНЯЯ ПАНЕЛЬ ДЛЯ ТЕЛЕФОНА -->
+    <div class="mobile-bottom-nav">
+      <button type="button" class="m-nav-btn active" data-mnav="clients" onclick="switchTab('clients')">Абоненты</button>
+      <button type="button" class="m-nav-btn" data-mnav="logs" onclick="switchTab('logs')">Комментарии</button>
+      <button type="button" class="m-nav-btn" data-mnav="invoices" onclick="switchTab('invoices')">Счета</button>
+      <button type="button" class="m-nav-btn" data-mnav="settings" onclick="switchTab('settings')">Настройки</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО КАРТОЧКИ ЗАПИСИ + КОММЕНТАРИЙ ВРУЧНУЮ НА САЙТЕ -->
+  <div id="recordModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="panel-header" style="margin-bottom:8px;">
+        <h3 id="modalTitle" style="margin:0;">Карточка записи</h3>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeRecordModal()">Закрыть</button>
       </div>
-      <div id="modalBody"></div>
+
+      <div id="modalFieldsGrid" class="kv-grid"></div>
+
+      <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
+        <label for="modalSiteCommentInput">Комментарий вручную (только для сайта)</label>
+        <textarea id="modalSiteCommentInput" placeholder="Введите комментарий вручную для этой записи..."></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" onclick="saveModalSiteComment()">Сохранить комментарий на сайте</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearModalSiteComment()">Очистить комментарий</button>
+        </div>
+        <div id="modalCommentAlert" class="alert hidden"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'IDATV_CRM_STATE_V5';
-    const DEFAULT_GAS_URL = '';
-
-    const DEFAULT_DB = {
-      gasUrl: DEFAULT_GAS_URL,
-      token: '',
-      user: null,
-      activeTab: 'tv',
-      activeSheet: 'Ноябрь 26',
-      sheetOrder: ['Ноябрь 26', 'Октябрь 26'],
-      tvSheets: {
-        'Ноябрь 26': [],
-        'Октябрь 26': []
-      },
-      netClients: [],
-      invoices: [],
-      equipment: [],
-      logs: [],
-      bankItems: [],
-      debts: { ilya: [], artem: [], shared: [] },
-      lastSyncedAt: ''
+    const DEFAULT_API_URL = 'ВСТАВЬТЕ_ССЫЛКУ_WEB_APP_URL';
+    const STORAGE_KEYS = {
+      API_URL: 'idatv_crm_api_url_v1',
+      USER: 'idatv_crm_session_user_v1',
+      NOTES: 'idatv_crm_site_notes_v1',
+      ROW_COMMENTS: 'idatv_crm_row_comments_v1'
     };
 
-    let db = loadLocalDb();
+    let state = {
+      user: null,
+      activeTab: 'clients',
+      currentSheet: 'Декабрь 26',
+      headers: [],
+      rows: [],
+      selectedRecord: null,
+      siteNotes: loadJson(STORAGE_KEYS.NOTES, []),
+      rowComments: loadJson(STORAGE_KEYS.ROW_COMMENTS, {})
+    };
 
-    function loadLocalDb() {
+    function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('IDATV_CRM_STATE_V4');
-        if (!raw) return structuredClone(DEFAULT_DB);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_DB),
-          ...parsed,
-          gasUrl: parsed.gasUrl || '',
-          tvSheets: parsed.tvSheets && typeof parsed.tvSheets === 'object' ? parsed.tvSheets : { 'Ноябрь 26': [] },
-          netClients: Array.isArray(parsed.netClients) ? parsed.netClients : [],
-          invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
-          equipment: Array.isArray(parsed.equipment) ? parsed.equipment : [],
-          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-          bankItems: Array.isArray(parsed.bankItems) ? parsed.bankItems : [],
-          debts: parsed.debts && typeof parsed.debts === 'object'
-            ? {
-                ilya: Array.isArray(parsed.debts.ilya) ? parsed.debts.ilya : [],
-                artem: Array.isArray(parsed.debts.artem) ? parsed.debts.artem : [],
-                shared: Array.isArray(parsed.debts.shared) ? parsed.debts.shared : []
-              }
-            : { ilya: [], artem: [], shared: [] }
-        };
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch (_) {
-        return structuredClone(DEFAULT_DB);
+        return fallback;
       }
     }
 
-    function saveLocalDb() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
     }
 
-    function setSyncStatus(text, type = 'muted') {
-      const el = document.getElementById('syncStatus');
+    function getApiUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim();
+      return saved || DEFAULT_API_URL.trim();
+    }
+
+    function showBoxAlert(elId, type, message) {
+      const el = document.getElementById(elId);
       if (!el) return;
-      el.textContent = text;
-      el.style.color = type === 'ok' ? '#4ade80' : type === 'err' ? '#f87171' : '#94a3b8';
+      el.className = 'alert alert-' + type;
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function hideBoxAlert(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = 'alert hidden';
+      el.textContent = '';
+    }
+
+    function fillQuickLogin(loginName) {
+      const loginInput = document.getElementById('loginInput');
+      const passInput = document.getElementById('passwordInput');
+      if (loginInput) loginInput.value = loginName;
+      if (passInput) passInput.focus();
+    }
+
+    async function postToBridge(payload) {
+      const url = getApiUrl();
+      if (!url || url.includes('ВСТАВЬТЕ_ССЫЛКУ')) {
+        throw new Error('Не указан URL веб-приложения Google Apps Script. Откройте Настройки и укажите ссылку.');
+      }
+
+      const response = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error('Ошибка ответа сервера: HTTP ' + response.status);
+      }
+
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Сервер вернул некорректный ответ. Проверьте доступ развертывания (Все / Anyone).');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBoxAlert('loginAlert');
+
+      const login = document.getElementById('loginInput').value.trim();
+      const password = document.getElementById('passwordInput').value.trim();
+      const btn = document.getElementById('loginSubmitBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Вход...';
+
+      try {
+        const res = await postToBridge({ action: 'login', login, password });
+        if (!res || !res.ok) {
+          showBoxAlert('loginAlert', 'err', (res && res.error) || 'Неверный логин или пароль');
+          return;
+        }
+        state.user = res.user;
+        saveJson(STORAGE_KEYS.USER, res.user);
+        enterApp();
+      } catch (err) {
+        showBoxAlert('loginAlert', 'err', err.message || 'Ошибка входа');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти в систему';
+      }
+    });
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
+      const u = state.user || {};
+      document.getElementById('currentUserBadge').textContent = 'Оператор: ' + (u.name || u.login || '—');
+      document.getElementById('headerStatusText').textContent = 'Сессия активна • ' + (u.login || '');
+      document.getElementById('apiUrlInput').value = getApiUrl();
+
+      if (u.page) {
+        const select = document.getElementById('sheetSelect');
+        const exists = Array.from(select.options).some(opt => opt.value === u.page);
+        if (exists) {
+          select.value = u.page;
+        } else {
+          document.getElementById('customSheetInput').value = u.page;
+        }
+      }
+
+      renderSiteNotes();
+      switchTab('clients');
+      loadSheetRows();
+    }
+
+    function logoutUser() {
+      state.user = null;
+      try { localStorage.removeItem(STORAGE_KEYS.USER); } catch (_) {}
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById('tab-' + tabName);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+
+      document.querySelectorAll('.m-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mnav === tabName);
+      });
+
+      if (tabName === 'logs') {
+        renderSiteNotes();
+      }
+    }
+
+    function refreshCurrentTabData() {
+      if (state.activeTab === 'invoices') {
+        loadSpecificTabSheet('Отправленные счета', 'invoicesView');
+      } else if (state.activeTab === 'equipment') {
+        loadSpecificTabSheet('Учет оборудования', 'equipmentView');
+      } else if (state.activeTab === 'finance') {
+        loadSpecificTabSheet('Записи_Дол', 'financeView');
+      } else {
+        loadSheetRows();
+      }
+    }
+
+    function onSheetSelectChange() {
+      document.getElementById('customSheetInput').value = '';
+    }
+
+    function getTargetSheetName(overrideName) {
+      if (overrideName) return String(overrideName).trim();
+      const custom = document.getElementById('customSheetInput').value.trim();
+      if (custom) return custom;
+      return document.getElementById('sheetSelect').value.trim();
+    }
+
+    function makeRecordCommentKey(sheetName, row, rowIdx) {
+      const firstVal = Object.values(row || {}).find(v => String(v || '').trim() !== '') || '';
+      return String(sheetName || 'sheet') + '::' + String(row._rowNumber || rowIdx) + '::' + String(firstVal).slice(0, 40);
+    }
+
+    async function loadSheetRows(overrideSheetName) {
+      hideBoxAlert('clientsAlert');
+      const sheetName = getTargetSheetName(overrideSheetName);
+      if (!sheetName) {
+        showBoxAlert('clientsAlert', 'err', 'Укажите название листа');
+        return;
+      }
+
+      const btn = document.getElementById('loadSheetBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Загрузка...';
+      }
+
+      try {
+        const res = await postToBridge({ action: 'getSheetData', sheetName });
+        if (!res || !res.ok) {
+          showBoxAlert('clientsAlert', 'err', (res && res.error) || 'Не удалось загрузить лист');
+          return;
+        }
+        state.currentSheet = sheetName;
+        state.headers = Array.isArray(res.headers) ? res.headers : [];
+        state.rows = Array.isArray(res.rows) ? res.rows : [];
+        renderCurrentRows();
+        showBoxAlert('clientsAlert', 'ok', 'Загружен лист «' + sheetName + '» — строк: ' + state.rows.length);
+      } catch (err) {
+        showBoxAlert('clientsAlert', 'err', err.message || 'Ошибка при загрузке');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Загрузить лист';
+        }
+      }
+    }
+
+    function renderCurrentRows() {
+      const query = (document.getElementById('searchFilterInput').value || '').trim().toLowerCase();
+      const headers = state.headers || [];
+      const allRows = state.rows || [];
+
+      const filtered = allRows
+        .map((row, idx) => ({ row, idx, cKey: makeRecordCommentKey(state.currentSheet, row, idx) }))
+        .filter(({ row, cKey }) => {
+          if (!query) return true;
+          const commentTxt = String(state.rowComments[cKey] || '').toLowerCase();
+          if (commentTxt.includes(query)) return true;
+          return Object.values(row).some(val => String(val || '').toLowerCase().includes(query));
+        });
+
+      document.getElementById('rowsCountBadge').textContent = 'Записей: ' + filtered.length + ' / ' + allRows.length;
+
+      const table = document.getElementById('clientsTable');
+      const thead = table.querySelector('thead');
+      const tbody = table.querySelector('tbody');
+      const mobileBox = document.getElementById('clientsMobileCards');
+
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+      mobileBox.innerHTML = '';
+
+      if (!headers.length || !filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">Нет данных по выбранному листу или фильтру</td></tr>';
+        mobileBox.innerHTML = '<div class="m-card" style="text-align:center;color:var(--muted);">Нет записей для отображения</div>';
+        return;
+      }
+
+      const visibleCols = headers.slice(0, 8);
+      const trHead = document.createElement('tr');
+      visibleCols.forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        trHead.appendChild(th);
+      });
+      const thComment = document.createElement('th');
+      thComment.textContent = 'Комментарий сайта';
+      trHead.appendChild(thComment);
+      thead.appendChild(trHead);
+
+      filtered.forEach(({ row, idx, cKey }) => {
+        const commentVal = state.rowComments[cKey] || '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'data-row';
+        visibleCols.forEach(h => {
+          const td = document.createElement('td');
+          td.textContent = row[h] || '';
+          tr.appendChild(td);
+        });
+
+        const tdComment = document.createElement('td');
+        if (commentVal) {
+          tdComment.innerHTML = '<span class="badge badge-ok">Есть</span> <span style="font-size:12px;">' + escapeHtml(commentVal) + '</span>';
+        } else {
+          tdComment.innerHTML = '<span style="color:var(--muted);font-size:12px;">Нажмите для заметки</span>';
+        }
+        tr.appendChild(tdComment);
+        tr.addEventListener('click', () => openRecordModal(state.currentSheet, headers, row, cKey));
+        tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'm-card';
+        const titleText = row[visibleCols[0]] || ('Запись #' + (idx + 1));
+        const subLines = visibleCols.slice(1, 5)
+          .filter(h => String(row[h] || '').trim() !== '')
+          .map(h => '<div class="m-card-line"><strong>' + escapeHtml(h) + ':</strong> ' + escapeHtml(row[h]) + '</div>')
+          .join('');
+
+        card.innerHTML =
+          '<div class="m-card-head">' +
+            '<div class="m-card-title">' + escapeHtml(titleText) + '</div>' +
+            '<span class="badge ' + (commentVal ? 'badge-ok' : 'badge-neutral') + '">' + (commentVal ? 'Комментарий' : 'Карточка') + '</span>' +
+          '</div>' +
+          subLines +
+          (commentVal ? '<div class="site-comment-box"><strong>Комментарий сайта:</strong> ' + escapeHtml(commentVal) + '</div>' : '') +
+          '<div class="m-card-actions">' +
+            '<button type="button" class="btn btn-sm" style="flex:1;">Открыть и написать комментарий</button>' +
+          '</div>';
+
+        card.querySelector('button').addEventListener('click', () => openRecordModal(state.currentSheet, headers, row, cKey));
+        mobileBox.appendChild(card);
+      });
+    }
+
+    function openRecordModal(sheetName, headers, row, commentKey) {
+      state.selectedRecord = { sheetName, headers, row, commentKey };
+      const firstVal = row[headers[0]] || row['Имя Фамилия'] || row['Имя клиента'] || 'Карточка записи';
+      document.getElementById('modalTitle').textContent = firstVal;
+
+      const grid = document.getElementById('modalFieldsGrid');
+      grid.innerHTML = '';
+
+      headers.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'kv-item';
+        item.innerHTML =
+          '<div class="kv-key">' + escapeHtml(h) + '</div>' +
+          '<div class="kv-val">' + escapeHtml(row[h] || '—') + '</div>';
+        grid.appendChild(item);
+      });
+
+      document.getElementById('modalSiteCommentInput').value = state.rowComments[commentKey] || '';
+      hideBoxAlert('modalCommentAlert');
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('recordModal').classList.add('hidden');
+      state.selectedRecord = null;
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'recordModal') {
+        closeRecordModal();
+      }
+    }
+
+    function saveModalSiteComment() {
+      if (!state.selectedRecord) return;
+      const txt = document.getElementById('modalSiteCommentInput').value.trim();
+      const cKey = state.selectedRecord.commentKey;
+
+      if (txt) {
+        state.rowComments[cKey] = txt;
+      } else {
+        delete state.rowComments[cKey];
+      }
+      saveJson(STORAGE_KEYS.ROW_COMMENTS, state.rowComments);
+      renderCurrentRows();
+      if (window.__lastGenericSheet) {
+        const idx = window.__lastGenericSheet.rows.findIndex(r => makeRecordCommentKey(window.__lastGenericSheet.sheetName, r, window.__lastGenericSheet.rows.indexOf(r)) === cKey);
+        if (idx >= 0) {
+          const containerMap = {
+            'Отправленные счета': 'invoicesView',
+            'Учет оборудования': 'equipmentView',
+            'Банк': 'financeView',
+            'Записи_Дол': 'financeView',
+            'Кол Клиентов': 'financeView',
+            'Лог': 'sheetLogExtraView'
+          };
+          const targetEl = document.getElementById(containerMap[window.__lastGenericSheet.sheetName] || '');
+          if (targetEl) {
+            renderGenericSheetView(window.__lastGenericSheet.sheetName, window.__lastGenericSheet.headers, window.__lastGenericSheet.rows, targetEl);
+          }
+        }
+      }
+      showBoxAlert('modalCommentAlert', 'ok', 'Комментарий сохранён на сайте');
+    }
+
+    function clearModalSiteComment() {
+      if (!state.selectedRecord) return;
+      document.getElementById('modalSiteCommentInput').value = '';
+      delete state.rowComments[state.selectedRecord.commentKey];
+      saveJson(STORAGE_KEYS.ROW_COMMENTS, state.rowComments);
+      renderCurrentRows();
+      showBoxAlert('modalCommentAlert', 'warn', 'Комментарий удалён с сайта');
+    }
+
+    function addSiteNote(e) {
+      e.preventDefault();
+      hideBoxAlert('notesAlert');
+
+      const clientName = document.getElementById('noteClientName').value.trim();
+      const phone = document.getElementById('notePhone').value.trim();
+      const address = document.getElementById('noteAddress').value.trim();
+      const comment = document.getElementById('noteText').value.trim();
+
+      if (!clientName || !comment) {
+        showBoxAlert('notesAlert', 'err', 'Укажите клиента/тему и текст комментария');
+        return;
+      }
+
+      const now = new Date();
+      const stamp = now.toLocaleString('ru-RU');
+      const operator = (state.user && (state.user.name || state.user.login)) || 'Оператор';
+
+      state.siteNotes.unshift({
+        id: 'note_' + Date.now(),
+        createdAt: stamp,
+        operator,
+        clientName,
+        phone,
+        address,
+        comment
+      });
+
+      saveJson(STORAGE_KEYS.NOTES, state.siteNotes);
+      document.getElementById('manualNoteForm').reset();
+      renderSiteNotes();
+      showBoxAlert('notesAlert', 'ok', 'Комментарий добавлен на сайт');
+    }
+
+    function editSiteNote(noteId) {
+      const item = state.siteNotes.find(n => n.id === noteId);
+      if (!item) return;
+      const updated = prompt('Изменить комментарий вручную:', item.comment);
+      if (updated === null) return;
+      item.comment = updated.trim();
+      item.updatedAt = new Date().toLocaleString('ru-RU');
+      saveJson(STORAGE_KEYS.NOTES, state.siteNotes);
+      renderSiteNotes();
+    }
+
+    function deleteSiteNote(noteId) {
+      state.siteNotes = state.siteNotes.filter(n => n.id !== noteId);
+      saveJson(STORAGE_KEYS.NOTES, state.siteNotes);
+      renderSiteNotes();
+    }
+
+    function renderSiteNotes() {
+      const box = document.getElementById('siteNotesList');
+      if (!box) return;
+
+      if (!state.siteNotes.length) {
+        box.innerHTML = '<div style="color:var(--muted);padding:12px 0;">Пока нет ручных комментариев на сайте. Добавьте первый выше.</div>';
+        return;
+      }
+
+      box.innerHTML = state.siteNotes.map(n =>
+        '<div class="m-card">' +
+          '<div class="m-card-head">' +
+            '<div>' +
+              '<div class="m-card-title">' + escapeHtml(n.clientName) + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);">' + escapeHtml(n.createdAt) + ' • ' + escapeHtml(n.operator) + (n.phone ? ' • ' + escapeHtml(n.phone) : '') + (n.address ? ' • ' + escapeHtml(n.address) : '') + '</div>' +
+            '</div>' +
+            '<span class="badge badge-ok">Сайт</span>' +
+          '</div>' +
+          '<div class="site-comment-box">' + escapeHtml(n.comment) + '</div>' +
+          '<div class="m-card-actions">' +
+            '<button type="button" class="btn btn-sm btn-secondary" onclick="editSiteNote(\'' + escapeAttr(n.id) + '\')">Изменить</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="deleteSiteNote(\'' + escapeAttr(n.id) + '\')">Удалить</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    async function loadSpecificTabSheet(sheetName, containerId) {
+      const alertMap = {
+        invoicesView: 'invoicesAlert',
+        equipmentView: 'equipmentAlert',
+        financeView: 'financeAlert',
+        sheetLogExtraView: 'notesAlert'
+      };
+      const alertId = alertMap[containerId] || 'clientsAlert';
+      hideBoxAlert(alertId);
+
+      const target = document.getElementById(containerId);
+      if (target) target.innerHTML = '<div style="color:var(--muted);padding:12px 0;">Загрузка данных из листа «' + escapeHtml(sheetName) + '»...</div>';
+
+      try {
+        const res = await postToBridge({ action: 'getSheetData', sheetName });
+        if (!res || !res.ok) {
+          showBoxAlert(alertId, 'err', (res && res.error) || 'Ошибка загрузки листа');
+          if (target) target.innerHTML = '';
+          return;
+        }
+        renderGenericSheetView(sheetName, res.headers || [], res.rows || [], target);
+        showBoxAlert(alertId, 'ok', 'Загружено записей из «' + sheetName + '»: ' + (res.rows || []).length);
+      } catch (err) {
+        showBoxAlert(alertId, 'err', err.message || 'Ошибка загрузки');
+        if (target) target.innerHTML = '';
+      }
+    }
+
+    function renderGenericSheetView(sheetName, headers, rows, container) {
+      if (!container) return;
+      if (!headers.length || !rows.length) {
+        container.innerHTML = '<div style="color:var(--muted);padding:12px 0;">Лист «' + escapeHtml(sheetName) + '» пуст или не содержит строк данных.</div>';
+        return;
+      }
+
+      const cols = headers.slice(0, 7);
+      const thHtml = cols.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '<th>Комментарий сайта</th>';
+      const bodyHtml = rows.map((row, idx) => {
+        const cKey = makeRecordCommentKey(sheetName, row, idx);
+        const cVal = state.rowComments[cKey] || '';
+        const tds = cols.map(h => '<td>' + escapeHtml(row[h] || '') + '</td>').join('');
+        return '<tr class="data-row" onclick=\'openModalFromJson(' + JSON.stringify(sheetName) + ',' + idx + ')\'>' +
+          tds +
+          '<td>' + (cVal ? '<span class="badge badge-ok">' + escapeHtml(cVal) + '</span>' : '<span style="color:var(--muted);font-size:12px;">Добавить</span>') +
+        '</tr>';
+      }).join('');
+
+      window.__lastGenericSheet = { sheetName, headers, rows };
+
+      container.innerHTML =
+        '<div class="desktop-table-wrap table-box">' +
+          '<table><thead><tr>' + thHtml + '</tr></thead><tbody>' + bodyHtml + '</tbody></table>' +
+        '</div>' +
+        '<div class="mobile-cards">' +
+          rows.map((row, idx) => {
+            const cKey = makeRecordCommentKey(sheetName, row, idx);
+            const cVal = state.rowComments[cKey] || '';
+            const title = row[cols[0]] || ('Строка #' + (idx + 1));
+            const lines = cols.slice(1, 5)
+              .filter(h => String(row[h] || '').trim() !== '')
+              .map(h => '<div class="m-card-line"><strong>' + escapeHtml(h) + ':</strong> ' + escapeHtml(row[h]) + '</div>')
+              .join('');
+            return '<div class="m-card">' +
+              '<div class="m-card-title" style="margin-bottom:6px;">' + escapeHtml(title) + '</div>' +
+              lines +
+              (cVal ? '<div class="site-comment-box"><strong>Комментарий сайта:</strong> ' + escapeHtml(cVal) + '</div>' : '') +
+              '<div class="m-card-actions">' +
+                '<button type="button" class="btn btn-sm" style="flex:1;" onclick=\'openModalFromJson(' + JSON.stringify(sheetName) + ',' + idx + ')\'>Открыть и прокомментировать</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
+    function openModalFromJson(sheetName, idx) {
+      const pack = window.__lastGenericSheet;
+      if (!pack || !pack.rows[idx]) return;
+      const row = pack.rows[idx];
+      const cKey = makeRecordCommentKey(sheetName, row, idx);
+      openRecordModal(sheetName, pack.headers, row, cKey);
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      hideBoxAlert('passAlert');
+
+      if (!state.user || !state.user.login) {
+        showBoxAlert('passAlert', 'err', 'Сессия пользователя не найдена');
+        return;
+      }
+
+      const oldPassword = document.getElementById('oldPassInput').value.trim();
+      const newPassword = document.getElementById('newPassInput').value.trim();
+      const btn = document.getElementById('changePassBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Сохранение...';
+
+      try {
+        const res = await postToBridge({
+          action: 'changePassword',
+          login: state.user.login,
+          oldPassword,
+          newPassword
+        });
+        if (!res || !res.ok) {
+          showBoxAlert('passAlert', 'err', (res && res.error) || 'Не удалось сменить пароль');
+          return;
+        }
+        document.getElementById('changePassForm').reset();
+        showBoxAlert('passAlert', 'ok', res.message || 'Пароль успешно обновлён');
+      } catch (err) {
+        showBoxAlert('passAlert', 'err', err.message || 'Ошибка смены пароля');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить новый пароль';
+      }
+    }
+
+    function saveApiUrl() {
+      hideBoxAlert('apiAlert');
+      const url = document.getElementById('apiUrlInput').value.trim();
+      if (!url) {
+        showBoxAlert('apiAlert', 'err', 'Введите корректный Web App URL');
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.API_URL, url);
+        showBoxAlert('apiAlert', 'ok', 'URL сохранён на устройстве');
+      } catch (_) {
+        showBoxAlert('apiAlert', 'err', 'Не удалось сохранить URL в хранилище браузера');
+      }
+    }
+
+    async function testBridgePing() {
+      hideBoxAlert('apiAlert');
+      try {
+        const res = await postToBridge({ action: 'ping' });
+        if (res && res.ok) {
+          showBoxAlert('apiAlert', 'ok', 'Связь с сервером установлена: ' + (res.message || 'OK'));
+        } else {
+          showBoxAlert('apiAlert', 'err', (res && res.error) || 'Сервер вернул ошибку');
+        }
+      } catch (err) {
+        showBoxAlert('apiAlert', 'err', err.message || 'Ошибка соединения');
+      }
     }
 
     function escapeHtml(str) {
@@ -408,1065 +1463,18 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function parseNum(v) {
-      if (typeof v === 'number') return isFinite(v) ? v : 0;
-      const n = parseFloat(String(v || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
-      return isFinite(n) ? n : 0;
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'");
     }
 
-    function formatDateRu(d) {
-      const dt = d instanceof Date ? d : new Date(d);
-      if (isNaN(dt.getTime())) return '';
-      const dd = String(dt.getDate()).padStart(2, '0');
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      const yyyy = dt.getFullYear();
-      return `${dd}.${mm}.${yyyy}`;
-    }
-
-    function parseDateRu(str) {
-      if (!str) return null;
-      const m = String(str).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-      if (m) {
-        return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-      }
-      const d = new Date(str);
-      return isNaN(d.getTime()) ? null : d;
-    }
-
-    function addMonthsRu(dateStr, monthsToAdd) {
-      const base = parseDateRu(dateStr) || new Date();
-      const next = new Date(base.getFullYear(), base.getMonth() + Number(monthsToAdd || 1), base.getDate());
-      return formatDateRu(next);
-    }
-
-    function addYearsRu(dateStr, yearsToAdd) {
-      const base = parseDateRu(dateStr) || new Date();
-      const next = new Date(base.getFullYear() + Number(yearsToAdd || 1), base.getMonth(), base.getDate());
-      return formatDateRu(next);
-    }
-
-    function addLog(entry) {
-      db.logs.unshift({
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        fullName: entry.fullName || '',
-        phone: entry.phone || '',
-        address: entry.address || '',
-        amount: parseNum(entry.amount),
-        paidUntil: entry.paidUntil || '',
-        date: formatDateRu(new Date()),
-        comment: entry.comment || '',
-        paid: Boolean(entry.paid),
-        operator: (db.user && (db.user.name || db.user.login)) || 'Система'
-      });
-    }
-
-    /**
-     * Надёжный вызов Google Apps Script:
-     * 1) Пробует POST
-     * 2) При любой сетевой ошибке / CORS / file:// автоматически переключается на JSONP (<script>)
-     */
-    function jsonpRequest(baseUrl, paramsMap, timeoutMs = 20000) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__idatv_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const urlObj = new URL(baseUrl);
-        Object.entries(paramsMap || {}).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && String(v) !== '') {
-            urlObj.searchParams.set(k, String(v));
-          }
-        });
-        urlObj.searchParams.set('callback', cbName);
-
-        const script = document.createElement('script');
-        let done = false;
-
-        const cleanup = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        };
-
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Таймаут ответа от Google Apps Script'));
-        }, timeoutMs);
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('Не удалось загрузить скрипт с Google Apps Script (проверь URL и доступ "Все")'));
-        };
-
-        script.src = urlObj.toString();
-        document.head.appendChild(script);
-      });
-    }
-
-    async function callGas(action, payload = {}) {
-      const rawUrl = (db.gasUrl || document.getElementById('gasUrlInput').value || '').trim();
-      if (!rawUrl) throw new Error('Не указан URL веб-приложения Google Apps Script');
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(rawUrl)) {
-        throw new Error('URL должен начинаться с https://script.google.com/macros/s/... и заканчиваться на /exec');
-      }
-      db.gasUrl = rawUrl;
-      saveLocalDb();
-
-      const queryParams = {
-        action,
-        token: db.token || ''
-      };
-      if (payload.login) queryParams.login = payload.login;
-      if (payload.password) queryParams.password = payload.password;
-      if (payload.currentPassword) queryParams.currentPassword = payload.currentPassword;
-      if (payload.newPassword) queryParams.newPassword = payload.newPassword;
-
-      const bodyData = {
-        action,
-        token: db.token || '',
-        ...payload
-      };
-
-      // Для больших записей (syncFull) сначала пробуем POST, при ошибке — пробуем через JSONP с payload
-      try {
-        const res = await fetch(rawUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(bodyData)
-        });
-        const text = await res.text();
-        const json = JSON.parse(text);
-        if (!json || !json.ok) {
-          throw new Error((json && json.error) || 'Ошибка ответа сервера');
-        }
-        return json;
-      } catch (postErr) {
-        const jsonpParams = { ...queryParams };
-        if (action === 'syncFull' && payload.payload) {
-          const serialized = JSON.stringify(payload.payload);
-          if (serialized.length < 6000) {
-            jsonpParams.payload = serialized;
-          }
-        }
-        const jsonpRes = await jsonpRequest(rawUrl, jsonpParams);
-        if (!jsonpRes || !jsonpRes.ok) {
-          throw new Error((jsonpRes && jsonpRes.error) || postErr.message || 'Ошибка соединения с Google Apps Script');
-        }
-        return jsonpRes;
-      }
-    }
-
-    document.getElementById('gasUrlInput').value = db.gasUrl || '';
-
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      const login = document.getElementById('loginInput').value.trim().toLowerCase();
-      const password = document.getElementById('passwordInput').value;
-      const gasUrl = document.getElementById('gasUrlInput').value.trim();
-      const errEl = document.getElementById('authError');
-      errEl.textContent = '';
-
-      if (!login || !password) {
-        errEl.textContent = 'Введите логин и пароль';
-        return;
-      }
-
-      db.gasUrl = gasUrl;
-      saveLocalDb();
-
-      const btn = document.getElementById('loginBtn');
-      btn.disabled = true;
-      btn.textContent = 'Входим...';
-
-      try {
-        if (gasUrl) {
-          const resp = await callGas('login', { login, password });
-          db.token = resp.token || '';
-          db.user = resp.user || { login, name: login, role: 'user' };
-          saveLocalDb();
-          showApp();
-          await pullFromGoogle(true);
-          return;
-        }
-
-        if ((login === 'ilya' || login === 'artem') && password === 'idatv2026') {
-          db.user = { login, name: login === 'ilya' ? 'Илья' : 'Артём', role: login === 'ilya' ? 'admin' : 'operator' };
-          db.token = '';
-          saveLocalDb();
-          showApp();
-          setSyncStatus('Локальный режим (URL Apps Script не указан)', 'warn');
-        } else {
-          errEl.textContent = 'Неверный логин или пароль';
-        }
-      } catch (err) {
-        errEl.textContent = 'Ошибка входа: ' + (err && err.message ? err.message : String(err));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Войти';
-      }
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      db.token = '';
-      db.user = null;
-      saveLocalDb();
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'flex';
-    });
-
-    function showApp() {
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('appScreen').style.display = 'block';
-      const badge = document.getElementById('userBadge');
-      badge.textContent = `${db.user.name || db.user.login} (${db.user.role || 'user'})`;
-      renderAll();
-    }
-
-    if (db.user) {
-      showApp();
-    }
-
-    async function pullFromGoogle(silent = false) {
-      if (!db.gasUrl) {
-        if (!silent) alert('Укажите URL Google Apps Script в настройках входа.');
-        return;
-      }
-      setSyncStatus('Загрузка из Google...', 'muted');
-      try {
-        const res = await callGas('pullAll');
-        const d = res.data || {};
-        if (d.tvSheets && typeof d.tvSheets === 'object') {
-          db.tvSheets = d.tvSheets;
-        }
-        if (Array.isArray(d.sheetOrder) && d.sheetOrder.length) {
-          db.sheetOrder = d.sheetOrder;
-        }
-        if (d.activeSheet) {
-          db.activeSheet = d.activeSheet;
-        } else if (db.sheetOrder.length) {
-          db.activeSheet = db.sheetOrder[0];
-        }
-        if (Array.isArray(d.netClients)) db.netClients = d.netClients;
-        if (Array.isArray(d.invoices)) db.invoices = d.invoices;
-        if (Array.isArray(d.equipment)) db.equipment = d.equipment;
-        if (Array.isArray(d.logs)) db.logs = d.logs;
-        if (Array.isArray(d.bankItems)) db.bankItems = d.bankItems;
-        if (d.debts && typeof d.debts === 'object') {
-          db.debts = {
-            ilya: Array.isArray(d.debts.ilya) ? d.debts.ilya : [],
-            artem: Array.isArray(d.debts.artem) ? d.debts.artem : [],
-            shared: Array.isArray(d.debts.shared) ? d.debts.shared : []
-          };
-        }
-        db.lastSyncedAt = res.pulledAt || new Date().toISOString();
-        saveLocalDb();
-        setSyncStatus('Синхронизировано: ' + new Date(db.lastSyncedAt).toLocaleTimeString(), 'ok');
-        renderAll();
-      } catch (err) {
-        setSyncStatus('Ошибка загрузки: ' + err.message, 'err');
-        if (!silent) alert('Ошибка загрузки из Google: ' + err.message);
-      }
-    }
-
-    async function pushToGoogle(silent = false) {
-      if (!db.gasUrl) {
-        if (!silent) alert('Укажите URL Google Apps Script.');
-        return;
-      }
-      setSyncStatus('Выгрузка в Google...', 'muted');
-      try {
-        const res = await callGas('syncFull', {
-          payload: {
-            netClients: db.netClients,
-            invoices: db.invoices,
-            equipment: db.equipment,
-            logs: db.logs,
-            bankItems: db.bankItems,
-            debts: db.debts,
-            activeSheet: db.activeSheet
-          }
-        });
-        db.lastSyncedAt = res.syncedAt || new Date().toISOString();
-        saveLocalDb();
-        setSyncStatus('Выгружено в Google: ' + new Date(db.lastSyncedAt).toLocaleTimeString(), 'ok');
-        if (!silent) alert('Данные синхронизированы с Google Таблицей.');
-      } catch (err) {
-        setSyncStatus('Ошибка выгрузки: ' + err.message, 'err');
-        if (!silent) alert('Ошибка выгрузки в Google: ' + err.message);
-      }
-    }
-
-    document.getElementById('pullBtn').addEventListener('click', () => pullFromGoogle(false));
-    document.getElementById('pushBtn').addEventListener('click', () => pushToGoogle(false));
-
-    document.getElementById('passModalBtn').addEventListener('click', () => {
-      openModal('Сменить пароль', `
-        <div class="field">
-          <label>Текущий пароль</label>
-          <input id="curPassInput" type="password" />
-        </div>
-        <div class="field">
-          <label>Новый пароль</label>
-          <input id="newPassInput" type="password" />
-        </div>
-        <div id="passModalMsg" class="msg-err"></div>
-        <div class="modal-actions">
-          <button id="savePassBtn" class="btn">Сохранить пароль</button>
-        </div>
-      `);
-
-      document.getElementById('savePassBtn').addEventListener('click', async () => {
-        const currentPassword = document.getElementById('curPassInput').value;
-        const newPassword = document.getElementById('newPassInput').value;
-        const msgEl = document.getElementById('passModalMsg');
-        msgEl.className = 'msg-err';
-        msgEl.textContent = '';
-        try {
-          const resp = await callGas('changePassword', { currentPassword, newPassword });
-          msgEl.className = 'msg-ok';
-          msgEl.textContent = resp.message || 'Пароль обновлён';
-        } catch (err) {
-          msgEl.textContent = err.message;
-        }
-      });
-    });
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        db.activeTab = btn.dataset.tab;
-        saveLocalDb();
-        renderAll();
-      });
-    });
-
-    document.getElementById('tvSheetSelect').addEventListener('change', (e) => {
-      db.activeSheet = e.target.value;
-      saveLocalDb();
-      renderAll();
-    });
-
-    document.getElementById('searchInput').addEventListener('input', renderAll);
-    document.getElementById('statusFilter').addEventListener('change', renderAll);
-
-    const modalBackdrop = document.getElementById('modalBackdrop');
-    function openModal(title, html) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = html;
-      modalBackdrop.classList.add('open');
-    }
-    function closeModal() {
-      modalBackdrop.classList.remove('open');
-    }
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeModal();
-    });
-
-    function openClientCard(clientName, phone = '', address = '') {
-      const targetName = String(clientName || '').trim().toLowerCase();
-      const targetPhone = String(phone || '').replace(/\D/g, '');
-      const targetAddr = String(address || '').trim().toLowerCase();
-
-      const matchesPerson = (item) => {
-        const n = String(item.fullName || item.client || '').trim().toLowerCase();
-        const p = String(item.phone || '').replace(/\D/g, '');
-        const a = String(item.address || '').trim().toLowerCase();
-        if (targetName && n.includes(targetName)) return true;
-        if (targetPhone && p && p.includes(targetPhone)) return true;
-        if (targetAddr && a && a.includes(targetAddr)) return true;
-        return false;
-      };
-
-      const tvMatches = [];
-      Object.entries(db.tvSheets || {}).forEach(([sheetName, rows]) => {
-        (rows || []).forEach(r => {
-          if (matchesPerson(r)) tvMatches.push({ ...r, _sheet: sheetName });
-        });
-      });
-
-      const netMatches = (db.netClients || []).filter(matchesPerson);
-      const invMatches = (db.invoices || []).filter(matchesPerson);
-      const eqMatches = (db.equipment || []).filter(eq => {
-        const c = String(eq.client || '').trim().toLowerCase();
-        return targetName && c.includes(targetName);
-      });
-
-      const primary = tvMatches[0] || netMatches[0] || invMatches[0] || { fullName: clientName, phone, address };
-
-      openModal(`Карточка: ${escapeHtml(primary.fullName || 'Клиент')}`, `
-        <div class="grid-2">
-          <div><strong>Имя:</strong> ${escapeHtml(primary.fullName || '—')}</div>
-          <div><strong>Телефон:</strong> ${escapeHtml(primary.phone || '—')}</div>
-          <div><strong>Адрес:</strong> ${escapeHtml(primary.address || '—')}</div>
-          <div><strong>E-mail:</strong> ${escapeHtml(primary.email || '—')}</div>
-        </div>
-
-        <h4 style="margin:14px 0 6px;">ТВ подписки (${tvMatches.length})</h4>
-        ${tvMatches.length ? tvMatches.map(r => `
-          <div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong>${escapeHtml(r._sheet)}</strong> — до <strong>${escapeHtml(r.paidUntil || '—')}</strong>, сумма <strong>${parseNum(r.amount).toFixed(2)} €</strong>
-              <span class="badge ${r.paid ? 'ok' : 'warn'}">${r.paid ? 'Оплачено' : 'Не оплачено'}</span>
-            </div>
-            <button class="btn ok sm" data-tv-pay="${escapeHtml(r._sheet)}" data-tv-id="${escapeHtml(r.id)}">+1 мес / Оплатить</button>
-          </div>
-        `).join('') : '<div style="color:var(--muted);">Нет записей ТВ</div>'}
-
-        <h4 style="margin:14px 0 6px;">Интернет (${netMatches.length})</h4>
-        ${netMatches.length ? netMatches.map(n => `
-          <div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong>${escapeHtml(n.isp || 'Интернет')}</strong> (${escapeHtml(n.tvProvider || '—')}) — до <strong>${escapeHtml(n.validUntil || '—')}</strong>, <strong>${parseNum(n.amount).toFixed(2)} €</strong>
-              <span class="badge ${/оплач/i.test(n.status) ? 'ok' : 'warn'}">${escapeHtml(n.status || '—')}</span>
-            </div>
-            <button class="btn ok sm" data-net-pay="${escapeHtml(n.id)}">+1 мес / Оплатить</button>
-          </div>
-        `).join('') : '<div style="color:var(--muted);">Нет записей Интернет</div>'}
-
-        <h4 style="margin:14px 0 6px;">Счета (${invMatches.length})</h4>
-        ${invMatches.length ? invMatches.map(inv => `
-          <div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              № <strong>${escapeHtml(inv.invoiceNr || '—')}</strong> — <strong>${parseNum(inv.amount).toFixed(2)} €</strong> (${escapeHtml(inv.status || '')})
-            </div>
-            ${!inv.paid ? `<button class="btn ok sm" data-inv-pay="${escapeHtml(inv.id)}">Отметить оплаченным</button>` : '<span class="badge ok">Оплачен</span>'}
-          </div>
-        `).join('') : '<div style="color:var(--muted);">Нет счетов</div>'}
-
-        <h4 style="margin:14px 0 6px;">Оборудование (${eqMatches.length})</h4>
-        ${eqMatches.length ? eqMatches.map(eq => `
-          <div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
-            <strong>${escapeHtml(eq.name)}</strong> (S/N: ${escapeHtml(eq.serial || '—')}) — гарантия до <strong>${escapeHtml(eq.warrantyUntil || '—')}</strong>
-          </div>
-        `).join('') : '<div style="color:var(--muted);">Нет оборудования</div>'}
-      `);
-
-      document.querySelectorAll('[data-tv-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const shName = btn.dataset.tvPay;
-          const rowId = btn.dataset.tvId;
-          const rows = db.tvSheets[shName] || [];
-          const row = rows.find(x => String(x.id) === String(rowId));
-          if (!row) return;
-          row.paid = true;
-          row.paidUntil = addMonthsRu(row.paidUntil || formatDateRu(new Date()), 1);
-          addLog({
-            fullName: row.fullName,
-            phone: row.phone,
-            address: row.address,
-            amount: row.amount,
-            paidUntil: row.paidUntil,
-            comment: `ТВ (${shName}): продление +1 мес`,
-            paid: true
-          });
-          saveLocalDb();
-          renderAll();
-          openClientCard(primary.fullName, primary.phone, primary.address);
-        });
-      });
-
-      document.querySelectorAll('[data-net-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const net = db.netClients.find(x => String(x.id) === String(btn.dataset.netPay));
-          if (!net) return;
-          net.status = 'Оплачено';
-          net.payDate = formatDateRu(new Date());
-          net.validUntil = addMonthsRu(net.validUntil || formatDateRu(new Date()), Number(net.months || 1));
-          addLog({
-            fullName: net.fullName,
-            phone: net.phone,
-            address: net.address,
-            amount: net.amount,
-            paidUntil: net.validUntil,
-            comment: `Интернет (${net.isp || ''}): продление`,
-            paid: true
-          });
-          saveLocalDb();
-          renderAll();
-          openClientCard(primary.fullName, primary.phone, primary.address);
-        });
-      });
-
-      document.querySelectorAll('[data-inv-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const inv = db.invoices.find(x => String(x.id) === String(btn.dataset.invPay));
-          if (!inv) return;
-          inv.paid = true;
-          inv.status = 'Оплачено';
-          inv.paidDate = formatDateRu(new Date());
-          addLog({
-            fullName: inv.fullName,
-            phone: inv.phone || '',
-            address: inv.address || '',
-            amount: inv.amount,
-            comment: `Оплата счёта ${inv.invoiceNr || ''}`,
-            paid: true
-          });
-          saveLocalDb();
-          renderAll();
-          openClientCard(primary.fullName, primary.phone, primary.address);
-        });
-      });
-    }
-
-    function renderAll() {
-      const tab = db.activeTab || 'tv';
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-
-      const tvSelect = document.getElementById('tvSheetSelect');
-      if (tab === 'tv') {
-        const names = Object.keys(db.tvSheets || {});
-        if (names.length && !names.includes(db.activeSheet)) {
-          db.activeSheet = names[0];
-        }
-        tvSelect.style.display = 'inline-block';
-        tvSelect.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === db.activeSheet ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
-      } else {
-        tvSelect.style.display = 'none';
-      }
-
-      renderKpis();
-      renderActions(tab);
-      renderTabContent(tab);
-    }
-
-    function renderKpis() {
-      const tvRows = db.tvSheets[db.activeSheet] || [];
-      const tvPaidSum = tvRows.filter(r => r.paid).reduce((s, r) => s + parseNum(r.amount), 0);
-      const netSum = (db.netClients || []).reduce((s, r) => s + parseNum(r.amount), 0);
-      const unpaidInvoices = (db.invoices || []).filter(i => !i.paid);
-      const eqCount = (db.equipment || []).length;
-
-      document.getElementById('kpiRow').innerHTML = `
-        <div class="kpi"><div class="label">ТВ лист (${escapeHtml(db.activeSheet || '—')})</div><div class="val">${tvRows.length} <span style="font-size:13px;color:#4ade80;">(${tvPaidSum.toFixed(0)} €)</span></div></div>
-        <div class="kpi"><div class="label">Интернет клиентов</div><div class="val">${(db.netClients || []).length} <span style="font-size:13px;color:#38bdf8;">(${netSum.toFixed(0)} €)</span></div></div>
-        <div class="kpi"><div class="label">Неоплаченных счетов</div><div class="val">${unpaidInvoices.length}</div></div>
-        <div class="kpi"><div class="label">Оборудования</div><div class="val">${eqCount}</div></div>
-      `;
-    }
-
-    function renderActions(tab) {
-      const box = document.getElementById('tabActions');
-      if (tab === 'internet') {
-        box.innerHTML = `<button id="addNetBtn" class="btn sm">+ Добавить Интернет-клиента</button>`;
-        document.getElementById('addNetBtn').addEventListener('click', openAddInternetModal);
-      } else if (tab === 'invoices') {
-        box.innerHTML = `<button id="addInvBtn" class="btn sm">+ Новый счёт</button>`;
-        document.getElementById('addInvBtn').addEventListener('click', openAddInvoiceModal);
-      } else if (tab === 'equipment') {
-        box.innerHTML = `<button id="addEqBtn" class="btn sm">+ Добавить оборудование</button>`;
-        document.getElementById('addEqBtn').addEventListener('click', openAddEquipmentModal);
-      } else if (tab === 'logs') {
-        box.innerHTML = `<button id="addBankBtn" class="btn sm">+ Запись в Банк</button>`;
-        document.getElementById('addBankBtn').addEventListener('click', openAddBankModal);
-      } else {
-        box.innerHTML = '';
-      }
-    }
-
-    function matchesSearchAndFilter(text, isPaid) {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const st = document.getElementById('statusFilter').value;
-      if (q && !String(text || '').toLowerCase().includes(q)) return false;
-      if (st === 'paid' && !isPaid) return false;
-      if (st === 'unpaid' && isPaid) return false;
-      return true;
-    }
-
-    function renderTabContent(tab) {
-      const container = document.getElementById('tabContent');
-
-      if (tab === 'tv') {
-        const rows = (db.tvSheets[db.activeSheet] || []).filter(r =>
-          matchesSearchAndFilter(`${r.fullName} ${r.address} ${r.phone} ${r.email} ${r.nick} ${r.invoiceNr}`, Boolean(r.paid))
-        );
-        container.innerHTML = `
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Имя Фамилия</th>
-                    <th>Адрес</th>
-                    <th>Телефон</th>
-                    <th>Продлено до</th>
-                    <th>Сумма</th>
-                    <th>Статус</th>
-                    <th>Ник</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(r => `
-                    <tr class="clickable" data-open-name="${escapeHtml(r.fullName)}" data-open-phone="${escapeHtml(r.phone)}" data-open-addr="${escapeHtml(r.address)}">
-                      <td><strong>${escapeHtml(r.fullName)}</strong></td>
-                      <td>${escapeHtml(r.address)}</td>
-                      <td>${escapeHtml(r.phone)}</td>
-                      <td>${escapeHtml(r.paidUntil)}</td>
-                      <td>${parseNum(r.amount).toFixed(2)} €</td>
-                      <td><span class="badge ${r.paid ? 'ok' : 'warn'}">${r.paid ? 'Оплачено' : 'Не оплачено'}</span></td>
-                      <td>${escapeHtml(r.nick)}</td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="7" style="color:var(--muted);">Нет записей</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'internet') {
-        const rows = (db.netClients || []).filter(r => {
-          const isPaid = /оплач/i.test(r.status || '');
-          return matchesSearchAndFilter(`${r.fullName} ${r.address} ${r.phone} ${r.isp} ${r.tvProvider} ${r.nick}`, isPaid);
-        });
-        container.innerHTML = `
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Имя Фамилия</th>
-                    <th>Адрес</th>
-                    <th>Телефон</th>
-                    <th>Интернет / ТВ</th>
-                    <th>Оплата / До</th>
-                    <th>Сумма</th>
-                    <th>Статус</th>
-                    <th>Действие</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(r => {
-                    const isPaid = /оплач/i.test(r.status || '');
-                    return `
-                      <tr class="clickable" data-open-name="${escapeHtml(r.fullName)}" data-open-phone="${escapeHtml(r.phone)}" data-open-addr="${escapeHtml(r.address)}">
-                        <td><strong>${escapeHtml(r.fullName)}</strong></td>
-                        <td>${escapeHtml(r.address)}</td>
-                        <td>${escapeHtml(r.phone)}</td>
-                        <td>${escapeHtml(r.isp || '—')} / ${escapeHtml(r.tvProvider || '—')}</td>
-                        <td>${escapeHtml(r.payDate || '—')} → <strong>${escapeHtml(r.validUntil || '—')}</strong></td>
-                        <td>${parseNum(r.amount).toFixed(2)} €</td>
-                        <td><span class="badge ${isPaid ? 'ok' : 'warn'}">${escapeHtml(r.status || '—')}</span></td>
-                        <td onclick="event.stopPropagation();">
-                          <button class="btn ok sm" data-quick-net="${escapeHtml(r.id)}">+1 мес</button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('') || '<tr><td colspan="8" style="color:var(--muted);">Нет клиентов Интернета</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-        document.querySelectorAll('[data-quick-net]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const item = db.netClients.find(x => String(x.id) === String(btn.dataset.quickNet));
-            if (!item) return;
-            item.status = 'Оплачено';
-            item.payDate = formatDateRu(new Date());
-            item.validUntil = addMonthsRu(item.validUntil || formatDateRu(new Date()), Number(item.months || 1));
-            addLog({
-              fullName: item.fullName,
-              phone: item.phone,
-              address: item.address,
-              amount: item.amount,
-              paidUntil: item.validUntil,
-              comment: `Интернет (${item.isp || ''}) продлён`,
-              paid: true
-            });
-            saveLocalDb();
-            renderAll();
-          });
-        });
-      } else if (tab === 'invoices') {
-        const rows = (db.invoices || []).filter(inv =>
-          matchesSearchAndFilter(`${inv.fullName} ${inv.email} ${inv.invoiceNr} ${inv.description} ${inv.status}`, Boolean(inv.paid))
-        );
-        container.innerHTML = `
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Дата отправки</th>
-                    <th>Имя Фамилия</th>
-                    <th>E-mail</th>
-                    <th>№ счёта</th>
-                    <th>Сумма</th>
-                    <th>Статус</th>
-                    <th>Оплачено</th>
-                    <th>Действие</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(inv => `
-                    <tr class="clickable" data-open-name="${escapeHtml(inv.fullName)}">
-                      <td>${escapeHtml(inv.sentAt)}</td>
-                      <td><strong>${escapeHtml(inv.fullName)}</strong></td>
-                      <td>${escapeHtml(inv.email)}</td>
-                      <td>${escapeHtml(inv.invoiceNr)}</td>
-                      <td>${parseNum(inv.amount).toFixed(2)} €</td>
-                      <td><span class="badge ${inv.paid ? 'ok' : 'warn'}">${escapeHtml(inv.status || (inv.paid ? 'Оплачено' : 'Отправлен'))}</span></td>
-                      <td>${escapeHtml(inv.paidDate || '—')}</td>
-                      <td onclick="event.stopPropagation();">
-                        ${!inv.paid ? `<button class="btn ok sm" data-quick-inv="${escapeHtml(inv.id)}">Оплачен</button>` : '—'}
-                      </td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="8" style="color:var(--muted);">Нет счетов</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-        document.querySelectorAll('[data-quick-inv]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const inv = db.invoices.find(x => String(x.id) === String(btn.dataset.quickInv));
-            if (!inv) return;
-            inv.paid = true;
-            inv.status = 'Оплачено';
-            inv.paidDate = formatDateRu(new Date());
-            addLog({
-              fullName: inv.fullName,
-              amount: inv.amount,
-              comment: `Оплачен счёт ${inv.invoiceNr}`,
-              paid: true
-            });
-            saveLocalDb();
-            renderAll();
-          });
-        });
-      } else if (tab === 'equipment') {
-        const today = new Date();
-        const rows = (db.equipment || []).filter(eq => {
-          const wDate = parseDateRu(eq.warrantyUntil);
-          const inWarranty = wDate ? wDate >= today : true;
-          return matchesSearchAndFilter(`${eq.name} ${eq.serial} ${eq.client} ${eq.status} ${eq.note}`, inWarranty);
-        });
-        container.innerHTML = `
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Оборудование</th>
-                    <th>Серийный номер</th>
-                    <th>Клиент</th>
-                    <th>Дата покупки</th>
-                    <th>Гарантия до</th>
-                    <th>Статус</th>
-                    <th>Сумма</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(eq => {
-                    const wDate = parseDateRu(eq.warrantyUntil);
-                    const activeWarranty = wDate ? wDate >= today : true;
-                    return `
-                      <tr class="clickable" data-open-name="${escapeHtml(eq.client)}">
-                        <td><strong>${escapeHtml(eq.name)}</strong></td>
-                        <td>${escapeHtml(eq.serial)}</td>
-                        <td>${escapeHtml(eq.client)}</td>
-                        <td>${escapeHtml(eq.purchaseDate)}</td>
-                        <td>${escapeHtml(eq.warrantyUntil)}</td>
-                        <td><span class="badge ${activeWarranty ? 'ok' : 'err'}">${activeWarranty ? 'На гарантии' : 'Истекла'}</span></td>
-                        <td>${parseNum(eq.price).toFixed(2)} €</td>
-                      </tr>
-                    `;
-                  }).join('') || '<tr><td colspan="7" style="color:var(--muted);">Нет записей об оборудовании</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'logs') {
-        const logsFiltered = (db.logs || []).filter(l =>
-          matchesSearchAndFilter(`${l.fullName} ${l.phone} ${l.address} ${l.comment} ${l.operator}`, Boolean(l.paid))
-        );
-        const bankFiltered = (db.bankItems || []).filter(b =>
-          matchesSearchAndFilter(`${b.payer} ${b.note} ${b.matchedClient} ${b.status}`, /оплач|провед/i.test(b.status || ''))
-        );
-        container.innerHTML = `
-          <div class="card">
-            <h4 style="margin:0 0 10px;">Лог операций (${logsFiltered.length})</h4>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Дата</th><th>Клиент</th><th>Сумма</th><th>До</th><th>Комментарий</th><th>Оператор</th></tr>
-                </thead>
-                <tbody>
-                  ${logsFiltered.map(l => `
-                    <tr>
-                      <td>${escapeHtml(l.date)}</td>
-                      <td><strong>${escapeHtml(l.fullName)}</strong></td>
-                      <td>${parseNum(l.amount).toFixed(2)} €</td>
-                      <td>${escapeHtml(l.paidUntil)}</td>
-                      <td>${escapeHtml(l.comment)}</td>
-                      <td>${escapeHtml(l.operator)}</td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="6" style="color:var(--muted);">Лог пуст</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <h4 style="margin:0 0 10px;">Банк (${bankFiltered.length})</h4>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Дата</th><th>Плательщик</th><th>Сумма</th><th>Пояснение</th><th>Клиент</th><th>Статус</th></tr>
-                </thead>
-                <tbody>
-                  ${bankFiltered.map(b => `
-                    <tr>
-                      <td>${escapeHtml(b.date)}</td>
-                      <td><strong>${escapeHtml(b.payer)}</strong></td>
-                      <td>${parseNum(b.amount).toFixed(2)} €</td>
-                      <td>${escapeHtml(b.note)}</td>
-                      <td>${escapeHtml(b.matchedClient)}</td>
-                      <td>${escapeHtml(b.status)}</td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="6" style="color:var(--muted);">Нет банковских записей</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'debts') {
-        const renderDebtBlock = (title, key) => {
-          const items = db.debts[key] || [];
-          const sum = items.reduce((s, x) => s + parseNum(x.amount), 0);
-          return `
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                <h4 style="margin:0;">${title} (${sum.toFixed(2)} €)</h4>
-                <button class="btn sm" data-add-debt="${key}">+ Добавить</button>
-              </div>
-              ${items.map((it, i) => `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
-                  <span>${escapeHtml(it.title)} — <strong>${parseNum(it.amount).toFixed(2)} €</strong></span>
-                  <button class="btn warn sm" data-del-debt="${key}" data-idx="${i}">✕</button>
-                </div>
-              `).join('') || '<div style="color:var(--muted);">Пусто</div>'}
-            </div>
-          `;
-        };
-        container.innerHTML = `
-          <div class="grid-2">
-            ${renderDebtBlock('Должен Илье', 'ilya')}
-            ${renderDebtBlock('Должен Артёму', 'artem')}
-            ${renderDebtBlock('На двоих', 'shared')}
-          </div>
-        `;
-        document.querySelectorAll('[data-add-debt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const key = btn.dataset.addDebt;
-            const title = prompt('Описание долга:');
-            if (!title) return;
-            const amount = parseNum(prompt('Сумма (€):', '0'));
-            db.debts[key].push({ title, amount });
-            saveLocalDb();
-            renderAll();
-          });
-        });
-        document.querySelectorAll('[data-del-debt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const key = btn.dataset.delDebt;
-            const idx = Number(btn.dataset.idx);
-            db.debts[key].splice(idx, 1);
-            saveLocalDb();
-            renderAll();
-          });
-        });
-      } else if (tab === 'analytics') {
-        const tvRows = db.tvSheets[db.activeSheet] || [];
-        const tvTotal = tvRows.length;
-        const tvPaid = tvRows.filter(r => r.paid).length;
-        const tvSumPaid = tvRows.filter(r => r.paid).reduce((s, r) => s + parseNum(r.amount), 0);
-        const netSum = (db.netClients || []).reduce((s, r) => s + parseNum(r.amount), 0);
-        const invPaidSum = (db.invoices || []).filter(i => i.paid).reduce((s, i) => s + parseNum(i.amount), 0);
-        const invUnpaidSum = (db.invoices || []).filter(i => !i.paid).reduce((s, i) => s + parseNum(i.amount), 0);
-        const eqSum = (db.equipment || []).reduce((s, e) => s + parseNum(e.price), 0);
-
-        container.innerHTML = `
-          <div class="card">
-            <h4 style="margin:0 0 12px;">Сводка по направлениям</h4>
-            <div class="grid-2">
-              <div><strong>ТВ (${escapeHtml(db.activeSheet)}):</strong> оплачено ${tvPaid} из ${tvTotal} (${tvSumPaid.toFixed(2)} €)</div>
-              <div><strong>Интернет:</strong> ${(db.netClients || []).length} абонентов (${netSum.toFixed(2)} €)</div>
-              <div><strong>Счета оплачено:</strong> ${invPaidSum.toFixed(2)} €</div>
-              <div><strong>Счета не оплачено:</strong> ${invUnpaidSum.toFixed(2)} €</div>
-              <div><strong>Оборудование на сумму:</strong> ${eqSum.toFixed(2)} €</div>
-              <div><strong>Последняя синхронизация:</strong> ${db.lastSyncedAt ? new Date(db.lastSyncedAt).toLocaleString() : '—'}</div>
-            </div>
-          </div>
-        `;
-      }
-
-      document.querySelectorAll('tbody tr.clickable').forEach(tr => {
-        tr.addEventListener('click', () => {
-          openClientCard(tr.dataset.openName || '', tr.dataset.openPhone || '', tr.dataset.openAddr || '');
-        });
-      });
-    }
-
-    function openAddInternetModal() {
-      openModal('Добавить Интернет-клиента', `
-        <div class="grid-2">
-          <div class="field"><label>Имя Фамилия</label><input id="nName" type="text" /></div>
-          <div class="field"><label>Телефон</label><input id="nPhone" type="text" /></div>
-          <div class="field"><label>Адрес</label><input id="nAddr" type="text" /></div>
-          <div class="field"><label>E-mail</label><input id="nEmail" type="email" /></div>
-          <div class="field"><label>Провайдер интернета</label><input id="nIsp" type="text" placeholder="Telia / Elisa / Tele2" /></div>
-          <div class="field"><label>Провайдер ТВ</label><input id="nTv" type="text" /></div>
-          <div class="field"><label>Оплачено до</label><input id="nUntil" type="text" value="${addMonthsRu(formatDateRu(new Date()), 1)}" /></div>
-          <div class="field"><label>Сумма (€)</label><input id="nAmt" type="number" step="0.01" value="29" /></div>
-          <div class="field"><label>Статус</label>
-            <select id="nStatus"><option value="Оплачено">Оплачено</option><option value="Не оплачено">Не оплачено</option></select>
-          </div>
-          <div class="field"><label>Ник</label><input id="nNick" type="text" /></div>
-        </div>
-        <div class="modal-actions"><button id="saveNetBtn" class="btn">Сохранить</button></div>
-      `);
-      document.getElementById('saveNetBtn').addEventListener('click', () => {
-        const fullName = document.getElementById('nName').value.trim();
-        if (!fullName) return alert('Укажите имя клиента');
-        const item = {
-          id: 'net_' + Date.now(),
-          fullName,
-          phone: document.getElementById('nPhone').value.trim(),
-          address: document.getElementById('nAddr').value.trim(),
-          email: document.getElementById('nEmail').value.trim(),
-          isp: document.getElementById('nIsp').value.trim(),
-          tvProvider: document.getElementById('nTv').value.trim(),
-          payDate: formatDateRu(new Date()),
-          validUntil: document.getElementById('nUntil').value.trim(),
-          amount: parseNum(document.getElementById('nAmt').value),
-          status: document.getElementById('nStatus').value,
-          nick: document.getElementById('nNick').value.trim(),
-          months: 1,
-          qty: 1
-        };
-        db.netClients.unshift(item);
-        addLog({ fullName: item.fullName, phone: item.phone, address: item.address, amount: item.amount, paidUntil: item.validUntil, comment: 'Добавлен клиент Интернет', paid: /оплач/i.test(item.status) });
-        saveLocalDb();
-        closeModal();
-        renderAll();
-      });
-    }
-
-    function openAddInvoiceModal() {
-      openModal('Создать счёт', `
-        <div class="grid-2">
-          <div class="field"><label>Имя Фамилия</label><input id="iName" type="text" /></div>
-          <div class="field"><label>E-mail</label><input id="iEmail" type="email" /></div>
-          <div class="field"><label>Номер счёта (Arve nr)</label><input id="iNr" type="text" placeholder="OLH100001" /></div>
-          <div class="field"><label>Сумма (€)</label><input id="iAmt" type="number" step="0.01" value="25" /></div>
-          <div class="field"><label>Пояснение</label><input id="iDesc" type="text" value="Teenuse laiendamise arve" /></div>
-          <div class="field"><label>Статус</label>
-            <select id="iStatus"><option value="Отправлен">Отправлен</option><option value="Оплачено">Оплачено</option></select>
-          </div>
-        </div>
-        <div class="modal-actions"><button id="saveInvBtn" class="btn">Сохранить счёт</button></div>
-      `);
-      document.getElementById('saveInvBtn').addEventListener('click', () => {
-        const fullName = document.getElementById('iName').value.trim();
-        if (!fullName) return alert('Укажите имя клиента');
-        const status = document.getElementById('iStatus').value;
-        const paid = status === 'Оплачено';
-        const inv = {
-          id: 'inv_' + Date.now(),
-          sentAt: formatDateRu(new Date()),
-          fullName,
-          email: document.getElementById('iEmail').value.trim(),
-          invoiceNr: document.getElementById('iNr').value.trim(),
-          amount: parseNum(document.getElementById('iAmt').value),
-          description: document.getElementById('iDesc').value.trim(),
-          status,
-          confirmed: 'Да',
-          resent: 'Нет',
-          qty: 1,
-          paid,
-          paidDate: paid ? formatDateRu(new Date()) : ''
-        };
-        db.invoices.unshift(inv);
-        addLog({ fullName: inv.fullName, amount: inv.amount, comment: `Счёт ${inv.invoiceNr || ''} (${inv.status})`, paid });
-        saveLocalDb();
-        closeModal();
-        renderAll();
-      });
-    }
-
-    function openAddEquipmentModal() {
-      const todayStr = formatDateRu(new Date());
-      openModal('Добавить оборудование', `
-        <div class="grid-2">
-          <div class="field"><label>Название / Модель</label><input id="eName" type="text" placeholder="Роутер / Приставка" /></div>
-          <div class="field"><label>Серийный номер (S/N)</label><input id="eSn" type="text" /></div>
-          <div class="field"><label>Клиент</label><input id="eClient" type="text" /></div>
-          <div class="field"><label>Дата покупки</label><input id="eBuy" type="text" value="${todayStr}" /></div>
-          <div class="field"><label>Гарантия до (+1 год)</label><input id="eWar" type="text" value="${addYearsRu(todayStr, 1)}" /></div>
-          <div class="field"><label>Сумма (€)</label><input id="ePrice" type="number" step="0.01" value="0" /></div>
-        </div>
-        <div class="field"><label>Примечание</label><input id="eNote" type="text" /></div>
-        <div class="modal-actions"><button id="saveEqBtn" class="btn">Сохранить</button></div>
-      `);
-      document.getElementById('saveEqBtn').addEventListener('click', () => {
-        const name = document.getElementById('eName').value.trim();
-        if (!name) return alert('Укажите название оборудования');
-        const eq = {
-          id: 'eq_' + Date.now(),
-          name,
-          serial: document.getElementById('eSn').value.trim(),
-          client: document.getElementById('eClient').value.trim(),
-          purchaseDate: document.getElementById('eBuy').value.trim(),
-          warrantyUntil: document.getElementById('eWar').value.trim(),
-          status: 'На гарантии',
-          price: parseNum(document.getElementById('ePrice').value),
-          note: document.getElementById('eNote').value.trim()
-        };
-        db.equipment.unshift(eq);
-        addLog({ fullName: eq.client || eq.name, amount: eq.price, comment: `Оборудование: ${eq.name} (S/N ${eq.serial})`, paid: true });
-        saveLocalDb();
-        closeModal();
-        renderAll();
-      });
-    }
-
-    function openAddBankModal() {
-      openModal('Добавить запись в Банк', `
-        <div class="grid-2">
-          <div class="field"><label>Дата</label><input id="bDate" type="text" value="${formatDateRu(new Date())}" /></div>
-          <div class="field"><label>Плательщик</label><input id="bPayer" type="text" /></div>
-          <div class="field"><label>Сумма (€)</label><input id="bAmt" type="number" step="0.01" value="25" /></div>
-          <div class="field"><label>Клиент</label><input id="bClient" type="text" /></div>
-        </div>
-        <div class="field"><label>Пояснение</label><input id="bNote" type="text" /></div>
-        <div class="modal-actions"><button id="saveBankBtn" class="btn">Сохранить</button></div>
-      `);
-      document.getElementById('saveBankBtn').addEventListener('click', () => {
-        const payer = document.getElementById('bPayer').value.trim();
-        if (!payer) return alert('Укажите плательщика');
-        db.bankItems.unshift({
-          id: 'bank_' + Date.now(),
-          date: document.getElementById('bDate').value.trim(),
-          payer,
-          amount: parseNum(document.getElementById('bAmt').value),
-          note: document.getElementById('bNote').value.trim(),
-          matchedClient: document.getElementById('bClient').value.trim(),
-          status: 'Оплачено',
-          operator: (db.user && (db.user.name || db.user.login)) || 'Система'
-        });
-        saveLocalDb();
-        closeModal();
-        renderAll();
-      });
+    const savedSession = loadJson(STORAGE_KEYS.USER, null);
+    if (savedSession && savedSession.login) {
+      state.user = savedSession;
+      enterApp();
     }
   </script>
 </body>
